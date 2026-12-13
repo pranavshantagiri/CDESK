@@ -5,6 +5,7 @@ from .sessions import accounts, active_profile, recent, launch
 from textual.screen import ModalScreen
 from textual.containers import Vertical
 from .skins import SKINS, Skins, load_skin
+from .library import Library
 
 from textual.app import App
 from textual.widgets import Footer, Header, Static
@@ -65,7 +66,8 @@ class Picker(App):
     TITLE = "CDESK / Recent Claude sessions"
     BINDINGS = [("escape", "quit", "Close"), ("f5", "reload", "Refresh"),
                 ("f3", "accounts", "Accounts"), ("ctrl+n", "new", "New"),
-                ("ctrl+f", "search", "Search"), ("f2", "skins", "Skins")]
+                ("ctrl+f", "search", "Search"), ("f2", "skins", "Skins"),
+                ("f4", "library", "Library")]
     CSS = """
     Input { margin: 0 1; border: tall $primary; }
     OptionList { margin: 0 1; background: $background; }
@@ -91,6 +93,8 @@ class Picker(App):
         self.set_interval(10, self.refresh_idle)
 
     def refresh_idle(self):
+        if isinstance(self.screen, ModalScreen):
+            return
         # Keep the target of Enter stable during a search or list navigation.
         if isinstance(self.focused, Input) and not self.focused.value and self.profile:
             updated = recent(self.profile.home / "projects", self.index)
@@ -101,6 +105,10 @@ class Picker(App):
     def action_skins(self):
         if not isinstance(self.screen, ModalScreen):
             self.push_screen(Skins())
+
+    def action_library(self):
+        if self.profile and not isinstance(self.screen, ModalScreen):
+            self.push_screen(Library())
 
     def action_new(self):
         if self.profile and not isinstance(self.screen, ModalScreen):
@@ -131,6 +139,8 @@ class Picker(App):
         self.query_one(Input).focus()
 
     def action_reload(self):
+        if isinstance(self.screen, ModalScreen):
+            return
         try:
             if not self.profile or not self.profile.explicit:
                 self.profile = active_profile()
@@ -146,7 +156,8 @@ class Picker(App):
         self.filter_rows()
 
     def on_input_changed(self):
-        self.filter_rows()
+        if not isinstance(self.screen, ModalScreen):
+            self.filter_rows()
 
     def filter_rows(self):
         if self.profile is None:
@@ -169,11 +180,15 @@ class Picker(App):
         self.query_one(Static).update(status)
 
     def on_key(self, event):
+        if isinstance(self.screen, ModalScreen):
+            return
         if event.key == "down" and isinstance(self.focused, Input) and self.rows:
             event.stop()
             self.query_one(OptionList).focus()
 
     def on_input_submitted(self):
+        if isinstance(self.screen, ModalScreen):
+            return
         self.filter_rows()
         if self.rows:
             self.exit(self.rows[0])

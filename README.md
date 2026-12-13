@@ -34,6 +34,10 @@ The header shows the active profile folder. On Windows, CDESK checks the first C
 
 The list refreshes every ten seconds while the empty search box has focus. Refresh pauses while you type, browse or preview skins. Use **F5** in the picker for an immediate refresh.
 
+## Library
+
+For skills and plugins press **F4** to open Library. Search personal skills, installed plugin names and locally cached marketplace listings for the selected Claude profile. Tab moves to the results. Esc returns to sessions. This offline browser does not install, execute or update extensions.
+
 ## Skins
 
 Press **F2** in the picker. Preview Tokyo Night Storm (default), Forest, Ember or Paper with the arrow keys. **Enter** saves the skin name in `~/.cdesk/skin.txt`. **Esc** cancels and returns to your search. Skins affect the picker only.
