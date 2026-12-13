@@ -7,6 +7,22 @@ from cdesk.sessions import Session
 
 
 class PickerTest(IsolatedAsyncioTestCase):
+    async def test_idle_refresh_pauses_while_browsing_or_filtering(self):
+        first = Session("1", Path("alpha"), "one")
+        new = Session("2", Path("beta"), "two")
+        with patch("cdesk.__main__.recent", side_effect=[[first], [new, first]]) as scan:
+            app = Picker()
+            async with app.run_test() as pilot:
+                app.refresh_idle()
+                self.assertEqual(app.rows, [new, first])
+                await pilot.press("b")
+                app.refresh_idle()
+                await pilot.press("backspace", "down")
+                app.refresh_idle()
+                self.assertEqual(scan.call_count, 2)
+                await pilot.press("enter")
+            self.assertEqual(app.return_value, new)
+
     async def test_unreadable_launcher(self):
         with patch("cdesk.__main__.active_profile", side_effect=PermissionError("denied")):
             app = Picker()

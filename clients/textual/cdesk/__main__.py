@@ -50,6 +50,15 @@ class Picker(App):
         self.index = {}
         self.action_search()
         self.action_reload()
+        self.set_interval(10, self.refresh_idle)
+
+    def refresh_idle(self):
+        # Keep the target of Enter stable during a search or list navigation.
+        if isinstance(self.focused, Input) and not self.focused.value and self.profile:
+            updated = recent(self.profile.home / "projects", self.index)
+            if updated != self.sessions:
+                self.sessions = updated
+                self.filter_rows()
 
     def action_skins(self):
         if not isinstance(self.screen, Skins):

@@ -1,5 +1,7 @@
 # Unreleased
 
+- Refresh recent sessions every ten seconds while the search box is empty and focused.
+
 - Press F2 to preview four picker skins and remember a choice locally.
 
 - Reuse unchanged session summaries on refresh and drop missing files from memory.
