@@ -1,4 +1,7 @@
 import sys
+from rich.text import Text
+from textual.widgets import Input, OptionList
+from .sessions import projects, recent, resume
 
 from textual.app import App
 from textual.widgets import Footer, Header, Static
@@ -22,7 +25,81 @@ class WorkspaceView(App):
         yield Footer()
 
 
+class Picker(App):
+    TITLE = "CDESK / Recent Claude sessions"
+    BINDINGS = [("escape", "quit", "Close"), ("f5", "reload", "Refresh"),
+                ("ctrl+f", "search", "Search")]
+    CSS = """
+    Screen { background: #1a1b26; }
+    Input { margin: 0 1; border: tall #7aa2f7; }
+    OptionList { margin: 0 1; background: #1a1b26; }
+    Static { margin: 0 2; color: #a9b1d6; }
+    """
+
+    def compose(self):
+        yield Header()
+        yield Input(placeholder="Filter by project or prompt")
+        yield Static(markup=False)
+        yield OptionList()
+        yield Footer()
+
+    def on_mount(self):
+        self.action_search()
+        self.action_reload()
+
+    def action_search(self):
+        self.query_one(Input).focus()
+
+    def action_reload(self):
+        self.sessions = recent(projects())
+        self.filter_rows()
+
+    def on_input_changed(self):
+        self.filter_rows()
+
+    def filter_rows(self):
+        query = self.query_one(Input).value.strip().casefold()
+        self.rows = [s for s in self.sessions if query in f"{s.cwd} {s.title}".casefold()]
+        options = self.query_one(OptionList)
+        options.clear_options()
+        for s in self.rows:
+            label = Text(s.title, style="bold #c0caf5")
+            label.append(f"\n{s.cwd}  ·  {s.id[:8]}", style="#7aa2f7")
+            options.add_option(label)
+        if self.rows:
+            options.highlighted = 0
+            status = f"{len(self.rows)} sessions   ↓ Browse   Enter Resume"
+        elif self.sessions:
+            status = "No matches. Try a shorter search."
+        else:
+            status = f"No sessions found in {projects()}. Start a Claude chat, then press F5."
+        self.query_one(Static).update(status)
+
+    def on_key(self, event):
+        if event.key == "down" and self.query_one(Input).has_focus and self.rows:
+            event.stop()
+            self.query_one(OptionList).focus()
+
+    def on_input_submitted(self):
+        self.filter_rows()
+        if self.rows:
+            self.exit(self.rows[0])
+
+    def on_option_list_option_selected(self, event):
+        self.exit(self.rows[event.option_index])
+
+
+def main():
+    if len(sys.argv) > 1:
+        WorkspaceView("\n".join(sys.argv[1:])).run()
+        return
+    selected = Picker().run()
+    if selected:
+        try:
+            sys.exit(resume(selected))
+        except (OSError, ValueError) as error:
+            sys.exit(f"Cannot resume: {error}")
+
+
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        sys.exit("Pass the output of cdesk check as arguments.")
-    WorkspaceView("\n".join(sys.argv[1:])).run()
+    main()

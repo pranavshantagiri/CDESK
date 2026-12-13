@@ -1,10 +1,24 @@
 # CDESK
 
-A Windows-first terminal workspace for coding agents, currently in Phase 0.
+Find a recent Claude Code conversation and reopen it in its original folder.
 
-Today you can validate a set of local workspace directories and display the results in a Textual terminal view. The first product milestone is finding and resuming Claude Code sessions. Session indexing and process hosting are still planned.
+## Try it on Windows
 
-## Run on Windows
+From the repository root with Python 3.11+ and Claude Code on PATH, run
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install ./clients/textual
+.\cdesk.cmd
+```
+
+After setup, just run `.\cdesk.cmd`. Type a project name or words from the opening prompt. Press **Enter** to resume the first match, or use **Down** to browse first. **Ctrl+F** returns to search, **F5** refreshes, and **Esc** closes the picker.
+
+CDESK reads up to 256 KiB per transcript under the active CLAUDE_CONFIG_DIR (default ~/.claude), showing up to 50 sessions by file modification time. Sessions without a recognizable user prompt and working directory in that prefix are skipped. Search covers the displayed prompt and folder. Prompts are visible on screen. No index is saved.
+
+Selecting a session closes the picker and runs [Claude Code](https://code.claude.com/docs/en/cli-reference) with `--resume` in the recorded directory. Only open trusted workspaces.
+
+## Developer setup
 
 Install stable Rust (MSVC), Visual Studio C++ Build Tools with the Windows SDK, and Python 3.13. From the repository root in PowerShell, run
 

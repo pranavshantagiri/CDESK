@@ -8,12 +8,15 @@
 - [x] 0.2 Build a local CLI (P01, P04)
   - [x] Validate workspace roots from TOML
   - [x] Cover missing paths and malformed files
-- [ ] 0.3 Make setup reproducible (P08)
+- [x] 0.3 Make setup reproducible (P08)
   - [x] Package the Python client separately
-  - [ ] Run checks on Windows and launch from a clean clone
+  - [x] Run checks on Windows and launch from a clean clone
 
 ## 0.1.0 / Workspace intelligence
 
+- [x] Show recent sessions from the active Claude profile
+- [x] Filter by folder or opening prompt and refresh manually
+- [x] Verify the resume command with a simulated launcher
 - [ ] 1.1 Discover Claude profiles and resolve shim paths with fixtures
 - [ ] 1.2 Index JSONL read-only and verify original file hashes (P03)
 - [ ] 1.3 Search and refresh the Textual view
