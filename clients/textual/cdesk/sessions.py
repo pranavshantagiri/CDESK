@@ -1,0 +1,77 @@
+"""Read just enough local Claude history to populate the picker."""
+import json
+import os
+import shutil
+import subprocess
+from dataclasses import dataclass
+from pathlib import Path
+from uuid import UUID
+
+
+@dataclass(frozen=True)
+class Session:
+    id: str
+    cwd: Path
+    title: str
+
+
+def projects():
+    home = os.getenv("CLAUDE_CONFIG_DIR") or "~/.claude"
+    return Path(home).expanduser() / "projects"
+
+
+def read_session(path):
+    # Require the file name and record to agree before handing off to Claude.
+    key = path.stem
+    if len(key) != 36 or str(UUID(key)) != key:
+        return None
+    with path.open("rb") as stream:
+        for raw in stream.read(256 * 1024).splitlines():
+            try:
+                row = json.loads(raw)
+            except (ValueError, UnicodeError, RecursionError):
+                continue
+            if not isinstance(row, dict) or row.get("sessionId") != key:
+                continue
+            cwd = row.get("cwd")
+            if (row.get("type") != "user" or row.get("isSidechain")
+                    or not isinstance(cwd, str) or not Path(cwd).is_absolute()):
+                continue
+            msg = row.get("message")
+            content = msg.get("content") if isinstance(msg, dict) else None
+            if isinstance(content, list):
+                content = next((b.get("text") for b in content
+                                if isinstance(b, dict) and b.get("type") == "text"), None)
+            if isinstance(content, str) and content.strip():
+                title = " ".join(content.split())
+                return Session(key, Path(cwd), "".join(c for c in title[:120] if c.isprintable()))
+
+
+def recent(root):
+    files = []
+    for path in root.glob("*/*.jsonl"):
+        try:
+            files.append((path.stat().st_mtime_ns, path))
+        except OSError:
+            continue
+    results = []
+    for _, path in sorted(files, reverse=True):
+        try:
+            session = read_session(path)
+        except (ValueError, OSError):
+            continue
+        if session:
+            results.append(session)
+            if len(results) == 50:
+                break
+    return results
+
+
+def resume(session):
+    executable = shutil.which("claude")
+    if not executable:
+        raise FileNotFoundError("Claude Code was not found on PATH.")
+    if not session.cwd.is_dir():
+        raise FileNotFoundError(f"Workspace unavailable: {session.cwd}")
+    return subprocess.run([executable, "--resume", str(UUID(session.id))],
+                          cwd=session.cwd).returncode
