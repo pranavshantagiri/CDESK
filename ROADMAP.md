@@ -31,4 +31,16 @@
   - [x] Verify arguments and working directory with a Windows batch fixture
   - [ ] Confirm a live Claude Code handoff
 
-See [the full phase gates](docs/PROJECT_SPEC.md#07--development-phases) for phases 2–10 covering persistence, workstation UI, Git isolation, observability, session graphs, adapters, orchestration, hardening and release.
+## 0.2.0 / Persistent runtime (in progress alongside Phase 1 verification)
+
+- [x] 2.1 Host a Windows shell with ConPTY, resize it and verify bidirectional I/O
+- [x] 2.2 Retain bounded output while no in-process viewer is attached
+- [ ] 2.3 Move supervision into cdeskd with authenticated, versioned local IPC
+- [ ] 2.4 Reconnect from a new client process and verify profile isolation across agents
+
+## Optional extension library
+
+- [x] Browse personal skills, installed plugin names and cached Claude marketplaces
+- [ ] Preview extension sources and permissions before adding installation support
+
+See [the full phase gates](docs/PROJECT_SPEC.md#07--development-phases).

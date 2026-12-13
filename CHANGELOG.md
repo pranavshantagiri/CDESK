@@ -1,5 +1,7 @@
 # Unreleased
 
+- Added an experimental Rust terminal owner with ConPTY input, resize, exit status and bounded output across viewer disconnects.
+
 - Browse local skills, plugins and marketplace catalogs under F4.
 
 - Switch existing Claude profiles with F3, identify shared histories and start a chat with Ctrl+N. Alternate profiles use a child-only configuration directory.
