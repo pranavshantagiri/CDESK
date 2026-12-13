@@ -19,8 +19,8 @@
 - [x] Verify the resume command with a simulated launcher
 - [x] 1.1 Resolve the active profile from simple Windows launchers with fixtures
   - [ ] Highlight feature — switch existing Claude profiles without signing out
-    - [ ] Discover local profiles and separate their histories
-    - [ ] Launch new and resumed chats with process-local configuration
+    - [x] Scope results to the selected folder and label shared histories
+    - [x] Launch new and resumed chats with process-local configuration
     - [ ] Verify two live signed-in accounts remain usable after switching back
 - [x] 1.2 Index recent JSONL summaries in memory and verify original file hashes (P03)
 - [ ] 1.3 Search and refresh the Textual view

@@ -20,6 +20,22 @@ class Session:
 class Profile:
     home: Path
     launcher: str | None
+    explicit: bool = False
+
+
+def accounts():
+    default = active_profile()
+    home = Path.home()
+    native = shutil.which("claude.exe")
+    profiles = [default]
+    for path in sorted(home.glob(".claude*")):
+        if path != home / ".claude" and not path.name.startswith(".claude-"):
+            continue
+        if path == default.home or not path.is_dir() or path.resolve() != path:
+            continue
+        if path.name == ".claude" or (path / "projects").is_dir() or (path / "settings.json").is_file():
+            profiles.append(Profile(path, native, True))
+    return profiles
 
 
 def shim_home(launcher):
@@ -99,14 +115,31 @@ def recent(root, cache=None):
     return results
 
 
-def resume(session, expected=None):
-    profile = active_profile()
-    if expected is not None and profile != expected:
+def launch(profile, session=None):
+    options = {}
+    if profile.explicit:
+        if not profile.launcher:
+            raise FileNotFoundError("Switching accounts requires claude.exe on PATH.")
+        if profile not in accounts():
+            raise ValueError("Profile or launcher changed. Reopen Accounts.")
+        overrides = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN",
+                     "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY")
+        if any(os.getenv(key) for key in overrides):
+            raise ValueError("An authentication override is active. Use a clean shell to switch accounts.")
+        options["env"] = dict(os.environ, CLAUDE_CONFIG_DIR=str(profile.home))
+    elif profile != active_profile():
         raise ValueError("Claude profile changed. Reopen CDESK to reload sessions.")
     executable = profile.launcher
     if not executable:
         raise FileNotFoundError("Claude Code was not found on PATH.")
-    if not session.cwd.is_dir():
-        raise FileNotFoundError(f"Workspace unavailable: {session.cwd}")
-    return subprocess.run([executable, "--resume", str(UUID(session.id))],
-                          cwd=session.cwd).returncode
+    command = [executable]
+    if session:
+        if not session.cwd.is_dir():
+            raise FileNotFoundError(f"Workspace unavailable: {session.cwd}")
+        command.extend(["--resume", str(UUID(session.id))])
+        options["cwd"] = session.cwd
+    return subprocess.run(command, **options).returncode
+
+
+def resume(session, expected=None):
+    return launch(expected or active_profile(), session)

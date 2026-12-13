@@ -1,5 +1,7 @@
 # Unreleased
 
+- Switch existing Claude profiles with F3, identify shared histories and start a chat with Ctrl+N. Alternate profiles use a child-only configuration directory.
+
 - Defined no-logout account switching as a Phase 1 milestone.
 
 - Refresh recent sessions every ten seconds while the search box is empty and focused.

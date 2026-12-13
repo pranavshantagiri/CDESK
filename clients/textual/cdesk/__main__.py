@@ -1,7 +1,9 @@
 import sys
 from rich.text import Text
 from textual.widgets import Input, OptionList
-from .sessions import active_profile, recent, resume
+from .sessions import accounts, active_profile, recent, launch
+from textual.screen import ModalScreen
+from textual.containers import Vertical
 from .skins import SKINS, Skins, load_skin
 
 from textual.app import App
@@ -26,9 +28,43 @@ class WorkspaceView(App):
         yield Footer()
 
 
+class Accounts(ModalScreen):
+    BINDINGS = [("escape", "cancel", "Cancel")]
+    CSS = """
+    Accounts { align: center middle; }
+    #accounts { width: 62; max-width: 96%; height: auto;
+        background: $background; border: round $primary; padding: 1; }
+    #accounts OptionList { height: auto; max-height: 10; border: none; }
+    """
+
+    def compose(self):
+        roots = [(p.home / "projects").resolve() for p in self.profiles]
+        with Vertical(id="accounts"):
+            yield Static("[b]Accounts[/b]   /   Claude profiles")
+            yield OptionList(*(Text(("● " if p == self.app.profile else "  ") +
+                                    p.home.name + ("   (launcher)" if not p.explicit else "") +
+                                    ("   • shared history" if roots.count(root) > 1 else ""))
+                               for p, root in zip(self.profiles, roots)))
+            yield Static("Enter Switch    Esc Cancel    No logout")
+
+    def on_mount(self):
+        options = self.query_one(OptionList)
+        if self.app.profile in self.profiles:
+            options.highlighted = self.profiles.index(self.app.profile)
+        options.focus()
+
+    def on_option_list_option_selected(self, event):
+        event.stop()
+        self.dismiss(self.profiles[event.option_index])
+
+    def action_cancel(self):
+        self.dismiss()
+
+
 class Picker(App):
     TITLE = "CDESK / Recent Claude sessions"
     BINDINGS = [("escape", "quit", "Close"), ("f5", "reload", "Refresh"),
+                ("f3", "accounts", "Accounts"), ("ctrl+n", "new", "New"),
                 ("ctrl+f", "search", "Search"), ("f2", "skins", "Skins")]
     CSS = """
     Input { margin: 0 1; border: tall $primary; }
@@ -48,6 +84,8 @@ class Picker(App):
             self.register_theme(skin)
         self.theme = load_skin()
         self.index = {}
+        self.profile = None
+        self.new_chat = False
         self.action_search()
         self.action_reload()
         self.set_interval(10, self.refresh_idle)
@@ -61,15 +99,41 @@ class Picker(App):
                 self.filter_rows()
 
     def action_skins(self):
-        if not isinstance(self.screen, Skins):
+        if not isinstance(self.screen, ModalScreen):
             self.push_screen(Skins())
+
+    def action_new(self):
+        if self.profile and not isinstance(self.screen, ModalScreen):
+            self.new_chat = True
+            self.exit()
+
+    def action_accounts(self):
+        if isinstance(self.screen, ModalScreen):
+            return
+        screen = Accounts()
+        try:
+            screen.profiles = accounts()
+        except OSError as error:
+            self.notify(str(error), severity="error")
+            return
+        self.push_screen(screen, self.switch)
+
+    def switch(self, profile):
+        if profile is None or profile == self.profile:
+            return
+        self.profile = profile
+        self.index.clear()
+        self.query_one(Input).value = ""
+        self.action_reload()
+        self.action_search()
 
     def action_search(self):
         self.query_one(Input).focus()
 
     def action_reload(self):
         try:
-            self.profile = active_profile()
+            if not self.profile or not self.profile.explicit:
+                self.profile = active_profile()
         except OSError as error:
             self.sessions = []
             self.rows = []
@@ -124,11 +188,11 @@ def main():
         return
     picker = Picker()
     selected = picker.run()
-    if selected:
+    if selected or picker.new_chat:
         try:
-            sys.exit(resume(selected, picker.profile))
+            sys.exit(launch(picker.profile, selected))
         except (OSError, ValueError) as error:
-            sys.exit(f"Cannot resume: {error}")
+            sys.exit(f"Cannot launch Claude: {error}")
 
 
 if __name__ == "__main__":

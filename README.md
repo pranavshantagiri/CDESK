@@ -1,5 +1,17 @@
 # CDESK
 
+**Switch Claude accounts without logging out.** Press **F3** to choose a local profile, then **Enter** to resume a session or **Ctrl+N** to start Claude in the current directory. The picker closes when Claude starts. Open CDESK again to switch back. Existing Claude processes keep their own accounts.
+
+## Accounts
+
+CDESK starts with your usual launcher. The Accounts menu also looks for `~/.claude` and `~/.claude-*` folders with projects or settings. Select with the arrow keys and Enter. Escape cancels. F5 refreshes the selected profile. Restarting CDESK returns to the launcher default.
+
+Each account needs its own [Claude Code sign-in](https://code.claude.com/docs/en/authentication). For an unsigned profile, choose it and press Ctrl+N to sign in through Claude. The menu shows folder names, not verified identities. If two profiles share a projects directory, both show the same history and the menu marks them **shared history**.
+
+Alternate profiles require native `claude.exe` on PATH. CDESK sets `CLAUDE_CONFIG_DIR` for that child process only. It never logs you out or copies credentials. Use a shell without API key or provider overrides. Only select trusted profiles and workspaces.
+
+## Session browser
+
 Find a recent Claude Code conversation and reopen it in its original folder.
 
 ## Try it on Windows
