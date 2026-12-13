@@ -5,11 +5,11 @@
 - [x] 0.1 Capture the scope and decisions
   - [x] Preserve the specification and P01–P12
   - [x] Record the runtime boundary in ADR 0001
-- [ ] 0.2 Build a local CLI (P01, P04)
-  - [ ] Validate workspace roots from TOML
-  - [ ] Cover missing paths and malformed files
+- [x] 0.2 Build a local CLI (P01, P04)
+  - [x] Validate workspace roots from TOML
+  - [x] Cover missing paths and malformed files
 - [ ] 0.3 Make setup reproducible (P08)
-  - [ ] Package the Python client separately
+  - [x] Package the Python client separately
   - [ ] Run checks on Windows and launch from a clean clone
 
 ## 0.1.0 / Workspace intelligence
