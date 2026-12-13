@@ -12,16 +12,16 @@ ROOT = Path(__file__).resolve().parents[1]
 EXE = ROOT / "target/debug/cdeskd.exe"
 
 
-def run(*args, data=None, **options):
-    result = subprocess.run([EXE, *args], input=data, capture_output=True, timeout=30,
+def run(*args, data=None, exe=EXE, **options):
+    result = subprocess.run([exe, *args], input=data, capture_output=True, timeout=30,
                             check=True, **options)
     return result.stdout
 
 
-def observe(host, expected, timeout=25):
+def observe(host, expected, timeout=25, *, exe=EXE, offset=0):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        frame = run("read", host)
+        frame = run("read", host, str(offset), exe=exe)
         header, _, body = frame.partition(b"\n")
         plain = re.sub(rb"\x1b\[[0-9;?]*[a-zA-Z]", b"", body)
         if expected in plain:
@@ -33,9 +33,12 @@ def observe(host, expected, timeout=25):
 
 
 def exercise(work, native):
+    # The outer ConPTY drives keyboard input only. Its separate executable
+    # keeps the simulated console itself out of the real F7 terminal list.
+    driver = shutil.copy2(EXE, work / "test-console.exe")
     profile = work / "test-profile"
     profile.mkdir()
-    env = dict(os.environ, CLAUDE_CONFIG_DIR=str(profile),
+    env = dict(os.environ, USERPROFILE=str(work), HOME=str(work), CLAUDE_CONFIG_DIR=str(profile),
                CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1",
                PATH=str(native.parent) + os.pathsep + os.environ["PATH"],
                PYTHONPATH=str(ROOT / "clients/textual"))
@@ -48,19 +51,22 @@ def exercise(work, native):
                     "sys.exit(str(active_profile().home) != sys.argv[1])", str(profile)],
                    check=True, env=env, cwd=work)
     sessions = []
+    if run("list").strip():
+        raise RuntimeError("Run the smoke check when no other CDESK terminals are open.")
 
-    def start(*command):
-        host = run("start", *command, cwd=work, env=env).decode().strip()
-        sessions.append(host)
+    def picker():
+        host = run("start", sys.executable, "-m", "cdesk", exe=driver,
+                   cwd=work, env=env).decode().strip()
+        sessions.append((driver, host))
+        observe(host, b"test-profile", exe=driver)
+        observe(host, b"No sessions", exe=driver)
+        run("input", host, data=b"\x1b[18~", exe=driver)  # F7
+        observe(host, b"Existing terminals", exe=driver)
         return host
 
     try:
-        picker = start(sys.executable, "-m", "cdesk")
-        observe(picker, b"test-profile")
-        observe(picker, b"No sessions")
-        run("input", picker, data=b"\x1b[18~")  # F7
-        observe(picker, b"Existing terminals")
-        run("input", picker, data=b"\x0e")  # Ctrl+N
+        first = picker()
+        run("input", first, data=b"\x0e", exe=driver)  # Ctrl+N
         for _ in range(100):
             rows = run("list", "--details").decode().splitlines()
             matches = [line.split()[0] for line in rows if line.casefold().endswith(
@@ -71,15 +77,28 @@ def exercise(work, native):
         else:
             raise RuntimeError("No isolated Claude host started from F7")
         shell = matches[0]
-        sessions.append(shell)
+        sessions.append((EXE, shell))
         observe(shell, b"Welcome")
         print("Claude opened under the temporary profile.", flush=True)
         for attempt in range(2):
-            viewer = picker if attempt == 0 else start(EXE, "attach", shell)
-            observe(viewer, b"Welcome")
-            run("input", viewer, data=b"\x1d")
+            viewer = first
+            if attempt:
+                viewer = picker()
+                observe(viewer, f"#{shell}".encode(), exe=driver)
+                if run("list").strip() != f"{shell} running".encode():
+                    raise RuntimeError("Cannot safely select a single test session.")
+                run("input", viewer, data=b"\r", exe=driver)  # Enter on F7 row
+            observe(viewer, f"Terminal #{shell}".encode(), exe=driver)
+            observe(viewer, b"Welcome", exe=driver)
+            # A fresh redraw after resizing verifies that we aren't just seeing
+            # the saved scrollback. No login, prompt or trust confirmation.
+            offset = int(run("read", shell).split()[1])
+            run("resize", viewer, str(36 + attempt * 4), str(110 + attempt * 8), exe=driver)
+            observe(shell, b"Welcome", offset=offset)
+            print(f"Viewer {attempt + 1} saw a live redraw on host #{shell}.", flush=True)
+            run("input", viewer, data=b"\x1d", exe=driver)
             for _ in range(50):
-                if run("status", viewer).strip() == b"exit=0":
+                if run("status", viewer, exe=driver).strip() == b"exit=0":
                     break
                 time.sleep(.1)
             else:
@@ -88,8 +107,8 @@ def exercise(work, native):
                 raise RuntimeError("Claude exited after detach")
             print(f"Viewer {attempt + 1} detached. Original host still running.", flush=True)
     finally:
-        for host in reversed(sessions):
-            subprocess.run([EXE, "stop", host], timeout=10, check=False)
+        for exe, host in reversed(sessions):
+            subprocess.run([exe, "stop", host], timeout=10, check=False)
         time.sleep(.6)
 
 

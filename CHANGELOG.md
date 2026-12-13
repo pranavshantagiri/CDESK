@@ -1,5 +1,7 @@
 # Unreleased
 
+- Verify that a second CDESK picker reconnects to the same Claude host and receives fresh output after resizing.
+
 - Reuse a Windows terminal client for repeated pane reads, input and resize requests.
 
 - Check a profile's sign-in status with Ctrl+S inside Accounts without switching profiles.

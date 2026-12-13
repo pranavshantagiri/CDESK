@@ -69,7 +69,7 @@ Build the optional host once with `cargo build --locked -p cdesk-daemon` in the 
 
 The host keeps 64 KiB of terminal bytes in memory. Replaying them may only partially reconstruct a full-screen application. A reboot ends sessions. Close hosts before updating their executable.
 
-For an optional check with native Claude installed, run `.\.venv\Scripts\python scripts/check_claude.py`. It opens F7 under a temporary profile, starts Claude at its welcome screen, detaches and reconnects, then stops the test hosts. It sends no chat prompt. It requires the English welcome screen and does not validate signed-in conversations.
+For an optional check with native Claude installed and no other CDESK hosts running, run `.\.venv\Scripts\python scripts/check_claude.py`. It opens F7 under a temporary profile, starts Claude at its welcome screen and detaches. A fresh picker reconnects to the original host and verifies a redraw after resizing. The script stops its test hosts. It sends no chat prompt and requires the English welcome screen.
 
 ## Developer setup
 

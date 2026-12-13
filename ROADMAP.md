@@ -32,17 +32,28 @@
   - [x] Verify arguments and working directory with a Windows batch fixture
   - [ ] Confirm a live Claude Code handoff
 
-## 0.2.0 / Persistent runtime (in progress alongside Phase 1 verification)
+## 0.2.0 / Persistent runtime (reconnect gate passed on Windows)
 
 - [x] 2.1 Host a Windows shell with ConPTY, resize it and verify bidirectional I/O
 - [x] 2.2 Retain bounded output while no in-process viewer is attached
 - [x] 2.3 Move supervision into cdeskd with owner-restricted local IPC v1
-- [ ] 2.4 Verify persistent sessions across agents
+- [x] 2.4 Verify persistent sessions across agents
   - [x] Detach with Ctrl+] and reconnect from another Windows client process
   - [x] Run two shells with distinct profile environments and independent I/O
   - [x] Add F7 for optional persistent launch, reconnect and finished-session cleanup
   - [x] Start native Claude from F7, detach and reconnect to its welcome screen in a temporary profile
-  - [ ] Verify live signed-in agent behavior including prompts and terminal redraw
+  - [x] Verify the signed-in workspace trust prompt redraws on resize without accepting it
+  - [x] Reopen CDESK, select the existing Claude host through F7 and confirm a fresh redraw
+
+Further live checks with a trusted workspace and signed-in conversation remain under 1.4.
+
+## 0.3.0 / Agent workstation
+
+- [ ] 3.1 Embed interactive terminal views with live state and resize
+- [ ] 3.2 Add a sidebar, multiple tabs, split panes and an active terminal status line
+- [ ] 3.3 Launch ordinary shells and Claude without leaving the workstation
+- [ ] 3.4 Expose the workstation in the command palette and support shortcut overrides
+- [ ] 3.5 Validate a daily workflow, including signed-in use in a trusted workspace
 
 ## Optional extension library
 
