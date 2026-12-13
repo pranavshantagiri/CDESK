@@ -115,7 +115,7 @@ def recent(root, cache=None):
     return results
 
 
-def launch(profile, session=None):
+def launch_command(profile, session=None):
     options = {}
     if profile.explicit:
         if not profile.launcher:
@@ -138,6 +138,11 @@ def launch(profile, session=None):
             raise FileNotFoundError(f"Workspace unavailable: {session.cwd}")
         command.extend(["--resume", str(UUID(session.id))])
         options["cwd"] = session.cwd
+    return command, options
+
+
+def launch(profile, session=None):
+    command, options = launch_command(profile, session)
     return subprocess.run(command, **options).returncode
 
 

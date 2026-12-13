@@ -39,6 +39,7 @@
 - [ ] 2.4 Verify persistent sessions across agents
   - [x] Detach with Ctrl+] and reconnect from another Windows client process
   - [x] Run two shells with distinct profile environments and independent I/O
+  - [x] Add F7 for optional persistent launch, reconnect and finished-session cleanup
   - [ ] Verify live signed-in agent behavior including prompts and terminal redraw
 
 ## Optional extension library

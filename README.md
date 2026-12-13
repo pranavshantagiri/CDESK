@@ -1,5 +1,16 @@
 # CDESK
 
+Find a Claude conversation, switch profiles or reconnect to a running terminal on Windows. Start with `.\cdesk.cmd` after [setup](#try-it-on-windows).
+
+| Key | Action |
+| --- | --- |
+| F2 | Preview skins |
+| F3 | Switch profiles |
+| F4 | Browse skills and plugins |
+| F5 | Refresh |
+| F6 | Search conversation text |
+| F7 | Open persistent terminals (optional Rust build) |
+
 **Switch Claude accounts without logging out.** Press **F3** to choose a local profile, then **Enter** to resume a session or **Ctrl+N** to start Claude in the current directory. The picker closes when Claude starts. Open CDESK again to switch back. Existing Claude processes keep their own accounts.
 
 ## Accounts
@@ -45,6 +56,16 @@ For skills and plugins press **F4** to open Library. Search personal skills, ins
 ## Skins
 
 Press **F2** in the picker. Preview Tokyo Night Storm (default), Forest, Ember or Paper with the arrow keys. **Enter** saves the skin name in `~/.cdesk/skin.txt`. **Esc** cancels and returns to your search. Skins affect the picker only.
+
+## Persistent terminals on Windows
+
+Build the optional host once with `cargo build --locked -p cdesk-daemon` in the repo. Run `.\cdesk.cmd` and press **F7**. The usual picker shortcuts keep their original behavior outside this screen.
+
+1. Inside F7, press **Ctrl+N** for a new persistent chat or **Ctrl+R** to resume the highlighted chat. Both use native `claude.exe` and the selected profile directory. Custom launcher commands are skipped.
+2. Press **Ctrl+]** to leave a process running. Launch CDESK again, open F7 and press **Enter** on its ID. The list spans all profiles. Reconnecting preserves the original profile.
+3. Exit the child normally. Press **Delete** on a finished entry to release its retained output. This cannot clear an active terminal or delete conversation files.
+
+The host keeps 64 KiB of terminal bytes in memory. Replaying them may only partially reconstruct a full-screen application. A reboot ends sessions. Close hosts before updating their executable. Windows shell reconnection is covered by integration tests. Live Claude behavior still needs verification.
 
 ## Developer setup
 

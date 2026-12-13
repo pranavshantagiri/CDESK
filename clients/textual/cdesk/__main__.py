@@ -1,4 +1,5 @@
 import sys
+import subprocess
 from rich.text import Text
 from textual.widgets import Input, OptionList
 from .sessions import accounts, active_profile, recent, launch
@@ -7,6 +8,8 @@ from textual.containers import Vertical
 from .skins import SKINS, Skins, load_skin
 from .library import Library
 from .search import Messages
+from .persistent import connect, daemon_path
+from .terminals import Terminals
 
 from textual.app import App
 from textual.widgets import Footer, Header, Static
@@ -68,7 +71,8 @@ class Picker(App):
     BINDINGS = [("escape", "quit", "Close"), ("f5", "reload", "Refresh"),
                 ("f3", "accounts", "Accounts"), ("ctrl+n", "new", "New"),
                 ("ctrl+f", "search", "Search"), ("f2", "skins", "Skins"),
-                ("f4", "library", "Library"), ("f6", "messages", "Messages")]
+                ("f4", "library", "Library"), ("f6", "messages", "Messages"),
+                ("f7", "terminals", "Terminals")]
     CSS = """
     Input { margin: 0 1; border: tall $primary; }
     OptionList { margin: 0 1; background: $background; }
@@ -89,6 +93,7 @@ class Picker(App):
         self.index = {}
         self.profile = None
         self.new_chat = False
+        self.terminal_action = None
         self.action_search()
         self.action_reload()
         self.set_interval(10, self.refresh_idle)
@@ -120,6 +125,23 @@ class Picker(App):
                     self.exit(session)
 
             self.push_screen(Messages(profile.home, self.query_one(Input).value), select)
+
+    def action_terminals(self):
+        if not self.profile or isinstance(self.screen, ModalScreen):
+            return
+        exe = daemon_path()
+        if not exe.is_file():
+            self.notify("Run cargo build --locked -p cdesk-daemon to enable F7.", timeout=6)
+            return
+        index = self.query_one(OptionList).highlighted
+        session = self.rows[index] if index is not None and index < len(self.rows) else None
+
+        def select(action):
+            if action:
+                self.terminal_action = action
+                self.exit()
+
+        self.push_screen(Terminals(exe, self.profile, session), select)
 
     def action_new(self):
         if self.profile and not isinstance(self.screen, ModalScreen):
@@ -214,6 +236,11 @@ def main():
         return
     picker = Picker()
     selected = picker.run()
+    if picker.terminal_action:
+        try:
+            sys.exit(connect(daemon_path(), picker.terminal_action, picker.profile))
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            sys.exit(f"Cannot open terminal: {error}")
     if selected or picker.new_chat:
         try:
             sys.exit(launch(picker.profile, selected))
