@@ -40,6 +40,7 @@
   - [x] Detach with Ctrl+] and reconnect from another Windows client process
   - [x] Run two shells with distinct profile environments and independent I/O
   - [x] Add F7 for optional persistent launch, reconnect and finished-session cleanup
+  - [x] Start native Claude from F7, detach and reconnect to its welcome screen in a temporary profile
   - [ ] Verify live signed-in agent behavior including prompts and terminal redraw
 
 ## Optional extension library

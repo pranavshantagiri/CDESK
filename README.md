@@ -65,7 +65,9 @@ Build the optional host once with `cargo build --locked -p cdesk-daemon` in the 
 2. Press **Ctrl+]** to leave a process running. Launch CDESK again, open F7 and press **Enter** on its ID. The list spans all profiles. Reconnecting preserves the original profile.
 3. Exit the child normally. Press **Delete** on a finished entry to release its retained output. This cannot clear an active terminal or delete conversation files.
 
-The host keeps 64 KiB of terminal bytes in memory. Replaying them may only partially reconstruct a full-screen application. A reboot ends sessions. Close hosts before updating their executable. Windows shell reconnection is covered by integration tests. Live Claude behavior still needs verification.
+The host keeps 64 KiB of terminal bytes in memory. Replaying them may only partially reconstruct a full-screen application. A reboot ends sessions. Close hosts before updating their executable.
+
+For an optional check with native Claude installed, run `.\.venv\Scripts\python scripts/check_claude.py`. It opens F7 under a temporary profile, starts Claude at its welcome screen, detaches and reconnects, then stops the test hosts. It sends no chat prompt. It requires the English welcome screen and does not validate signed-in conversations.
 
 ## Developer setup
 

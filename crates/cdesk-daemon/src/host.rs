@@ -77,6 +77,12 @@ fn serve(args: &[OsString]) -> Result<()> {
         label(cwd.as_os_str())
     );
     let mut command = CommandBuilder::new(&args[0]);
+    // On Windows portable-pty also imports registry values. Preserve the
+    // caller's actual environment, including overrides and removed variables.
+    command.env_clear();
+    for (key, value) in env::vars_os() {
+        command.env(key, value);
+    }
     command.args(&args[1..]);
     command.cwd(cwd);
     let mut term = Terminal::spawn(command, 30, 100)?;

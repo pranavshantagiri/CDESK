@@ -25,9 +25,12 @@ struct Host(String);
 
 impl Host {
     fn start(profile: &str) -> Self {
+        let mut path = std::env::var_os("PATH").unwrap();
+        path.push(";C:\\cdesk-path-fixture");
         let response = client()
             .args(["start", "cmd.exe", "/d", "/q"])
             .env("CLAUDE_CONFIG_DIR", profile)
+            .env("PATH", path)
             .output()
             .unwrap();
         let id = String::from_utf8(success(response)).unwrap();
@@ -131,6 +134,8 @@ fn independent_clients_resume_two_isolated_terminals() {
     let (cursor, beta) = second.read_until(0, "initial-fixture-beta");
     assert!(!alpha.contains("fixture-beta"));
     assert!(!beta.contains("fixture-alpha"));
+    second.input(b"echo %PATH:~-18%\r");
+    second.read_until(cursor, "cdesk-path-fixture");
 
     // Stop the first host with a running shell. The second must remain intact.
     drop(first);

@@ -1,5 +1,7 @@
 # Unreleased
 
+- Preserve the launcher's process environment when creating ConPTY children. Verify F7 against the installed Claude welcome screen using an isolated profile.
+
 - Launch persistent Claude sessions and reconnect from F7. Display program, profile and working directory. Clear finished terminals without stopping active ones.
 
 - Run Windows terminals under independent cdeskd hosts and reconnect through versioned local named pipes.
