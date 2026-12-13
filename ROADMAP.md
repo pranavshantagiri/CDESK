@@ -19,7 +19,7 @@
 - [x] Verify the resume command with a simulated launcher
 - [x] 1.1 Resolve the active profile from simple Windows launchers with fixtures
   - [ ] Discover additional profiles for optional switching
-- [ ] 1.2 Index JSONL read-only and verify original file hashes (P03)
+- [x] 1.2 Index recent JSONL summaries in memory and verify original file hashes (P03)
 - [ ] 1.3 Search and refresh the Textual view
 - [ ] 1.4 Resume a selected session in its original workspace
   - [x] Verify arguments and working directory with a Windows batch fixture

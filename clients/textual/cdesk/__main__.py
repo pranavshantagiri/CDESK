@@ -44,6 +44,7 @@ class Picker(App):
         yield Footer()
 
     def on_mount(self):
+        self.index = {}
         self.action_search()
         self.action_reload()
 
@@ -61,7 +62,7 @@ class Picker(App):
             self.query_one(Static).update(f"Cannot read Claude launcher: {error}. F5 retries.")
             return
         self.sub_title = self.profile.home.name
-        self.sessions = recent(self.profile.home / "projects")
+        self.sessions = recent(self.profile.home / "projects", self.index)
         self.filter_rows()
 
     def on_input_changed(self):

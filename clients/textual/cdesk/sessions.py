@@ -71,20 +71,28 @@ def read_session(path):
                 return Session(key, Path(cwd), "".join(c for c in title[:120] if c.isprintable()))
 
 
-def recent(root):
+def recent(root, cache=None):
+    """Keep metadata for the current results only. Never write to the profile."""
+    previous = cache.copy() if cache is not None else {}
+    if cache is not None:
+        cache.clear()
     files = []
     for path in root.glob("*/*.jsonl"):
         try:
-            files.append((path.stat().st_mtime_ns, path))
+            stat = path.stat()
+            files.append((stat.st_mtime_ns, path, stat.st_size, stat.st_ino))
         except OSError:
             continue
     results = []
-    for _, path in sorted(files, reverse=True):
+    for key in sorted(files, reverse=True):
+        path = key[1]
         try:
-            session = read_session(path)
+            session = previous[key] if key in previous else read_session(path)
         except (ValueError, OSError):
             continue
         if session:
+            if cache is not None:
+                cache[key] = session
             results.append(session)
             if len(results) == 50:
                 break

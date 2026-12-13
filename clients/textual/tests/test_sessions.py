@@ -1,4 +1,5 @@
 import json
+from hashlib import sha256
 import os
 from unittest import skipUnless
 from pathlib import Path
@@ -11,6 +12,29 @@ from cdesk.sessions import Session, active_profile, recent, resume
 
 
 class SessionsTest(TestCase):
+    def test_refresh_reuses_unchanged_files_and_evicts_deleted_sessions(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "project"
+            folder.mkdir()
+            key = str(uuid4())
+            path = folder / f"{key}.jsonl"
+            row = dict(sessionId=key, cwd=str(folder), type="user",
+                       message={"content": "first"})
+            path.write_text(json.dumps(row))
+            digest = sha256(path.read_bytes()).digest()
+            cache = {}
+            first = recent(root, cache)
+            with patch("cdesk.sessions.read_session", side_effect=AssertionError):
+                self.assertEqual(recent(root, cache), first)
+            self.assertEqual(sha256(path.read_bytes()).digest(), digest)
+            row["message"]["content"] = "updated"
+            path.write_text(json.dumps(row))
+            self.assertEqual(recent(root, cache)[0].title, "updated")
+            path.unlink()
+            self.assertEqual(recent(root, cache), [])
+            self.assertFalse(cache)
+
     def test_read_only_and_resume(self):
         with TemporaryDirectory() as tmp:
             folder = Path(tmp) / "project with spaces"
