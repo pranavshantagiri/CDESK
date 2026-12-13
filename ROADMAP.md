@@ -41,6 +41,7 @@
 ## Optional extension library
 
 - [x] Browse personal skills, installed plugin names and cached Claude marketplaces
-- [ ] Preview extension sources and permissions before adding installation support
+- [x] Preview extension sources and declared components from local catalogs
+- [ ] Review actual permissions before adding installation support
 
 See [the full phase gates](docs/PROJECT_SPEC.md#07--development-phases).

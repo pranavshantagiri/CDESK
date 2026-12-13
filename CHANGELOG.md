@@ -1,5 +1,7 @@
 # Unreleased
 
+- Inspect cached marketplace source and component declarations without loading plugin code.
+
 - Search user and assistant messages on demand with F6 and resume a matching conversation.
 
 - Added an experimental Rust terminal owner with ConPTY input, resize, exit status and bounded output across viewer disconnects.

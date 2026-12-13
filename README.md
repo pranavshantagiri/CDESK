@@ -38,6 +38,8 @@ The list refreshes every ten seconds while the empty search box has focus. Refre
 
 ## Library
 
+Press **Enter** on a result to inspect its source, version and declared components. A listing may omit permissions and behavior. Review the extension itself before trusting it.
+
 For skills and plugins press **F4** to open Library. Search personal skills, installed plugin names and locally cached marketplace listings for the selected Claude profile. Tab moves to the results. Esc returns to sessions. This offline browser does not install, execute or update extensions.
 
 ## Skins
