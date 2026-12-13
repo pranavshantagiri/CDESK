@@ -50,9 +50,9 @@ Further live checks with a trusted workspace and signed-in conversation remain u
 ## 0.3.0 / Agent workstation
 
 - [x] 3.1 Embed interactive terminal views with live state and resize
-- [ ] 3.2 Add a sidebar, multiple tabs, split panes and an active terminal status line
-- [ ] 3.3 Launch ordinary shells and Claude without leaving the workstation
-- [ ] 3.4 Expose the workstation in the command palette and support shortcut overrides
+- [x] 3.2 Add a sidebar, multiple tabs, split panes and an active terminal status line
+- [x] 3.3 Launch ordinary shells and Claude without leaving the workstation
+- [x] 3.4 Expose the workstation in the command palette and support shortcut overrides
 - [ ] 3.5 Validate a daily workflow, including signed-in use in a trusted workspace
 
 ## Optional extension library

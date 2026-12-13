@@ -12,6 +12,7 @@ from .search import Messages
 from .persistent import connect, daemon_path
 from .terminals import Terminals
 from .account_status import sign_in_status
+from .controls import COMMANDS, commands, shortcuts
 
 from textual import work
 from textual.app import App
@@ -92,11 +93,7 @@ class Accounts(ModalScreen):
 
 class Picker(App):
     TITLE = "CDESK / Recent Claude sessions"
-    BINDINGS = [("escape", "quit", "Close"), ("f5", "reload", "Refresh"),
-                ("f3", "accounts", "Accounts"), ("ctrl+n", "new", "New"),
-                ("ctrl+f", "search", "Search"), ("f2", "skins", "Skins"),
-                ("f4", "library", "Library"), ("f6", "messages", "Messages"),
-                ("f7", "terminals", "Terminals")]
+    BINDINGS = [("escape", "quit", "Close"), *COMMANDS]
     CSS = """
     Input { margin: 0 1; border: tall $primary; }
     OptionList { margin: 0 1; background: $background; }
@@ -111,6 +108,12 @@ class Picker(App):
         yield Footer()
 
     def on_mount(self):
+        self.shortcuts = {}
+        try:
+            self.shortcuts = shortcuts()
+            self.set_keymap(self.shortcuts)
+        except (ValueError, OSError):
+            self.notify("Check ~/.cdesk/shortcuts.toml. Using default shortcuts.", severity="warning")
         for skin in SKINS:
             self.register_theme(skin)
         self.theme = load_skin()
@@ -121,6 +124,28 @@ class Picker(App):
         self.action_search()
         self.action_reload()
         self.set_interval(10, self.refresh_idle)
+
+    def get_system_commands(self, screen):
+        if not isinstance(screen, ModalScreen):
+            yield from commands(self)
+        yield from super().get_system_commands(screen)
+
+    def action_workstation(self):
+        if not self.profile or isinstance(self.screen, ModalScreen):
+            return
+        exe = daemon_path()
+        if not exe.is_file():
+            self.notify("Run cargo build --locked -p cdesk-daemon to enable Workstation.", timeout=6)
+            return
+        try:
+            from .workstation import Workstation
+        except ModuleNotFoundError as error:
+            if error.name != "pyte":
+                raise
+            self.notify("Update the client with .venv\\Scripts\\python -m pip install ./clients/textual",
+                        severity="error", timeout=8)
+            return
+        self.push_screen(Workstation(exe, self.profile))
 
     def refresh_idle(self):
         if isinstance(self.screen, ModalScreen):
@@ -155,7 +180,7 @@ class Picker(App):
             return
         exe = daemon_path()
         if not exe.is_file():
-            self.notify("Run cargo build --locked -p cdesk-daemon to enable F7.", timeout=6)
+            self.notify("Run cargo build --locked -p cdesk-daemon to enable Terminals.", timeout=6)
             return
         index = self.query_one(OptionList).highlighted
         session = self.rows[index] if index is not None and index < len(self.rows) else None

@@ -1,0 +1,248 @@
+"""Optional multi-terminal screen. Each tab belongs to an independent host."""
+import asyncio
+import subprocess
+from pathlib import Path
+
+from rich.text import Text
+from textual import events, work
+from textual.binding import Binding
+from textual.containers import Horizontal, HorizontalScroll, Vertical
+from textual.screen import ModalScreen
+from textual.widgets import Button, Footer, OptionList, Static
+
+from .persistent import start_host
+from .terminal_view import TerminalView
+from .terminals import hosts
+
+
+class Workstation(ModalScreen):
+    BINDINGS = [Binding("ctrl+right_square_bracket", "detach", "Detach", priority=True, show=False)] + [
+        Binding(key, action, description, priority=True)
+        for key, action, description in [
+            ("f2", "shell", "Shell"), ("f3", "claude", "Claude"),
+            ("f4", "browse", "Hosts"), ("f5", "next_tab", "Next"),
+            ("f6", "split", "Split"), ("f7", "swap", "Focus"),
+            ("f8", "back", "Back"), ("f9", "detach", "Detach"),
+            ("f10", "sidebar", "Sidebar"),
+        ]
+    ]
+    CSS = """
+    Workstation { background: $background; }
+    Workstation #rail { width: 25; border-right: solid $panel; }
+    Workstation #rail-title { background: $primary; color: $text-primary;
+        text-style: bold; margin: 0; padding: 0 1; height: 1; }
+    Workstation #rail OptionList { border: none; margin: 0; height: 1fr; padding: 0; }
+    Workstation #deck { width: 1fr; }
+    Workstation #tabs { height: 2; scrollbar-size-horizontal: 1; background: $surface; }
+    Workstation #tabs Button { height: 1; min-width: 8; width: auto;
+        padding: 0 1; border: none; background: $surface; color: $foreground; }
+    Workstation #tabs .selected { background: $primary; color: $text-primary; }
+    Workstation #panes { height: 1fr; }
+    Workstation #empty { width: 1fr; height: 1fr; content-align: center middle;
+        color: $foreground; margin: 0; text-align: center; }
+    Workstation TerminalView { border: solid $panel; }
+    Workstation TerminalView:focus { border: solid $primary; }
+    Workstation #line { height: 1; background: $panel; color: $foreground;
+        padding: 0 1; margin: 0; }
+    """
+
+    def __init__(self, exe, profile):
+        super().__init__()
+        self.exe = exe
+        self.profile = profile
+        self.records = {}
+        self.views = {}
+        self.current = None
+        self.pair = []
+        self.picking = False
+        self.busy = False
+        self.polling = False
+
+    def compose(self):
+        with Horizontal():
+            with Vertical(id="rail"):
+                yield Static("CDESK   /   Hosts", id="rail-title")
+                yield OptionList(id="host-list")
+            with Vertical(id="deck"):
+                yield HorizontalScroll(id="tabs")
+                with Horizontal(id="panes"):
+                    yield Static("Open a terminal\n\nF2   Command Prompt     F3   Claude\n"
+                                 "Or pick a running host with Enter", id="empty")
+        yield Static("Loading terminals…", id="line", markup=False)
+        yield Footer()
+
+    def on_mount(self):
+        self.query_one("#host-list").focus()
+        self.poll()
+        self.set_interval(4, self.poll)
+
+    def on_resize(self, event):
+        if self.is_mounted and self.current and event.size.width < 75:
+            self.query_one("#rail").display = False
+
+    @work(group="hosts")
+    async def poll(self):
+        if self.polling or self.app.screen is not self:
+            return
+        self.polling = True
+        try:
+            rows = await asyncio.to_thread(hosts, self.exe)
+            if not self.is_mounted:
+                return
+            records = {row[0]: row for row in rows}
+            if records != self.records:
+                options = self.query_one(OptionList)
+                old = options.highlighted
+                previous = list(self.records)
+                chosen = previous[old] if old is not None and old < len(previous) else None
+                self.records = records
+                options.clear_options()
+                for host, state, *details in rows:
+                    label = Text("● " if state == "running" else "○ ", style="bold")
+                    label.append(f"{details[0] if details else 'Terminal'}  #{host}")
+                    if details:
+                        label.append(f"\n  {details[1]}\n  {Path(details[2]).name}", style="dim")
+                    options.add_option(label)
+                if records:
+                    options.highlighted = list(records).index(chosen) if chosen in records else 0
+            self.status_line()
+        except (OSError, ValueError, subprocess.SubprocessError):
+            self.query_one("#line", Static).update("Could not refresh hosts. Retrying…")
+        finally:
+            self.polling = False
+
+    def status_line(self):
+        if self.busy:
+            text = "Starting terminal…"
+        elif self.picking:
+            text = "Select another host to split   Enter Open   F6 Cancel"
+        elif self.current:
+            host = self.current
+            record = self.records.get(host)
+            details = "   ·   ".join(record[2:]) if record else ""
+            text = f"#{host}   {self.views[host].state}   {details}"
+        else:
+            text = f"{self.profile.home.name}   ·   {len(self.records)} hosts across all profiles"
+        self.query_one("#line", Static).update(text)
+
+    def show_tab(self, host):
+        if self.picking and self.current and host != self.current:
+            self.pair = [self.current, host]
+        elif host not in self.pair:
+            self.pair = []
+        self.picking = False
+        self.current = host
+        self.query_one("#empty").display = not host
+        for key, view in self.views.items():
+            view.display = key == host or key in self.pair
+            self.query_one(f"#tab-{key}").set_class(key == host, "selected")
+        if host:
+            if self.size.width < 75:
+                self.query_one("#rail").display = False
+            self.query_one(f"#tab-{host}").scroll_visible(animate=False)
+            self.views[host].focus()
+        else:
+            self.action_browse()
+        self.status_line()
+
+    async def open_host(self, host):
+        if host not in self.views:
+            view = TerminalView(self.exe, host, id=f"pane-{host}")
+            self.views[host] = view
+            await self.query_one("#tabs").mount(Button(f"#{host}", id=f"tab-{host}"))
+            await self.query_one("#panes").mount(view)
+        self.show_tab(host)
+
+    async def on_option_list_option_selected(self, event):
+        event.stop()
+        keys = list(self.records)
+        if event.option_index < len(keys):
+            await self.open_host(keys[event.option_index])
+
+    def on_button_pressed(self, event):
+        event.stop()
+        self.show_tab(event.button.id.removeprefix("tab-"))
+
+    def on_descendant_focus(self, event: events.DescendantFocus):
+        view = event.widget
+        if isinstance(view, TerminalView) and view.host in self.pair and view.host != self.current:
+            self.show_tab(view.host)
+
+    def on_terminal_view_state_changed(self, event):
+        if event.view.host == self.current:
+            self.status_line()
+
+    @work(group="startup")
+    async def start(self, kind):
+        if self.busy:
+            return
+        self.busy = True
+        self.status_line()
+        try:
+            host = await asyncio.to_thread(start_host, self.exe, (kind, None), self.profile)
+            if self.is_mounted:
+                await self.open_host(host)
+                self.poll()
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            self.notify(str(error), severity="error")
+        finally:
+            self.busy = False
+            if self.is_mounted:
+                self.status_line()
+
+    def action_shell(self):
+        self.start("shell")
+
+    def action_claude(self):
+        self.start("new")
+
+    def action_browse(self):
+        self.query_one("#rail").display = True
+        self.query_one(OptionList).focus()
+
+    def action_sidebar(self):
+        rail = self.query_one("#rail")
+        if rail.display and self.current:
+            rail.display = False
+            self.show_tab(self.current)
+        else:
+            self.action_browse()
+
+    def action_next_tab(self):
+        if self.current:
+            keys = list(self.views)
+            self.show_tab(keys[(keys.index(self.current) + 1) % len(keys)])
+
+    def action_split(self):
+        if self.pair or self.picking:
+            self.pair = []
+            self.picking = False
+            self.show_tab(self.current)
+        elif self.current:
+            self.picking = True
+            others = [key for key in self.views if key != self.current]
+            if others:
+                self.show_tab(others[-1])
+            else:
+                self.action_browse()
+                self.status_line()
+
+    def action_swap(self):
+        if self.pair:
+            self.show_tab(next(key for key in self.pair if key != self.current))
+        elif self.current:
+            self.show_tab(self.current)
+
+    async def action_detach(self):
+        if self.current:
+            host = self.current
+            other = next((key for key in self.pair if key != host), None)
+            self.pair = []
+            self.picking = False
+            self.current = None
+            await self.views.pop(host).remove()
+            await self.query_one(f"#tab-{host}").remove()
+            self.show_tab(other or next(reversed(self.views), None))
+
+    def action_back(self):
+        self.dismiss()

@@ -10,6 +10,8 @@ Find a Claude conversation, switch profiles or reconnect to a running terminal o
 | F5 | Refresh |
 | F6 | Search conversation text |
 | F7 | Open persistent terminals (optional Rust build) |
+| F8 | Work in tabs or split panes (optional Rust build) |
+| Ctrl+P | Find a command by name |
 
 **Switch Claude accounts without logging out.** Press **F3** to choose a local profile, then **Enter** to resume a session or **Ctrl+N** to start Claude in the current directory. The picker closes when Claude starts. Open CDESK again to switch back. Existing Claude processes keep their own accounts.
 
@@ -58,6 +60,34 @@ For skills and plugins press **F4** to open Library. Search personal skills, ins
 ## Skins
 
 Press **F2** in the picker. Preview Tokyo Night Storm (default), Forest, Ember or Paper with the arrow keys. **Enter** saves the skin name in `~/.cdesk/skin.txt`. **Esc** cancels and returns to your search. Skins affect the picker only.
+
+## Picker shortcuts
+
+Press **Ctrl+P** and search for a command. To remap picker actions, optionally create `~/.cdesk/shortcuts.toml` with entries such as
+
+```toml
+workstation = "f9"
+skins = "f10"
+```
+
+Supported names are `workstation`, `terminals`, `accounts`, `messages`, `new`, `search`, `reload`, `skins` and `library`. Choose unique keys from F1–F12 or Ctrl plus B, F, G, N, O, R, S or T. Restart the picker to load changes. Invalid mappings fall back to defaults. Screens such as the workstation retain their own controls.
+
+## Workstation
+
+Build the Windows host once with `cargo build --locked -p cdesk-daemon`. Press **F8** in the picker. Use the sidebar to open an existing host or press **F2** twice to open two independent Command Prompts. Press **F6** to see them side by side and **F7** to move keyboard focus. The active pane has a colored border. The line below it shows the host ID, state, program, profile and working directory.
+
+| Inside F8 | Action |
+| --- | --- |
+| F2 / F3 | Start a shell / start Claude under the selected profile |
+| F4 | Focus the list of hosts across all profiles |
+| F5 | Cycle open tabs |
+| F6 | Toggle a split with another tab, or choose a second host |
+| F7 | Focus the other pane |
+| F8 | Return to the picker and leave hosts running |
+| F9 | Detach this tab and leave the process running |
+| F10 | Hide or reveal the sidebar |
+
+Click a tab to select it. A hidden tab stops polling. Leaving the workstation releases all views, and the hosts remain available in F7 and F8. For an application that needs native terminal rendering, use F7. To verify split input and detachment with two disposable shells, run `.\.venv\Scripts\python scripts/check_workstation.py`.
 
 ## Persistent terminals on Windows
 

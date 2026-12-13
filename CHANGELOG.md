@@ -1,5 +1,9 @@
 # Unreleased
 
+- Find picker commands with Ctrl+P and optionally override shortcuts in a local TOML file.
+
+- Add a workstation with a host sidebar, clickable tabs, split panes, focused input and independent shell or Claude launches.
+
 - Render terminal output inside Textual, forward keys and paste, and pause hidden panes.
 
 - Verify that a second CDESK picker reconnects to the same Claude host and receives fresh output after resizing.
