@@ -77,6 +77,8 @@ CDESK will consist of eight major subsystems.
 
 ## 3.1 — Workspace Manager
 
+**Phase 1 highlight — switch Claude accounts without logging out.** Select an existing local profile, see only its conversations and start or resume Claude Code under that profile. Switching must leave other sign-ins, running processes and the default shell unchanged. Claude Code owns authentication. CDESK never copies credentials. Future persistent sessions must retain their launch profile across UI switches.
+
 The organisational layer of CDESK.
 
 | Feature | Target |

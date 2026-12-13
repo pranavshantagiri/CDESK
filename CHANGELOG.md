@@ -1,5 +1,7 @@
 # Unreleased
 
+- Defined no-logout account switching as a Phase 1 milestone.
+
 - Refresh recent sessions every ten seconds while the search box is empty and focused.
 
 - Press F2 to preview four picker skins and remember a choice locally.
