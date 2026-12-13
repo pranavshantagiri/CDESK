@@ -1,5 +1,7 @@
 # Unreleased
 
+- Run Windows terminals under independent cdeskd hosts and reconnect through versioned local named pipes.
+
 - Inspect cached marketplace source and component declarations without loading plugin code.
 
 - Search user and assistant messages on demand with F6 and resume a matching conversation.

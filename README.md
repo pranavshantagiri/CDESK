@@ -48,6 +48,17 @@ Press **F2** in the picker. Preview Tokyo Night Storm (default), Forest, Ember o
 
 ## Developer setup
 
+For a standalone terminal test, run the following in PowerShell from the repo after installing Rust and Windows C++ Build Tools.
+
+```powershell
+cargo build --locked -p cdesk-daemon
+$hostExe = ".\target\debug\cdeskd.exe"
+$session = & $hostExe start cmd.exe /d /q
+& $hostExe attach $session
+```
+
+Type `set DEMO=hello` in the shell and press **Ctrl+]** to detach. Run `& $hostExe attach $session` again, then `echo %DEMO%` to see the retained value. Type `exit` in the shell, then run `& $hostExe clear $session` in PowerShell to release its retained output. Use `& $hostExe list --details` to find IDs. The separate `stop` command terminates a running process and discards the buffer.
+
 Install stable Rust (MSVC), Visual Studio C++ Build Tools with the Windows SDK, and Python 3.13. From the repository root in PowerShell, run
 
 ```powershell

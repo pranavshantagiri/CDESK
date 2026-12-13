@@ -1,0 +1,15 @@
+[package]
+name = "cdesk-daemon"
+version = "0.2.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "cdeskd"
+path = "src/main.rs"
+
+[target.'cfg(windows)'.dependencies]
+anyhow = "1"
+portable-pty = "0.9"
+cdesk-runtime = { path = "../cdesk-runtime" }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_Pipes", "Win32_System_IO", "Win32_System_Console", "Win32_System_Threading"] }

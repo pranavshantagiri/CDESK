@@ -35,8 +35,11 @@
 
 - [x] 2.1 Host a Windows shell with ConPTY, resize it and verify bidirectional I/O
 - [x] 2.2 Retain bounded output while no in-process viewer is attached
-- [ ] 2.3 Move supervision into cdeskd with authenticated, versioned local IPC
-- [ ] 2.4 Reconnect from a new client process and verify profile isolation across agents
+- [x] 2.3 Move supervision into cdeskd with owner-restricted local IPC v1
+- [ ] 2.4 Verify persistent sessions across agents
+  - [x] Detach with Ctrl+] and reconnect from another Windows client process
+  - [x] Run two shells with distinct profile environments and independent I/O
+  - [ ] Verify live signed-in agent behavior including prompts and terminal redraw
 
 ## Optional extension library
 

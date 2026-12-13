@@ -28,6 +28,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "cdesk-daemon"
+version = "0.2.0"
+dependencies = [
+ "anyhow",
+ "cdesk-runtime",
+ "portable-pty",
+ "windows-sys",
+]
+
+[[package]]
 name = "cdesk-runtime"
 version = "0.1.0"
 dependencies = [
