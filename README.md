@@ -14,6 +14,8 @@ Alternate profiles require native `claude.exe` on PATH. CDESK sets `CLAUDE_CONFI
 
 Find a recent Claude Code conversation and reopen it in its original folder.
 
+Press **F6** for message search. Enter a phrase and press **Enter** to scan the selected profile's transcripts in the background. Up to 50 matching conversations appear newest first with a matching excerpt. Choose a result and press Enter to resume, Ctrl+F to edit or Esc to cancel. Search reads user and assistant text and skips tool payloads. No search database is written.
+
 ## Try it on Windows
 
 From the repository root with Python 3.11+ and Claude Code on PATH, run

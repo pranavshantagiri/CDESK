@@ -6,6 +6,7 @@ from textual.screen import ModalScreen
 from textual.containers import Vertical
 from .skins import SKINS, Skins, load_skin
 from .library import Library
+from .search import Messages
 
 from textual.app import App
 from textual.widgets import Footer, Header, Static
@@ -67,7 +68,7 @@ class Picker(App):
     BINDINGS = [("escape", "quit", "Close"), ("f5", "reload", "Refresh"),
                 ("f3", "accounts", "Accounts"), ("ctrl+n", "new", "New"),
                 ("ctrl+f", "search", "Search"), ("f2", "skins", "Skins"),
-                ("f4", "library", "Library")]
+                ("f4", "library", "Library"), ("f6", "messages", "Messages")]
     CSS = """
     Input { margin: 0 1; border: tall $primary; }
     OptionList { margin: 0 1; background: $background; }
@@ -109,6 +110,16 @@ class Picker(App):
     def action_library(self):
         if self.profile and not isinstance(self.screen, ModalScreen):
             self.push_screen(Library())
+
+    def action_messages(self):
+        if self.profile and not isinstance(self.screen, ModalScreen):
+            profile = self.profile
+
+            def select(session):
+                if session and self.profile == profile:
+                    self.exit(session)
+
+            self.push_screen(Messages(profile.home, self.query_one(Input).value), select)
 
     def action_new(self):
         if self.profile and not isinstance(self.screen, ModalScreen):

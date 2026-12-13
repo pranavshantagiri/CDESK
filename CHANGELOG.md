@@ -1,5 +1,7 @@
 # Unreleased
 
+- Search user and assistant messages on demand with F6 and resume a matching conversation.
+
 - Added an experimental Rust terminal owner with ConPTY input, resize, exit status and bounded output across viewer disconnects.
 
 - Browse local skills, plugins and marketplace catalogs under F4.

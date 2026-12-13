@@ -23,9 +23,9 @@
     - [x] Launch new and resumed chats with process-local configuration
     - [ ] Verify two live signed-in accounts remain usable after switching back
 - [x] 1.2 Index recent JSONL summaries in memory and verify original file hashes (P03)
-- [ ] 1.3 Search and refresh the Textual view
+- [x] 1.3 Search and refresh the Textual view
   - [x] Refresh idle results without changing an active search or selection
-  - [ ] Search conversation text beyond the opening prompt
+  - [x] Search conversation text beyond the opening prompt
   - [x] Optional Skins page with keyboard preview and local preferences
 - [ ] 1.4 Resume a selected session in its original workspace
   - [x] Verify arguments and working directory with a Windows batch fixture
