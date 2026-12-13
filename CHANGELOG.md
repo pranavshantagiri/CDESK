@@ -1,5 +1,7 @@
 # Unreleased
 
+- Render terminal output inside Textual, forward keys and paste, and pause hidden panes.
+
 - Verify that a second CDESK picker reconnects to the same Claude host and receives fresh output after resizing.
 
 - Reuse a Windows terminal client for repeated pane reads, input and resize requests.

@@ -6,4 +6,4 @@ build-backend = "setuptools.build_meta"
 name = "cdesk-client"
 version = "0.0.1"
 requires-python = ">=3.11"
-dependencies = ["textual>=1"]
+dependencies = ["textual>=8.2,<9", "pyte>=0.8.2,<0.9"]
