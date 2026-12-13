@@ -28,6 +28,37 @@ pub fn request(id: u32, body: &[u8]) -> Result<Vec<u8>> {
     }
 }
 
+// One child per visible pane. A closed input stream detaches the viewer.
+fn bridge(id: u32) -> Result<()> {
+    let mut input = io::stdin().lock();
+    let mut output = io::stdout().lock();
+    let mut header = [0; 4];
+    while input.read(&mut header[..1])? != 0 {
+        input.read_exact(&mut header[1..])?;
+        let length = u32::from_le_bytes(header) as usize;
+        ensure!(length <= 4096, "oversized viewer request");
+        let mut body = vec![0; length];
+        input.read_exact(&mut body)?;
+        let response = if [b"input ".as_slice(), b"read ", b"resize "]
+            .iter()
+            .any(|prefix| body.starts_with(prefix))
+        {
+            request(id, &body)
+        } else {
+            Err(anyhow::anyhow!("unsupported viewer operation"))
+        };
+        let (flag, payload) = match response {
+            Ok(bytes) => (0, bytes),
+            Err(error) => (1, error.to_string().into_bytes()),
+        };
+        output.write_all(&(1 + payload.len() as u32).to_le_bytes())?;
+        output.write_all(&[flag])?;
+        output.write_all(&payload)?;
+        output.flush()?;
+    }
+    Ok(())
+}
+
 fn dispatch(term: &mut Terminal, body: &[u8], labels: &str) -> Result<Vec<u8>> {
     if let Some(bytes) = body.strip_prefix(b"input ") {
         ensure!(term.exit_code()?.is_none(), "terminal has exited");
@@ -176,6 +207,7 @@ pub fn run() -> Result<()> {
             return Ok(());
         }
         ["attach", id] => return crate::attach::attach(id.parse()?),
+        ["bridge", id] => return bridge(id.parse()?),
         ["list"] | ["list", "--details"] => {
             let operation: &[u8] = if words.len() == 2 {
                 b"details"

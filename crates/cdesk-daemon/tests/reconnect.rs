@@ -1,7 +1,7 @@
 #![cfg(windows)]
 
 use std::{
-    io::Write,
+    io::{Read, Write},
     process::{Command, Output, Stdio},
     thread,
     time::{Duration, Instant},
@@ -9,6 +9,37 @@ use std::{
 
 fn client() -> Command {
     Command::new(env!("CARGO_BIN_EXE_cdeskd"))
+}
+
+#[test]
+fn viewer_can_exchange_frames_but_cannot_shutdown_host() {
+    let host = Host::start("fixture-bridge");
+    let mut bridge = client()
+        .args(["bridge", &host.0])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut input = bridge.stdin.take().unwrap();
+    let mut output = bridge.stdout.take().unwrap();
+    for (body, code) in [
+        ("resize 24 80", 0),
+        ("stop", 1),
+        ("input echo bridge-%CLAUDE_CONFIG_DIR%\r", 0),
+        ("read 0", 0),
+    ] {
+        input.write_all(&(body.len() as u32).to_le_bytes()).unwrap();
+        input.write_all(body.as_bytes()).unwrap();
+        let mut header = [0; 4];
+        output.read_exact(&mut header).unwrap();
+        let mut bytes = vec![0; u32::from_le_bytes(header) as usize];
+        output.read_exact(&mut bytes).unwrap();
+        assert_eq!(bytes[0], code);
+    }
+    drop(input);
+    assert!(bridge.wait().unwrap().success());
+    assert_eq!(host.status(), "running");
+    host.read_until(0, "bridge-fixture-bridge");
 }
 
 fn success(output: Output) -> Vec<u8> {
