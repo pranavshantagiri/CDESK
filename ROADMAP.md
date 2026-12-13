@@ -54,6 +54,9 @@ Further live checks with a trusted workspace and signed-in conversation remain u
 - [x] 3.3 Launch ordinary shells and Claude without leaving the workstation
 - [x] 3.4 Expose the workstation in the command palette and support shortcut overrides
 - [ ] 3.5 Validate a daily workflow, including signed-in use in a trusted workspace
+  - [x] Verify two real Windows shells receive input independently in split panes
+  - [x] Reopen a native F7 Claude process inside an F8 pane and verify live redraw
+  - [ ] Validate an authenticated conversation in a workspace the user has trusted
 
 ## Optional extension library
 

@@ -1,5 +1,7 @@
 # Unreleased
 
+- Extend the Claude smoke check to reopen the same native terminal in F8 and verify a live redraw.
+
 - Find picker commands with Ctrl+P and optionally override shortcuts in a local TOML file.
 
 - Add a workstation with a host sidebar, clickable tabs, split panes, focused input and independent shell or Claude launches.

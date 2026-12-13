@@ -10,6 +10,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 EXE = ROOT / "target/debug/cdeskd.exe"
+ONBOARDING = (b"Welcome", b"Dark mode", b"Syntax theme", b"Light mode")
 
 
 def run(*args, data=None, exe=EXE, **options):
@@ -24,7 +25,8 @@ def observe(host, expected, timeout=25, *, exe=EXE, offset=0):
         frame = run("read", host, str(offset), exe=exe)
         header, _, body = frame.partition(b"\n")
         plain = re.sub(rb"\x1b\[[0-9;?]*[a-zA-Z]", b"", body)
-        if expected in plain:
+        targets = expected if isinstance(expected, tuple) else (expected,)
+        if any(target in plain for target in targets):
             return
         if b"exit=" in header:
             break
@@ -54,14 +56,14 @@ def exercise(work, native):
     if run("list").strip():
         raise RuntimeError("Run the smoke check when no other CDESK terminals are open.")
 
-    def picker():
+    def picker(embedded=False):
         host = run("start", sys.executable, "-m", "cdesk", exe=driver,
                    cwd=work, env=env).decode().strip()
         sessions.append((driver, host))
         observe(host, b"test-profile", exe=driver)
         observe(host, b"No sessions", exe=driver)
-        run("input", host, data=b"\x1b[18~", exe=driver)  # F7
-        observe(host, b"Existing terminals", exe=driver)
+        run("input", host, data=b"\x1b[19~" if embedded else b"\x1b[18~", exe=driver)
+        observe(host, b"Open a terminal" if embedded else b"Existing terminals", exe=driver)
         return host
 
     try:
@@ -94,7 +96,7 @@ def exercise(work, native):
             # the saved scrollback. No login, prompt or trust confirmation.
             offset = int(run("read", shell).split()[1])
             run("resize", viewer, str(36 + attempt * 4), str(110 + attempt * 8), exe=driver)
-            observe(shell, b"Welcome", offset=offset)
+            observe(shell, ONBOARDING, offset=offset)
             print(f"Viewer {attempt + 1} saw a live redraw on host #{shell}.", flush=True)
             run("input", viewer, data=b"\x1d", exe=driver)
             for _ in range(50):
@@ -106,6 +108,23 @@ def exercise(work, native):
             if run("status", shell).strip() != b"running":
                 raise RuntimeError("Claude exited after detach")
             print(f"Viewer {attempt + 1} detached. Original host still running.", flush=True)
+        # Reopen the same process in an embedded F8 pane. On shorter screens
+        # the welcome heading scrolls off, but the theme choices remain visible.
+        viewer = picker(embedded=True)
+        observe(viewer, f"#{shell}".encode(), exe=driver)
+        if run("list").strip() != f"{shell} running".encode():
+            raise RuntimeError("Cannot safely select a single test session.")
+        run("input", viewer, data=b"\r", exe=driver)
+        observe(viewer, b"Dark mode", exe=driver)
+        offset = int(run("read", shell).split()[1])
+        run("resize", viewer, "44", "135", exe=driver)
+        observe(shell, ONBOARDING, offset=offset)
+        offset = int(run("read", viewer, exe=driver).split()[1])
+        run("input", viewer, data=b"\x1b[19~", exe=driver)
+        observe(viewer, b"No sessions", exe=driver, offset=offset)
+        if run("status", shell).strip() != b"running":
+            raise RuntimeError("Closing the workstation stopped Claude")
+        print("F8 rendered and resized the original Claude process.", flush=True)
     finally:
         for exe, host in reversed(sessions):
             subprocess.run([exe, "stop", host], timeout=10, check=False)
