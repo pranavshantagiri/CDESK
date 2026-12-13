@@ -21,6 +21,7 @@
   - [ ] Discover additional profiles for optional switching
 - [x] 1.2 Index recent JSONL summaries in memory and verify original file hashes (P03)
 - [ ] 1.3 Search and refresh the Textual view
+  - [x] Optional Skins page with keyboard preview and local preferences
 - [ ] 1.4 Resume a selected session in its original workspace
   - [x] Verify arguments and working directory with a Windows batch fixture
   - [ ] Confirm a live Claude Code handoff

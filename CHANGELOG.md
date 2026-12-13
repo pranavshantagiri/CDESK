@@ -1,5 +1,7 @@
 # Unreleased
 
+- Press F2 to preview four picker skins and remember a choice locally.
+
 - Reuse unchanged session summaries on refresh and drop missing files from memory.
 
 - Follow simple Windows Claude launcher profile overrides and stop resume if the active profile changes.

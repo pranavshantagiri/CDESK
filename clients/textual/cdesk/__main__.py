@@ -2,6 +2,7 @@ import sys
 from rich.text import Text
 from textual.widgets import Input, OptionList
 from .sessions import active_profile, recent, resume
+from .skins import SKINS, Skins, load_skin
 
 from textual.app import App
 from textual.widgets import Footer, Header, Static
@@ -28,12 +29,11 @@ class WorkspaceView(App):
 class Picker(App):
     TITLE = "CDESK / Recent Claude sessions"
     BINDINGS = [("escape", "quit", "Close"), ("f5", "reload", "Refresh"),
-                ("ctrl+f", "search", "Search")]
+                ("ctrl+f", "search", "Search"), ("f2", "skins", "Skins")]
     CSS = """
-    Screen { background: #1a1b26; }
-    Input { margin: 0 1; border: tall #7aa2f7; }
-    OptionList { margin: 0 1; background: #1a1b26; }
-    Static { margin: 0 2; color: #a9b1d6; }
+    Input { margin: 0 1; border: tall $primary; }
+    OptionList { margin: 0 1; background: $background; }
+    Static { margin: 0 2; color: $foreground; }
     """
 
     def compose(self):
@@ -44,9 +44,16 @@ class Picker(App):
         yield Footer()
 
     def on_mount(self):
+        for skin in SKINS:
+            self.register_theme(skin)
+        self.theme = load_skin()
         self.index = {}
         self.action_search()
         self.action_reload()
+
+    def action_skins(self):
+        if not isinstance(self.screen, Skins):
+            self.push_screen(Skins())
 
     def action_search(self):
         self.query_one(Input).focus()
@@ -76,8 +83,8 @@ class Picker(App):
         options = self.query_one(OptionList)
         options.clear_options()
         for s in self.rows:
-            label = Text(s.title, style="bold #c0caf5")
-            label.append(f"\n{s.cwd}  ·  {s.id[:8]}", style="#7aa2f7")
+            label = Text(s.title, style="bold")
+            label.append(f"\n{s.cwd}  ·  {s.id[:8]}", style="dim")
             options.add_option(label)
         if self.rows:
             options.highlighted = 0
@@ -89,7 +96,7 @@ class Picker(App):
         self.query_one(Static).update(status)
 
     def on_key(self, event):
-        if event.key == "down" and self.query_one(Input).has_focus and self.rows:
+        if event.key == "down" and isinstance(self.focused, Input) and self.rows:
             event.stop()
             self.query_one(OptionList).focus()
 
