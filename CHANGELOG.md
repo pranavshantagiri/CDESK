@@ -1,5 +1,7 @@
 # Unreleased
 
+- Check a profile's sign-in status with Ctrl+S inside Accounts without switching profiles.
+
 - Preserve the launcher's process environment when creating ConPTY children. Verify F7 against the installed Claude welcome screen using an isolated profile.
 
 - Launch persistent Claude sessions and reconnect from F7. Display program, profile and working directory. Clear finished terminals without stopping active ones.

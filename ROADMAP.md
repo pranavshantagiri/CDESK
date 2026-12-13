@@ -21,6 +21,7 @@
   - [ ] Highlight feature — switch existing Claude profiles without signing out
     - [x] Scope results to the selected folder and label shared histories
     - [x] Launch new and resumed chats with process-local configuration
+    - [x] Check a highlighted profile's sign-in status on demand
     - [ ] Verify two live signed-in accounts remain usable after switching back
 - [x] 1.2 Index recent JSONL summaries in memory and verify original file hashes (P03)
 - [x] 1.3 Search and refresh the Textual view

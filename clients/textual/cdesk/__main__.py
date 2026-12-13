@@ -1,3 +1,4 @@
+import asyncio
 import sys
 import subprocess
 from rich.text import Text
@@ -10,7 +11,9 @@ from .library import Library
 from .search import Messages
 from .persistent import connect, daemon_path
 from .terminals import Terminals
+from .account_status import sign_in_status
 
+from textual import work
 from textual.app import App
 from textual.widgets import Footer, Header, Static
 
@@ -34,7 +37,8 @@ class WorkspaceView(App):
 
 
 class Accounts(ModalScreen):
-    BINDINGS = [("escape", "cancel", "Cancel")]
+    BINDINGS = [("escape", "cancel", "Cancel"), ("ctrl+s", "check_sign_in", "Check sign-in")]
+    HINT = "Enter Switch    Ctrl+S Check sign-in    Esc Cancel"
     CSS = """
     Accounts { align: center middle; }
     #accounts { width: 62; max-width: 96%; height: auto;
@@ -50,13 +54,33 @@ class Accounts(ModalScreen):
                                     p.home.name + ("   (launcher)" if not p.explicit else "") +
                                     ("   • shared history" if roots.count(root) > 1 else ""))
                                for p, root in zip(self.profiles, roots)))
-            yield Static("Enter Switch    Esc Cancel    No logout")
+            yield Static(self.HINT, id="sign-in", markup=False)
 
     def on_mount(self):
+        self.check = None
         options = self.query_one(OptionList)
         if self.app.profile in self.profiles:
             options.highlighted = self.profiles.index(self.app.profile)
         options.focus()
+
+    def on_option_list_option_highlighted(self):
+        if self.check is not None:
+            self.check.cancel()
+            self.check = None
+        self.query_one("#sign-in", Static).update(self.HINT)
+
+    def action_check_sign_in(self):
+        index = self.query_one(OptionList).highlighted
+        if index is not None and (self.check is None or self.check.is_finished):
+            self.check = self.probe(index)
+
+    @work(exclusive=True)
+    async def probe(self, index):
+        status = self.query_one("#sign-in", Static)
+        status.update("Checking sign-in…")
+        result = await asyncio.to_thread(sign_in_status, self.profiles[index])
+        if self.is_mounted and self.query_one(OptionList).highlighted == index:
+            status.update(f"{result}    Enter Switch    Esc Cancel")
 
     def on_option_list_option_selected(self, event):
         event.stop()

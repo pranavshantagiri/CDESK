@@ -15,6 +15,8 @@ Find a Claude conversation, switch profiles or reconnect to a running terminal o
 
 ## Accounts
 
+In F3, highlight a profile and press **Ctrl+S** to check its sign-in status through native Claude Code. This leaves your selection unchanged. CDESK shows a status label only. Shell authentication overrides can make the result unknown.
+
 CDESK starts with your usual launcher. The Accounts menu also looks for `~/.claude` and `~/.claude-*` folders with projects or settings. Select with the arrow keys and Enter. Escape cancels. F5 refreshes the selected profile. Restarting CDESK returns to the launcher default.
 
 Each account needs its own [Claude Code sign-in](https://code.claude.com/docs/en/authentication). For an unsigned profile, choose it and press Ctrl+N to sign in through Claude. The menu shows folder names, not verified identities. If two profiles share a projects directory, both show the same history and the menu marks them **shared history**.
