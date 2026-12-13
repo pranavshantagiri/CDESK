@@ -1,6 +1,7 @@
 """Read just enough local Claude history to populate the picker."""
 import json
 import os
+import re
 import shutil
 import subprocess
 from dataclasses import dataclass
@@ -15,9 +16,32 @@ class Session:
     title: str
 
 
-def projects():
-    home = os.getenv("CLAUDE_CONFIG_DIR") or "~/.claude"
-    return Path(home).expanduser() / "projects"
+@dataclass(frozen=True)
+class Profile:
+    home: Path
+    launcher: str | None
+
+
+def shim_home(launcher):
+    """Read simple Windows batch assignments without running the launcher."""
+    if not launcher or Path(launcher).suffix.lower() not in {".cmd", ".bat"}:
+        return None
+    with Path(launcher).open(encoding="utf-8-sig", errors="replace") as stream:
+        for line in stream:
+            match = re.fullmatch(r'@?set\s+"?CLAUDE_CONFIG_DIR=(.*?)"?',
+                                 line.strip(), re.IGNORECASE)
+            if match:
+                value = match[1].strip('"')
+                value = re.sub(r"(?i)%userprofile%", lambda _: str(Path.home()), value)
+                if "%" not in value and "!" not in value and Path(value).is_absolute():
+                    return Path(value)
+    return None
+
+
+def active_profile():
+    launcher = shutil.which("claude")
+    home = shim_home(launcher) or Path(os.getenv("CLAUDE_CONFIG_DIR") or "~/.claude")
+    return Profile(home.expanduser().absolute(), launcher)
 
 
 def read_session(path):
@@ -67,8 +91,11 @@ def recent(root):
     return results
 
 
-def resume(session):
-    executable = shutil.which("claude")
+def resume(session, expected=None):
+    profile = active_profile()
+    if expected is not None and profile != expected:
+        raise ValueError("Claude profile changed. Reopen CDESK to reload sessions.")
+    executable = profile.launcher
     if not executable:
         raise FileNotFoundError("Claude Code was not found on PATH.")
     if not session.cwd.is_dir():

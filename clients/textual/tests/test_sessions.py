@@ -1,11 +1,13 @@
 import json
+import os
+from unittest import skipUnless
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 from uuid import uuid4
 
-from cdesk.sessions import recent, resume
+from cdesk.sessions import Session, active_profile, recent, resume
 
 
 class SessionsTest(TestCase):
@@ -24,7 +26,36 @@ class SessionsTest(TestCase):
             session, = recent(Path(tmp))
             self.assertEqual(session.title, "fix [bug]")
             self.assertEqual(before, path.read_bytes())
-            with patch("cdesk.sessions.shutil.which", return_value="claude.cmd"), patch(
+            with patch("cdesk.sessions.shutil.which", return_value="claude.exe"), patch(
                     "cdesk.sessions.subprocess.run") as run:
                 resume(session)
-                run.assert_called_once_with(["claude.cmd", "--resume", key], cwd=folder)
+                run.assert_called_once_with(["claude.exe", "--resume", key], cwd=folder)
+
+    def test_shim_profile_and_switch(self):
+        with TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            shim = home / "claude.cmd"
+            shim.write_text('@set "CLAUDE_CONFIG_DIR=%USERPROFILE%/work profile"\n')
+            with patch("cdesk.sessions.shutil.which", return_value=str(shim)), \
+                    patch("cdesk.sessions.Path.home", return_value=home), \
+                    patch.dict(os.environ, CLAUDE_CONFIG_DIR=str(home / "personal")):
+                profile = active_profile()
+                self.assertEqual(profile.home, home / "work profile")
+                shim.write_text("rem no override\n")
+                self.assertEqual(active_profile().home, home / "personal")
+                with self.assertRaisesRegex(ValueError, "profile changed"):
+                    resume(Session(str(uuid4()), home, "demo"), profile)
+
+    @skipUnless(os.name == "nt", "Windows batch handoff")
+    def test_windows_handoff(self):
+        with TemporaryDirectory(prefix="test launcher ") as tmp:
+            folder = Path(tmp)
+            shim = folder / "claude.cmd"
+            shim.write_text("@echo %* > handoff.txt\n")
+            project = folder / "sample project"
+            project.mkdir()
+            session = Session(str(uuid4()), project, "test")
+            with patch("cdesk.sessions.shutil.which", return_value=str(shim)):
+                self.assertEqual(resume(session, active_profile()), 0)
+            self.assertEqual((project / "handoff.txt").read_text().strip(),
+                             f"--resume {session.id}")

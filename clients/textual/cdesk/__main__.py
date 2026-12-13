@@ -1,7 +1,7 @@
 import sys
 from rich.text import Text
 from textual.widgets import Input, OptionList
-from .sessions import projects, recent, resume
+from .sessions import active_profile, recent, resume
 
 from textual.app import App
 from textual.widgets import Footer, Header, Static
@@ -51,13 +51,25 @@ class Picker(App):
         self.query_one(Input).focus()
 
     def action_reload(self):
-        self.sessions = recent(projects())
+        try:
+            self.profile = active_profile()
+        except OSError as error:
+            self.sessions = []
+            self.rows = []
+            self.profile = None
+            self.query_one(OptionList).clear_options()
+            self.query_one(Static).update(f"Cannot read Claude launcher: {error}. F5 retries.")
+            return
+        self.sub_title = self.profile.home.name
+        self.sessions = recent(self.profile.home / "projects")
         self.filter_rows()
 
     def on_input_changed(self):
         self.filter_rows()
 
     def filter_rows(self):
+        if self.profile is None:
+            return
         query = self.query_one(Input).value.strip().casefold()
         self.rows = [s for s in self.sessions if query in f"{s.cwd} {s.title}".casefold()]
         options = self.query_one(OptionList)
@@ -72,7 +84,7 @@ class Picker(App):
         elif self.sessions:
             status = "No matches. Try a shorter search."
         else:
-            status = f"No sessions found in {projects()}. Start a Claude chat, then press F5."
+            status = f"No sessions found in {self.profile.home / 'projects'}. Start a Claude chat, then press F5."
         self.query_one(Static).update(status)
 
     def on_key(self, event):
@@ -93,10 +105,11 @@ def main():
     if len(sys.argv) > 1:
         WorkspaceView("\n".join(sys.argv[1:])).run()
         return
-    selected = Picker().run()
+    picker = Picker()
+    selected = picker.run()
     if selected:
         try:
-            sys.exit(resume(selected))
+            sys.exit(resume(selected, picker.profile))
         except (OSError, ValueError) as error:
             sys.exit(f"Cannot resume: {error}")
 

@@ -17,9 +17,12 @@
 - [x] Show recent sessions from the active Claude profile
 - [x] Filter by folder or opening prompt and refresh manually
 - [x] Verify the resume command with a simulated launcher
-- [ ] 1.1 Discover Claude profiles and resolve shim paths with fixtures
+- [x] 1.1 Resolve the active profile from simple Windows launchers with fixtures
+  - [ ] Discover additional profiles for optional switching
 - [ ] 1.2 Index JSONL read-only and verify original file hashes (P03)
 - [ ] 1.3 Search and refresh the Textual view
 - [ ] 1.4 Resume a selected session in its original workspace
+  - [x] Verify arguments and working directory with a Windows batch fixture
+  - [ ] Confirm a live Claude Code handoff
 
 See [the full phase gates](docs/PROJECT_SPEC.md#07--development-phases) for phases 2–10 covering persistence, workstation UI, Git isolation, observability, session graphs, adapters, orchestration, hardening and release.

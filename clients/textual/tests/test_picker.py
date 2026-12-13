@@ -7,6 +7,14 @@ from cdesk.sessions import Session
 
 
 class PickerTest(IsolatedAsyncioTestCase):
+    async def test_unreadable_launcher(self):
+        with patch("cdesk.__main__.active_profile", side_effect=PermissionError("denied")):
+            app = Picker()
+            async with app.run_test() as pilot:
+                await pilot.press("a", "enter")
+                self.assertEqual(app.rows, [])
+                await pilot.press("escape")
+
     async def test_search(self):
         items = [Session("1", Path("alpha"), "one"), Session("2", Path("beta"), "[two]")]
         with patch("cdesk.__main__.recent", return_value=items):
