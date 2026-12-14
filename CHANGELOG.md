@@ -1,5 +1,7 @@
 # Unreleased
 
+- Review staged and unstaged Git changes for a highlighted project from Ctrl+G or the command palette.
+
 - Studio screen (F9) shows estimated spend, per-worker cost, workers held for redirect, shell receipts with exit codes, budget status, and a red banner when a budget paused work.
 
 - Watch Agent Studio workers with F9 and pause, resume, stop or redirect them. Open a department's host in F8.

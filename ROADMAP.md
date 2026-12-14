@@ -49,6 +49,8 @@ Further live checks with a trusted workspace and signed-in conversation remain u
 
 ## 0.3.0 / Agent workstation
 
+- [x] Inspect the current workspace diff on demand with split and unified layouts
+
 - [x] 3.1 Embed interactive terminal views with live state and resize
 - [x] 3.2 Add a sidebar, multiple tabs, split panes and an active terminal status line
 - [x] 3.3 Launch ordinary shells and Claude without leaving the workstation

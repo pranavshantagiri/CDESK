@@ -15,6 +15,9 @@ CDESK is the terminal workspace. It knows nothing about AI agents. [Agent Studio
 | F8 | Work in tabs or split panes (optional Rust build) |
 | F9 | Watch and steer Agent Studio workers (optional) |
 | Ctrl+P | Find a command by name |
+| Ctrl+G | Review Git changes for the highlighted workspace |
+
+In a trusted project, highlight a session and press **Ctrl+G**. The review covers current repository changes from all authors. **Tab** switches between staged and unstaged, **S** toggles split and unified layouts, **F5** reloads and **Esc** returns to your filter. Wide terminals start in split mode. Untracked files show names only. Submodule changes are excluded. The preview shows up to 1,200 lines and 1,000 characters per line.
 
 **Switch Claude accounts without logging out.** Press **F3** to choose a local profile, then **Enter** to resume a session or **Ctrl+N** to start Claude in the current directory. The picker closes when Claude starts. Open CDESK again to switch back. Existing Claude processes keep their own accounts.
 

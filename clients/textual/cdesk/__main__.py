@@ -161,6 +161,16 @@ class Picker(App):
         if not isinstance(self.screen, ModalScreen):
             self.push_screen(Skins())
 
+    def action_review(self):
+        if isinstance(self.screen, ModalScreen):
+            return
+        index = self.query_one(OptionList).highlighted
+        if index is None or index >= len(self.rows):
+            self.notify("Select a session to review its workspace.")
+            return
+        from .review import Review
+        self.push_screen(Review(self.rows[index].cwd))
+
     def action_studio(self):
         if not isinstance(self.screen, ModalScreen):
             from .studio_screen import Studio
