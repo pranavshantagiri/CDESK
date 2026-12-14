@@ -10,8 +10,8 @@ ACTIONS = ("pause", "resume", "stop", "redirect")
 TARGET = re.compile(r"^(all|director|[A-Za-z0-9_.-]{1,80}|(type|dept|project):[a-z0-9-]{1,63})$")
 SAFE = re.compile(r"[^A-Za-z0-9_.:-]")
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
-RANK = {"running": 0, "paused": 1, "stopping": 2, "done": 3, "stopped": 4}
-GLYPHS = {"running": "●", "paused": "‖", "stopping": "■", "stopped": "■", "done": "✓"}
+RANK = {"running": 0, "redirected": 1, "paused": 2, "stopping": 3, "done": 4, "stopped": 5}
+GLYPHS = {"running": "●", "redirected": "↻", "paused": "‖", "stopping": "■", "stopped": "■", "done": "✓"}
 
 
 def studio_path():
