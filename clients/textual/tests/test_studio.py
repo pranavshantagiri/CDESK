@@ -11,7 +11,8 @@ from textual.widgets import Input, OptionList, Static
 
 from cdesk.__main__ import Picker
 from cdesk.sessions import Profile
-from cdesk.studio import activity, channel, department_host, order, studio_path, workers
+from cdesk.studio import (activity, budget_banner, budget_events, channel, department_host, header, order,
+                          receipts, studio_path, usage_summary, worker_budget, worker_usd, workers)
 from cdesk.studio_screen import Studio
 
 
@@ -168,3 +169,102 @@ class StudioTest(IsolatedAsyncioTestCase):
                     self.assertIs(app.screen, screen)
                 await pilot.press("escape")
                 self.assertNotIsInstance(app.screen, ModalScreen)
+
+
+    def put_json(self, rel, data):
+        path = self.runtime / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(data if isinstance(data, str) else json.dumps(data), encoding="utf-8")
+
+    def put_budget(self, *events):
+        self.put_json("budget.jsonl", "".join(json.dumps(e) + "\n" for e in events) + "bad line\n")
+
+    def test_spend_helpers_and_missing_files(self):
+        self.assertEqual(usage_summary(self.studio), {})
+        self.assertEqual(header([], {}), "")
+        self.assertIsNone(worker_usd(self.studio, worker("a")))
+        self.put_json("usage/b.json", {"usd": 0.5})
+        self.assertEqual(worker_usd(self.studio, worker("b")), 0.5)
+        self.put_json("usage-summary.json", {"total_usd": 1.234, "by_worker": {"a": 0.25}})
+        summary = usage_summary(self.studio)
+        self.assertEqual(worker_usd(self.studio, worker("a"), summary), 0.25)
+        self.put_json("usage-summary.json", "[1]")
+        self.assertEqual(usage_summary(self.studio), {})
+        rows = [worker("a"), worker("b"), worker("c", state="redirected"), worker("d", state="redirected")]
+        self.assertEqual(header(rows, summary),
+                         "≈ $1.23 API-equivalent   ·   2 running   ·   2 redirected   ·   "
+                         "↻ 2 waiting for new instructions")
+
+    def test_budget_events_banner_and_worker_line(self):
+        now = time.time()
+        self.assertEqual(budget_events(self.studio), [])
+        self.put_budget(
+            {"ts": now - 7200, "scope": "worker", "target": "old", "usd": 3.1, "limit": 3, "level": "limit"},
+            {"ts": now - 60, "scope": "worker", "target": "warn", "usd": 2.5, "limit": 3, "level": "warn"},
+            {"ts": now - 30, "scope": "project", "target": "project:demo", "usd": 15.2, "limit": 15,
+             "level": "limit"})
+        events = budget_events(self.studio)
+        self.assertEqual(len(events), 3)
+        self.assertEqual(budget_banner(events, now),
+                         "Paused by budget: project:demo ($15.20 / $15.00) — press r on it or R to resume")
+        self.assertEqual(budget_banner(events[:2], now), "")
+        self.assertEqual(worker_budget(worker("x"), events)["level"], "limit")
+        self.assertEqual(worker_budget(worker("warn", project="other"), events)["level"], "warn")
+        self.assertIsNone(worker_budget(worker("z", project="other"), events))
+
+    def test_receipts_from_worker_file_or_activity(self):
+        w = worker("r", receipts=[{"ts": 1, "cmd": "pytest", "exit": 0, "out": "ok"}])
+        self.assertEqual(receipts(self.studio, w)[0]["cmd"], "pytest")
+        (self.runtime / "workers" / "e.jsonl").write_text("".join(json.dumps(e) + "\n" for e in [
+            {"ts": 1, "event": "tool", "text": "Bash x"},
+            {"ts": 2, "event": "result", "text": "npm test", "exit": 1, "out": "a\nFAILED"}]))
+        found = receipts(self.studio, worker("e"))
+        self.assertEqual([(r["cmd"], r["exit"]) for r in found], [("npm test", 1)])
+        self.assertEqual(receipts(self.studio, worker("none")), [])
+
+    async def test_screen_shows_spend_receipts_budget_and_banner(self):
+        now = time.time()
+        self.put(worker("alpha", receipts=[
+            {"ts": now, "cmd": "pytest -q", "exit": 0, "out": "5 passed"},
+            {"ts": now, "cmd": "npm build", "exit": 2, "out": "x\nBuild failed\n"},
+            {"ts": now, "cmd": "ls", "exit": None, "out": ""}]))
+        self.put(worker("held", state="redirected", age=1))
+        self.put_json("usage-summary.json", {"total_usd": 2.5, "by_worker": {"alpha": 1.75}})
+        self.put_budget({"ts": now - 10, "scope": "worker", "target": "alpha", "usd": 3.2, "limit": 3,
+                         "level": "limit"})
+        app = Picker()
+        with (patch("cdesk.__main__.recent", return_value=[]),
+              patch("cdesk.studio_screen.studio_path", return_value=self.studio)):
+            async with app.run_test(size=(140, 50)) as pilot:
+                await pilot.press("f9")
+                screen = app.screen
+                summary = screen.query_one("#summary", Static)
+                self.assertTrue(summary.display)
+                text = str(summary.render())
+                for part in ("≈ $2.50 API-equivalent", "1 running", "1 redirected", "↻ 1 waiting"):
+                    self.assertIn(part, text)
+                banner = screen.query_one("#banner", Static)
+                self.assertTrue(banner.display)
+                self.assertIn("Paused by budget: alpha ($3.20 / $3.00)", str(banner.render()))
+                ids = [w["id"] for w in screen.rows]
+                row = str(screen.query_one(OptionList).get_option_at_index(ids.index("alpha")).prompt)
+                self.assertIn("≈ $1.75", row)
+                screen.query_one(OptionList).highlighted = ids.index("alpha")
+                await pilot.pause()
+                detail = str(screen.query_one("#detail", Static).render())
+                for part in ("Receipts", "✓ pytest -q", "5 passed", "✗ npm build", "Build failed",
+                             "? ls", "limit: $3.20 / $3.00"):
+                    self.assertIn(part, detail)
+                await pilot.press("r")  # resume a budget-paused worker appends a resume order
+                self.assertEqual([(o["target"], o["action"]) for o in self.orders()], [("alpha", "resume")])
+
+    async def test_screen_without_v2_files_has_no_banner(self):
+        self.put(worker("alpha"))
+        app = Picker()
+        with (patch("cdesk.__main__.recent", return_value=[]),
+              patch("cdesk.studio_screen.studio_path", return_value=self.studio)):
+            async with app.run_test(size=(140, 40)) as pilot:
+                await pilot.press("f9")
+                self.assertFalse(app.screen.query_one("#banner", Static).display)
+                self.assertIn("1 running", str(app.screen.query_one("#summary", Static).render()))
+                self.assertNotIn("API-equivalent", str(app.screen.query_one("#summary", Static).render()))

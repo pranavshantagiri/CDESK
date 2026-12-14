@@ -13,3 +13,5 @@ Alternatives considered:
 - Rewriting worker files to change state. Only the worker's own hook writes its file. An append-only order log avoids races and keeps an audit trail (P03, P07).
 
 Consequences: the file format is an external contract. A v2 format may need a matching change here. Orders are advisory. A worker that is thinking without tools continues until its next tool call, and the screen reports the order as sent rather than applied (P11). Polling every two seconds stops while the screen is hidden or the redirect box is open.
+
+v2 note: the screen also reads the optional `usage-summary.json`, `usage/<id>.json`, `budget.jsonl` and worker `receipts` from CONTROL.md v2 (read-only; every file may be absent). Spend is an API-list-price estimate and is always labelled "API-equivalent". Budget pauses are ordinary `pause` orders, so the existing `r` and `R` resume them by appending `resume`; a later `resume` on a worker id wins over an earlier `pause` on its project, department or `all` in the file-order fold. The state `redirected` (held until the orchestrator acks) is shown as a count in the header.

@@ -1,5 +1,7 @@
 # Unreleased
 
+- Studio screen (F9) shows estimated spend, per-worker cost, workers held for redirect, shell receipts with exit codes, budget status, and a red banner when a budget paused work.
+
 - Watch Agent Studio workers with F9 and pause, resume, stop or redirect them. Open a department's host in F8.
 
 - Extend the Claude smoke check to reopen the same native terminal in F8 and verify a live redraw.

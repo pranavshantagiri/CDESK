@@ -94,6 +94,8 @@ Click a tab to select it. A hidden tab stops polling. Leaving the workstation re
 
 Press **F9** to watch Agent Studio workers from the last 24 hours. CDESK reads `~/Desktop/agent-studio/.runtime`, or the folder set by `path = '...'` in `~/.cdesk/studio.toml`. Without it the screen says so and nothing else changes. The list refreshes every two seconds. The right side shows the highlighted worker's task, prompt, recent activity and result. Below it are the last lines of that project's team channel.
 
+If the studio records them (CONTROL.md v2), a line under the title shows total spend ("≈ $X API-equivalent", an estimate at list prices, not a bill), worker counts by state and how many workers wait for new instructions. Rows show per-worker spend. The detail pane adds a Budget line and Receipts: the last shell commands with a green ✓ for exit 0, red ✗ otherwise, ? when unknown, and the last line of output. A red banner appears for an hour after a budget limit paused work; press `r` on the worker or `R` to resume. Missing files are simply omitted.
+
 | Inside F9 | Action |
 | --- | --- |
 | p / r | Pause / resume the highlighted worker |

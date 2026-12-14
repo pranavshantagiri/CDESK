@@ -123,3 +123,91 @@ def ago(ts, now=None):
     if seconds < 7200:
         return f"{seconds // 60}m ago"
     return f"{seconds // 3600}h ago"
+
+
+# ---- v2: spend, budgets, receipts (docs/CONTROL.md "v2 additions"). All optional.
+def usage_summary(studio):
+    """Parsed .runtime/usage-summary.json, or {} when missing or malformed."""
+    data = _json(Path(studio) / ".runtime" / "usage-summary.json", {})
+    return data if isinstance(data.get("total_usd", 0), (int, float)) else {}
+
+
+def worker_usd(studio, worker, summary=None):
+    """Estimated USD for one worker from the summary, else its usage file, else None."""
+    wid = str(worker.get("id", ""))
+    by_worker = (summary if summary is not None else usage_summary(studio)).get("by_worker")
+    value = by_worker.get(wid) if isinstance(by_worker, dict) else None
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        value = (_json(Path(studio) / ".runtime" / "usage" / f"{safe_id(wid)}.json") or {}).get("usd")
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+
+def money(value):
+    return f"${value:.2f}" if value >= 0.01 or value == 0 else "<$0.01"
+
+
+def budget_events(studio, limit=200):
+    return [e for e in _tail(Path(studio) / ".runtime" / "budget.jsonl", limit)
+            if isinstance(e.get("usd"), (int, float)) and isinstance(e.get("limit"), (int, float))]
+
+
+def budget_matches(worker, event):
+    target = str(event.get("target") or "")
+    return (target in ("all", "run") or target == worker.get("id")
+            or target == f"project:{worker.get('project')}" or target == f"dept:{worker.get('dept')}"
+            or (event.get("scope") == "project" and target == worker.get("project"))
+            or (event.get("scope") == "department" and target == worker.get("dept")))
+
+
+def worker_budget(worker, events):
+    """Latest budget event concerning this worker, or None."""
+    for event in reversed(events):
+        if budget_matches(worker, event):
+            return event
+    return None
+
+
+def budget_banner(events, now=None):
+    """Red banner text for the newest 'limit' event in the last hour, else ''."""
+    cutoff = (now or time.time()) - 3600
+    hits = [e for e in events if e.get("level") == "limit" and _number(e.get("ts")) >= cutoff]
+    if not hits:
+        return ""
+    e = hits[-1]
+    more = f" (+{len(hits) - 1} more)" if len(hits) > 1 else ""
+    return (f"Paused by budget: {e.get('target') or e.get('scope') or '?'} "
+            f"(${e['usd']:.2f} / ${e['limit']:.2f}){more} — press r on it or R to resume")
+
+
+def receipts(studio, worker, limit=5):
+    """Last shell receipts: the worker file's list, else 'result' events from its activity."""
+    items = worker.get("receipts")
+    if not isinstance(items, list) or not items:
+        items = [{"ts": e.get("ts"), "cmd": e.get("text"), "exit": e.get("exit"), "out": e.get("out")}
+                 for e in activity(studio, worker.get("id"), 200) if e.get("event") == "result"]
+    return [i for i in items if isinstance(i, dict)][-limit:]
+
+
+def mark(code):
+    if isinstance(code, int) and not isinstance(code, bool):
+        return ("✓", "green") if code == 0 else ("✗", "red")
+    return "?", "yellow"
+
+
+def last_line(text):
+    lines = [x.strip() for x in str(text or "").splitlines() if x.strip()]
+    return lines[-1][:120] if lines else ""
+
+
+def header(rows, summary):
+    """One-line status: spend, counts by state, workers held for redirect."""
+    parts = []
+    if isinstance(summary.get("total_usd"), (int, float)):
+        parts.append(f"≈ {money(summary['total_usd'])} API-equivalent")
+    counts = {}
+    for w in rows:
+        counts[w.get("state")] = counts.get(w.get("state"), 0) + 1
+    parts += [f"{counts[s]} {s}" for s in RANK if counts.get(s)]
+    if counts.get("redirected"):
+        parts.append(f"↻ {counts['redirected']} waiting for new instructions")
+    return "   ·   ".join(parts)

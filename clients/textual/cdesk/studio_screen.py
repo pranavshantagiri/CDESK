@@ -8,7 +8,9 @@ from textual.screen import ModalScreen
 from textual.widgets import Footer, Input, OptionList, Static
 
 from .persistent import daemon_path
-from .studio import GLYPHS, activity, ago, channel, department_host, order, studio_path, workers
+from .studio import (GLYPHS, activity, ago, budget_banner, budget_events, channel, department_host, header,
+                     last_line, mark, money, order, receipts, studio_path, usage_summary, worker_budget,
+                     worker_usd, workers)
 
 
 class Studio(ModalScreen):
@@ -30,6 +32,9 @@ class Studio(ModalScreen):
     Studio #detail-pane { width: 3fr; padding: 0 1; }
     Studio #detail { margin: 0; }
     Studio #channel { height: auto; max-height: 7; border-top: solid $panel; padding: 0 1; margin: 0; }
+    Studio #banner { height: auto; background: red; color: white; text-style: bold; padding: 0 1; margin: 0;
+        display: none; }
+    Studio #summary { height: 1; padding: 0 1; margin: 0; color: $text-muted; display: none; }
     Studio #redirect { margin: 0; display: none; }
     Studio #studio-line { height: 1; background: $panel; color: $foreground; padding: 0 1; margin: 0; }
     """
@@ -39,9 +44,14 @@ class Studio(ModalScreen):
         self.studio = studio or studio_path()
         self.rows = []
         self.confirming = None
+        self.stamp = []
+        self.summary = {}
+        self.budgets = []
 
     def compose(self):
         yield Static(f"CDESK   /   Studio   ·   {self.studio}", id="studio-title", markup=False)
+        yield Static(id="banner", markup=False)
+        yield Static(id="summary", markup=False)
         with Horizontal():
             yield OptionList(id="workers")
             with VerticalScroll(id="detail-pane"):
@@ -75,17 +85,23 @@ class Studio(ModalScreen):
     def reload(self):
         options = self.query_one("#workers", OptionList)
         if not self.available:
-            self.rows = []
+            self.rows, self.stamp = [], []
             options.clear_options()
             self.query_one("#detail", Static).update(
                 f"Agent Studio not found / no workers yet.\n\nLooked in {self.studio / '.runtime'}.\n"
                 "Set path = '...' in ~/.cdesk/studio.toml to use another folder.")
             self.query_one("#channel", Static).update("")
+            self.top("", "")
             self.line("Esc Back")
             return
         rows = workers(self.studio)
+        self.summary = usage_summary(self.studio)
+        self.budgets = budget_events(self.studio)
+        self.top(budget_banner(self.budgets), header(rows, self.summary))
         chosen = self.current()
-        if rows != self.rows:
+        stamp = [(w, worker_usd(self.studio, w, self.summary)) for w in rows]
+        if stamp != self.stamp:
+            self.stamp = stamp
             self.rows = rows
             options.clear_options()
             for worker in rows:
@@ -95,6 +111,12 @@ class Studio(ModalScreen):
                 key = chosen.get("id") if chosen else None
                 options.highlighted = ids.index(key) if key in ids else 0
         self.show_detail()
+
+    def top(self, banner, summary):
+        for name, value in (("banner", banner), ("summary", summary)):
+            box = self.query_one(f"#{name}", Static)
+            box.update(value)
+            box.display = bool(value)
 
     def label(self, worker):
         state = worker.get("state", "")
@@ -106,7 +128,9 @@ class Studio(ModalScreen):
                 text.append(f"  {worker[key]}")
         if worker.get("task"):
             text.append(f"  ·  {str(worker['task'])[:60]}")
-        text.append(f"\n  {str(worker.get('last_action') or state)[:70]}   {ago(worker.get('last_ts'))}",
+        usd = worker_usd(self.studio, worker, self.summary)
+        spend = f"   ≈ {money(usd)}" if usd is not None else ""
+        text.append(f"\n  {str(worker.get('last_action') or state)[:70]}   {ago(worker.get('last_ts'))}{spend}",
                     style="dim")
         return text
 
@@ -125,6 +149,27 @@ class Studio(ModalScreen):
         if prompt:
             text.append("Prompt\n", style="bold")
             text.append("\n".join(prompt) + "\n\n")
+        usd = worker_usd(self.studio, worker, self.summary)
+        budget = worker_budget(worker, self.budgets)
+        if usd is not None or budget:
+            text.append("Budget\n" if budget else "Spend\n", style="bold")
+            if usd is not None:
+                text.append(f"≈ {money(usd)} API-equivalent   ")
+            if budget:
+                text.append(f"{budget.get('level')}: {money(budget['usd'])} / {money(budget['limit'])} "
+                            f"({budget.get('target') or budget.get('scope')})",
+                            style="red" if budget.get("level") == "limit" else "yellow")
+            text.append("\n\n")
+        proofs = receipts(self.studio, worker)
+        if proofs:
+            text.append("Receipts\n", style="bold")
+            for item in proofs:
+                glyph, color = mark(item.get("exit"))
+                text.append(f"{glyph} ", style=color)
+                text.append(f"{str(item.get('cmd') or '')[:90]}\n")
+                if last_line(item.get("out")):
+                    text.append(f"    {last_line(item.get('out'))}\n", style="dim")
+            text.append("\n")
         events = activity(self.studio, worker.get("id"))
         if events:
             text.append("Activity\n", style="bold")
