@@ -2,6 +2,8 @@
 
 Find a Claude conversation, switch profiles or reconnect to a running terminal on Windows. Start with `.\cdesk.cmd` after [setup](#try-it-on-windows).
 
+CDESK is the terminal workspace. It knows nothing about AI agents. [Agent Studio](https://github.com/pranavshantagiri/agent-studio) is a separate project that can run its agents inside CDESK terminals; the optional F9 Studio screen only reads the files it documents and stays empty when no studio is present.
+
 | Key | Action |
 | --- | --- |
 | F2 | Preview skins |
