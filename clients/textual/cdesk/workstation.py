@@ -46,10 +46,11 @@ class Workstation(ModalScreen):
         padding: 0 1; margin: 0; }
     """
 
-    def __init__(self, exe, profile):
+    def __init__(self, exe, profile, host=None):
         super().__init__()
         self.exe = exe
         self.profile = profile
+        self.initial = host
         self.records = {}
         self.views = {}
         self.current = None
@@ -75,6 +76,8 @@ class Workstation(ModalScreen):
         self.query_one("#host-list").focus()
         self.poll()
         self.set_interval(4, self.poll)
+        if self.initial:
+            self.call_later(self.open_host, self.initial)
 
     def on_resize(self, event):
         if self.is_mounted and self.current and event.size.width < 75:

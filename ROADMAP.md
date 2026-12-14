@@ -58,6 +58,11 @@ Further live checks with a trusted workspace and signed-in conversation remain u
   - [x] Reopen a native F7 Claude process inside an F8 pane and verify live redraw
   - [ ] Validate an authenticated conversation in a workspace the user has trusted
 
+## Optional Agent Studio control
+
+- [x] Watch studio workers and append pause, resume, stop and redirect orders with F9 (ADR 0008)
+- [ ] Confirm orders against a live studio run
+
 ## Optional extension library
 
 - [x] Browse personal skills, installed plugin names and cached Claude marketplaces

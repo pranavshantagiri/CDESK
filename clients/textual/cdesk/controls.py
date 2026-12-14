@@ -17,6 +17,7 @@ COMMANDS = (
     Binding("f5", "reload", "Refresh", id="reload", tooltip="Refresh recent sessions"),
     Binding("f2", "skins", "Skins", id="skins", tooltip="Preview and choose a skin"),
     Binding("f4", "library", "Library", id="library", tooltip="Browse skills, plugins and marketplaces"),
+    Binding("f9", "studio", "Studio", id="studio", tooltip="Watch and steer Agent Studio workers"),
 )
 
 # Avoid collisions with typing, editing, navigation, Ctrl+P and Ctrl+Q.

@@ -1,5 +1,7 @@
 # Unreleased
 
+- Watch Agent Studio workers with F9 and pause, resume, stop or redirect them. Open a department's host in F8.
+
 - Extend the Claude smoke check to reopen the same native terminal in F8 and verify a live redraw.
 
 - Find picker commands with Ctrl+P and optionally override shortcuts in a local TOML file.

@@ -11,6 +11,7 @@ Find a Claude conversation, switch profiles or reconnect to a running terminal o
 | F6 | Search conversation text |
 | F7 | Open persistent terminals (optional Rust build) |
 | F8 | Work in tabs or split panes (optional Rust build) |
+| F9 | Watch and steer Agent Studio workers (optional) |
 | Ctrl+P | Find a command by name |
 
 **Switch Claude accounts without logging out.** Press **F3** to choose a local profile, then **Enter** to resume a session or **Ctrl+N** to start Claude in the current directory. The picker closes when Claude starts. Open CDESK again to switch back. Existing Claude processes keep their own accounts.
@@ -66,11 +67,11 @@ Press **F2** in the picker. Preview Tokyo Night Storm (default), Forest, Ember o
 Press **Ctrl+P** and search for a command. To remap picker actions, optionally create `~/.cdesk/shortcuts.toml` with entries such as
 
 ```toml
-workstation = "f9"
+workstation = "f12"
 skins = "f10"
 ```
 
-Supported names are `workstation`, `terminals`, `accounts`, `messages`, `new`, `search`, `reload`, `skins` and `library`. Choose unique keys from F1–F12 or Ctrl plus B, F, G, N, O, R, S or T. Restart the picker to load changes. Invalid mappings fall back to defaults. Screens such as the workstation retain their own controls.
+Supported names are `workstation`, `terminals`, `accounts`, `messages`, `new`, `search`, `reload`, `skins`, `library` and `studio`. Choose unique keys from F1–F12 or Ctrl plus B, F, G, N, O, R, S or T. Restart the picker to load changes. Invalid mappings fall back to defaults. Screens such as the workstation retain their own controls.
 
 ## Workstation
 
@@ -88,6 +89,21 @@ Build the Windows host once with `cargo build --locked -p cdesk-daemon`. Press *
 | F10 | Hide or reveal the sidebar |
 
 Click a tab to select it. A hidden tab stops polling. Leaving the workstation releases all views, and the hosts remain available in F7 and F8. For an application that needs native terminal rendering, use F7. To verify split input and detachment with two disposable shells, run `.\.venv\Scripts\python scripts/check_workstation.py`.
+
+## Studio (optional)
+
+Press **F9** to watch Agent Studio workers from the last 24 hours. CDESK reads `~/Desktop/agent-studio/.runtime`, or the folder set by `path = '...'` in `~/.cdesk/studio.toml`. Without it the screen says so and nothing else changes. The list refreshes every two seconds. The right side shows the highlighted worker's task, prompt, recent activity and result. Below it are the last lines of that project's team channel.
+
+| Inside F9 | Action |
+| --- | --- |
+| p / r | Pause / resume the highlighted worker |
+| s | Stop it after a y/n confirmation |
+| e | Type new instructions. Enter sends a redirect and Esc cancels |
+| P / R | Pause / resume all workers except the Director |
+| Enter | Open a department's host in F8 (Rust build) or show its host ID |
+| Esc | Return to the picker |
+
+Orders are appended to `.runtime/control.jsonl` and take effect at the worker's next tool call.
 
 ## Persistent terminals on Windows
 

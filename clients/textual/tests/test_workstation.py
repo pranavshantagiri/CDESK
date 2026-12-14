@@ -47,6 +47,15 @@ class WorkstationTest(IsolatedAsyncioTestCase):
             await pilot.press("f8")
             self.assertEqual(app.query_one(Input).value, "x")
 
+    async def test_open_initial_host(self):
+        app = Picker()
+        async with app.run_test(size=(120, 32)) as pilot:
+            app.push_screen(Workstation(Path(__file__), self.profile, "24"))
+            await pilot.pause()
+            await app.workers.wait_for_complete()
+            self.assertEqual(app.screen.current, "24")
+            self.assertEqual(list(app.screen.views), ["24"])
+
     async def test_explicit_starts_and_hide_sidebar(self):
         app = Picker()
         self.hosts.return_value = []

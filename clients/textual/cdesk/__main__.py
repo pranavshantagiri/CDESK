@@ -161,6 +161,11 @@ class Picker(App):
         if not isinstance(self.screen, ModalScreen):
             self.push_screen(Skins())
 
+    def action_studio(self):
+        if not isinstance(self.screen, ModalScreen):
+            from .studio_screen import Studio
+            self.push_screen(Studio())
+
     def action_library(self):
         if self.profile and not isinstance(self.screen, ModalScreen):
             self.push_screen(Library())
