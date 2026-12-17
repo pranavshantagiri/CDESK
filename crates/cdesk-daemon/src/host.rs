@@ -16,11 +16,17 @@ use windows_sys::Win32::System::Threading::CREATE_NO_WINDOW;
 const VERSION: &[u8] = b"CDESK/1 ";
 const HELP: &str = "cdeskd start PROGRAM [ARGS...]\ncdeskd list [--details]\ncdeskd attach ID (Ctrl+] to detach)\ncdeskd status ID\ncdeskd read ID [OFFSET]\ncdeskd input ID < BYTES\ncdeskd resize ID ROWS COLS\ncdeskd clear ID (finished only)\ncdeskd stop ID (terminates the session)";
 
-pub fn request(id: u32, body: &[u8]) -> Result<Vec<u8>> {
-    ensure!(body.len() <= 4096, "request too large");
+fn exchange(id: u32, frame: &[u8]) -> Result<Vec<u8>> {
+    ensure!(frame.len() <= VERSION.len() + 4096, "request too large");
     let pipe = pipe::connect(id)?;
-    pipe::send(&pipe, &[VERSION, body].concat())?;
+    pipe::send(&pipe, frame)?;
     let reply = pipe::receive(&pipe, 96 * 1024)?;
+    ensure!(matches!(reply.first(), Some(0 | 1)), "invalid reply");
+    Ok(reply)
+}
+
+pub fn request(id: u32, body: &[u8]) -> Result<Vec<u8>> {
+    let reply = exchange(id, &[VERSION, body].concat())?;
     match reply.split_first() {
         Some((0, bytes)) => Ok(bytes.to_vec()),
         Some((1, error)) => bail!("{}", String::from_utf8_lossy(error)),
@@ -33,26 +39,25 @@ fn bridge(id: u32) -> Result<()> {
     let mut input = io::stdin().lock();
     let mut output = io::stdout().lock();
     let mut header = [0; 4];
+    let mut frame = [0u8; VERSION.len() + 4096];
+    frame[..VERSION.len()].copy_from_slice(VERSION);
     while input.read(&mut header[..1])? != 0 {
         input.read_exact(&mut header[1..])?;
         let length = u32::from_le_bytes(header) as usize;
         ensure!(length <= 4096, "oversized viewer request");
-        let mut body = vec![0; length];
-        input.read_exact(&mut body)?;
+        let body = &mut frame[VERSION.len()..VERSION.len() + length];
+        input.read_exact(body)?;
         let response = if [b"input ".as_slice(), b"read ", b"resize "]
             .iter()
             .any(|prefix| body.starts_with(prefix))
         {
-            request(id, &body)
+            exchange(id, &frame[..VERSION.len() + length])
         } else {
             Err(anyhow::anyhow!("unsupported viewer operation"))
         };
-        let (flag, payload) = match response {
-            Ok(bytes) => (0, bytes),
-            Err(error) => (1, error.to_string().into_bytes()),
-        };
-        output.write_all(&(1 + payload.len() as u32).to_le_bytes())?;
-        output.write_all(&[flag])?;
+        // The host already returned the exact flag and payload expected by the viewer.
+        let payload = response.unwrap_or_else(|error| format!("\x01{error}").into_bytes());
+        output.write_all(&(payload.len() as u32).to_le_bytes())?;
         output.write_all(&payload)?;
         output.flush()?;
     }
@@ -242,4 +247,18 @@ pub fn run() -> Result<()> {
     };
     io::stdout().write_all(&bytes)?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn oversized_frames_fail_before_connecting() {
+        let frame = vec![0; VERSION.len() + 4097];
+        assert_eq!(
+            exchange(0, &frame).unwrap_err().to_string(),
+            "request too large"
+        );
+    }
 }

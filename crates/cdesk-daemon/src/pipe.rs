@@ -75,38 +75,52 @@ pub fn listen() -> Result<File> {
 }
 
 fn verify_host(pid: u32) -> Result<()> {
-    use std::os::windows::{ffi::OsStringExt, io::OwnedHandle};
+    use std::os::windows::{ffi::OsStrExt, io::OwnedHandle};
+    use windows_sys::Win32::Foundation::ERROR_INSUFFICIENT_BUFFER;
+    let expected = std::env::current_exe()?;
+    let mut short = [0u16; 512];
     // SAFETY: own the process handle until the path query completes. The Win32
     // length is in UTF-16 code units, excluding the terminating NUL on return.
-    let mut path = vec![0u16; 32768];
-    let mut len = path.len() as u32;
-    unsafe {
+    let process = unsafe {
         let handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
         if handle.is_null() {
             return Err(io::Error::last_os_error().into());
         }
-        let process = OwnedHandle::from_raw_handle(handle);
-        if QueryFullProcessImageNameW(process.as_raw_handle(), 0, path.as_mut_ptr(), &mut len) == 0
+        OwnedHandle::from_raw_handle(handle)
+    };
+    let check = |path: &mut [u16]| -> io::Result<bool> {
+        let mut len = path.len() as u32;
+        // SAFETY: the writable buffer length matches the size passed to Windows.
+        if unsafe {
+            QueryFullProcessImageNameW(process.as_raw_handle(), 0, path.as_mut_ptr(), &mut len)
+        } == 0
         {
-            return Err(io::Error::last_os_error().into());
+            return Err(io::Error::last_os_error());
         }
-    }
-    let image = std::ffi::OsString::from_wide(&path[..len as usize]);
-    ensure!(
-        std::env::current_exe()?.as_os_str() == image,
-        "unexpected terminal host executable"
-    );
+        Ok(expected
+            .as_os_str()
+            .encode_wide()
+            .eq(path[..len as usize].iter().copied()))
+    };
+    let matches = match check(&mut short) {
+        Err(e) if e.raw_os_error() == Some(ERROR_INSUFFICIENT_BUFFER as i32) => {
+            check(&mut vec![0; 32768])?
+        }
+        result => result?,
+    };
+    ensure!(matches, "unexpected terminal host executable");
     Ok(())
 }
 
 pub fn connect(id: u32) -> Result<File> {
     let deadline = Instant::now() + WAIT;
+    let path = name(id);
     loop {
         match OpenOptions::new()
             .read(true)
             .write(true)
             .security_qos_flags(SECURITY_SQOS_PRESENT | SECURITY_IDENTIFICATION)
-            .open(name(id))
+            .open(&path)
         {
             Ok(file) => {
                 let mut pid = 0;
