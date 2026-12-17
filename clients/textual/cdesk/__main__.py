@@ -118,6 +118,8 @@ class Picker(App):
             self.register_theme(skin)
         self.theme = load_skin()
         self.index = {}
+        self.scanning = False
+        self.revision = 0
         self.profile = None
         self.new_chat = False
         self.terminal_action = None
@@ -147,15 +149,26 @@ class Picker(App):
             return
         self.push_screen(Workstation(exe, self.profile))
 
+    def idle_picker(self):
+        return (self.profile is not None and not isinstance(self.screen, ModalScreen)
+                and isinstance(self.focused, Input) and not self.focused.value)
+
     def refresh_idle(self):
-        if isinstance(self.screen, ModalScreen):
-            return
-        # Keep the target of Enter stable during a search or list navigation.
-        if isinstance(self.focused, Input) and not self.focused.value and self.profile:
-            updated = recent(self.profile.home / "projects", self.index)
-            if updated != self.sessions:
-                self.sessions = updated
-                self.filter_rows()
+        if not self.scanning and self.idle_picker():
+            self.scanning = True
+            self.scan_idle(self.profile, self.revision, self.index.copy())
+
+    @work(group="history")
+    async def scan_idle(self, profile, revision, cache):
+        try:
+            updated = await asyncio.to_thread(recent, profile.home / "projects", cache)
+            if revision == self.revision and self.idle_picker() and profile == self.profile:
+                self.index = cache
+                if updated != self.sessions:
+                    self.sessions = updated
+                    self.filter_rows()
+        finally:
+            self.scanning = False
 
     def action_skins(self):
         if not isinstance(self.screen, ModalScreen):
@@ -250,6 +263,7 @@ class Picker(App):
     def action_reload(self):
         if isinstance(self.screen, ModalScreen):
             return
+        self.revision += 1
         try:
             if not self.profile or not self.profile.explicit:
                 self.profile = active_profile()

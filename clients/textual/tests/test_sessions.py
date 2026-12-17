@@ -83,3 +83,20 @@ class SessionsTest(TestCase):
                 self.assertEqual(resume(session, active_profile()), 0)
             self.assertEqual((project / "handoff.txt").read_text().strip(),
                              f"--resume {session.id}")
+
+    def test_recent_skips_invalid_newer_entries_and_caps_results(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "project"
+            folder.mkdir()
+            self.assertEqual(recent(root / "missing"), [])
+            for n in range(55):
+                key = str(uuid4())
+                path = folder / f"{key}.jsonl"
+                path.write_text(json.dumps(dict(sessionId=key, cwd=str(folder), type="user",
+                                                message={"content": str(n)})))
+                os.utime(path, (1700000000 + n,) * 2)
+            (folder / f"{uuid4()}.jsonl").write_text("invalid")
+            cache = {}
+            self.assertEqual([s.title for s in recent(root, cache)], [str(i) for i in range(54, 4, -1)])
+            self.assertEqual(len(cache), 50)

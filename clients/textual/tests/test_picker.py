@@ -14,6 +14,7 @@ class PickerTest(IsolatedAsyncioTestCase):
             app = Picker()
             async with app.run_test() as pilot:
                 app.refresh_idle()
+                await app.workers.wait_for_complete()
                 self.assertEqual(app.rows, [new, first])
                 await pilot.press("b")
                 app.refresh_idle()
@@ -43,3 +44,30 @@ class PickerTest(IsolatedAsyncioTestCase):
         with patch("cdesk.__main__.recent", return_value=[]):
             async with Picker().run_test() as pilot:
                 await pilot.press("enter", "f5", "escape")
+
+    async def test_idle_scan_cannot_overwrite_manual_refresh(self):
+        from threading import Event
+        started, release = Event(), Event()
+        newest = Session("2", Path("new"), "manual")
+
+        def scan(root, cache):
+            if not started.is_set():
+                started.set()
+                release.wait(3)
+                cache["stale"] = True
+                return []
+            return [newest]
+
+        with patch("cdesk.__main__.recent", return_value=[]):
+            app = Picker()
+            async with app.run_test() as pilot:
+                self.enterContext(patch("cdesk.__main__.recent", side_effect=scan))
+                app.refresh_idle()
+                app.refresh_idle()
+                await pilot.pause()
+                self.assertTrue(started.is_set())
+                app.action_reload()
+                release.set()
+                await app.workers.wait_for_complete()
+                self.assertEqual(app.rows, [newest])
+                self.assertNotIn("stale", app.index)

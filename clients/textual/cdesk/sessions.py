@@ -87,22 +87,41 @@ def read_session(path):
                 return Session(key, Path(cwd), "".join(c for c in title[:120] if c.isprintable()))
 
 
+def _candidates(root):
+    try:
+        with os.scandir(root) as projects:
+            for project in projects:
+                try:
+                    if not project.is_dir():
+                        continue
+                    with os.scandir(project.path) as files:
+                        for entry in files:
+                            if len(entry.name) != 42 or not entry.name.lower().endswith(".jsonl"):
+                                continue
+                            try:
+                                if entry.is_file():
+                                    yield entry.stat().st_mtime_ns, entry.path
+                            except OSError:
+                                continue
+                except OSError:
+                    continue
+    except OSError:
+        return
+
+
 def recent(root, cache=None):
     """Keep metadata for the current results only. Never write to the profile."""
     previous = cache.copy() if cache is not None else {}
     if cache is not None:
         cache.clear()
-    files = []
-    for path in root.glob("*/*.jsonl"):
-        try:
-            stat = path.stat()
-            files.append((stat.st_mtime_ns, path, stat.st_size, stat.st_ino))
-        except OSError:
-            continue
     results = []
-    for key in sorted(files, reverse=True):
-        path = key[1]
+    for _, filename in sorted(_candidates(root), reverse=True):
+        path = Path(filename)
         try:
+            # Windows directory entries omit file identity. Recheck the shortlist
+            # so a same-size replacement cannot reuse a stale cached summary.
+            stat = path.stat()
+            key = (stat.st_mtime_ns, path, stat.st_size, stat.st_ino)
             session = previous[key] if key in previous else read_session(path)
         except (ValueError, OSError):
             continue
