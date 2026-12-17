@@ -181,4 +181,4 @@ roots = ['C:\dev', 'D:\projects']
 A missing directory or invalid configuration returns a nonzero exit code. No agent credentials are required.
 
 [Roadmap](ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Master plan](docs/PROJECT_SPEC.md)
-The Windows Actions workflow is staged in scripts/windows.yml.example. To enable CI, publish it as .github/workflows/windows.yml with workflow permissions.
+The [Windows workflow](.github/workflows/windows.yml) builds on packaging changes and tests the archive on a separate runner with only Windows system tools on PATH.

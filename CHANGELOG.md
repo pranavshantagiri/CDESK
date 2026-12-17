@@ -1,5 +1,9 @@
 # Unreleased
 
+- Reuse unchanged terminal rows and release hidden-tab bridge processes after eight seconds. Persistent terminals continue running.
+- Avoid redundant Git queries during worktree discovery and inspection.
+- Validate local models with a separate cloud-disabled Ollama server and add a fresh-runner portable Windows check.
+
 - Create isolated agent worktrees with F11, inspect changes and merge or remove them after confirmation. Launch terminals in the selected worktree without changing the parent directory.
 
 - Exercise F3 profile switching, session resume and four F8 reconnects with offline test identities.

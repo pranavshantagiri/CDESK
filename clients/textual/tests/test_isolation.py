@@ -1,5 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -10,7 +11,8 @@ from cdesk.isolation import create, discover, inspect_tree, merge, remove, trees
 
 
 def git(path, *args):
-    subprocess.run(["git", *args], cwd=path, capture_output=True, check=True)
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
+    subprocess.run(["git", *args], cwd=path, env=env, stdout=subprocess.DEVNULL, check=True)
 
 
 def commit(path, name, content):
@@ -93,8 +95,10 @@ class IsolationTest(TestCase):
         self.assertIn("+new pattern", review)
         self.assertNotIn("private", review)
         self.assertTrue(tree.path.exists())
-        gitdir = subprocess.check_output(["git", "rev-parse", "--absolute-git-dir"],
-                                         cwd=tree.path).decode("utf8").strip()
+        gitdir = subprocess.check_output(
+            ["git", "rev-parse", "--absolute-git-dir"], cwd=tree.path,
+            env={k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")},
+        ).decode("utf8").strip()
         (Path(gitdir) / "cdesk-agent").unlink()
         with self.assertRaisesRegex(ValueError, "managed"):
             validate_launch(root, tree)

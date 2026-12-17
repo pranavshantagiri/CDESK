@@ -11,6 +11,7 @@ async def smoke_test():
     from cdesk.sessions import Profile
     from cdesk.skins import Skins
     from cdesk.models import Models
+    from cdesk.trees import Trees
     from cdesk.workstation import Workstation
 
     with (
@@ -33,6 +34,10 @@ async def smoke_test():
             await app.workers.wait_for_complete()
             if not isinstance(app.screen, Models) or next(iter(app.screen.choices)) != "ollama:fixture":
                 raise RuntimeError("Local model discovery did not load")
+            await pilot.press("escape", "f11")
+            await app.workers.wait_for_complete()
+            if not isinstance(app.screen, Trees):
+                raise RuntimeError("Worktree manager did not load")
             await pilot.press("escape", "f8", "escape")
     print("CDESK portable smoke test passed.")
 

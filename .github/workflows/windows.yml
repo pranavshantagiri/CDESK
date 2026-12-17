@@ -1,0 +1,76 @@
+name: Windows portable checks
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/windows.yml
+      - scripts/package_alpha.ps1
+      - scripts/verify_portable.py
+      - scripts/entry_alpha.py
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: rustup default stable
+      - run: cargo fmt --all --check
+      - run: ./scripts/setup.ps1
+      - run: ./.venv/Scripts/python.exe -m pip install pyinstaller==6.22.3
+      - run: ./scripts/package_alpha.ps1
+      - run: ./.venv/Scripts/python.exe scripts/check_daily.py
+      - run: ./.venv/Scripts/python.exe scripts/check_isolation.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-windows
+          path: target/CDESK-Early-Alpha-windows-x64.zip
+          if-no-files-found: error
+          retention-days: 1
+
+  verify:
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: portable-windows
+      - name: Run extracted application without development tools on PATH
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'CDESK test folder'
+          Expand-Archive -LiteralPath 'CDESK-Early-Alpha-windows-x64.zip' -DestinationPath $root
+          Set-Location $root
+          $env:PATH = Join-Path $env:SystemRoot 'System32'
+          $env:USERPROFILE = $root
+          $env:APPDATA = $root
+          $env:LOCALAPPDATA = $root
+          foreach ($name in @('python.exe','cargo.exe','git.exe','claude.exe','ollama.exe','codex.exe')) {
+            if (Get-Command $name -ErrorAction SilentlyContinue) { throw "Unexpected tool $name" }
+          }
+          & ./cdesk-ui/cdesk-ui.exe --smoke-test
+          if ($LASTEXITCODE) { throw 'UI checks failed' }
+          $exe = Join-Path $root 'cdesk-ui/cdeskd.exe'
+          $id = & $exe start $env:COMSPEC /d /q
+          if ($LASTEXITCODE -or $id -notmatch '^\d+$') { throw 'Shell start failed' }
+          try {
+            if ((& $exe status $id) -ne 'running') { throw 'Shell status failed' }
+            & $exe resize $id 25 80
+            if ($LASTEXITCODE) { throw 'Resize failed' }
+            & $exe read $id | Out-Null
+            if ($LASTEXITCODE) { throw 'Reconnect failed' }
+          } finally {
+            & $exe stop $id
+            if ($LASTEXITCODE) { throw 'Shell shutdown failed' }
+          }
