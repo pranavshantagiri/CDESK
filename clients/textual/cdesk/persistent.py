@@ -17,6 +17,12 @@ def daemon_path():
 
 def start_host(exe, action, profile):
     operation, value = action
+    directory = None
+    if operation == "tree":
+        from .isolation import validate_launch
+        tree, value = value
+        directory = validate_launch(Path.cwd(), tree)
+        operation = "shell" if value is None else "model"
     if operation == "attach":
         host = value
     elif operation in {"new", "resume", "shell", "model"}:
@@ -36,6 +42,10 @@ def start_host(exe, action, profile):
         # Use the native executable and pin the selected folder for this host only.
         if operation != "model":
             options["env"] = dict(os.environ, CLAUDE_CONFIG_DIR=str(profile.home))
+        if directory is not None:
+            options["cwd"] = directory
+            options["env"] = {k: v for k, v in options.get("env", os.environ).items()
+                              if not k.upper().startswith("GIT_")}
         result = subprocess.run(
             [exe, "start", *command], **options,
             capture_output=True, text=True, timeout=25,

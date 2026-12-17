@@ -1,6 +1,7 @@
 import asyncio
 import sys
 import subprocess
+from pathlib import Path
 from rich.text import Text
 from textual.widgets import Input, OptionList
 from .sessions import accounts, active_profile, recent, launch
@@ -132,7 +133,21 @@ class Picker(App):
             yield from commands(self)
         yield from super().get_system_commands(screen)
 
+    def action_trees(self):
+        if not self.profile or isinstance(self.screen, ModalScreen):
+            return
+        from .trees import Trees
+
+        def select(launch):
+            if launch:
+                self.open_workstation(launch)
+
+        self.push_screen(Trees(Path.cwd()), select)
+
     def action_workstation(self):
+        self.open_workstation()
+
+    def open_workstation(self, launch=None):
         if not self.profile or isinstance(self.screen, ModalScreen):
             return
         exe = daemon_path()
@@ -147,7 +162,10 @@ class Picker(App):
             self.notify("Update the client with .venv\\Scripts\\python -m pip install ./clients/textual",
                         severity="error", timeout=8)
             return
-        self.push_screen(Workstation(exe, self.profile))
+        screen = Workstation(exe, self.profile)
+        if launch:
+            screen.initial_tree = launch
+        self.push_screen(screen)
 
     def idle_picker(self):
         return (self.profile is not None and not isinstance(self.screen, ModalScreen)

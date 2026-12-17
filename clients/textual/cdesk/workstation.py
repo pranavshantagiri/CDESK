@@ -25,6 +25,7 @@ class Workstation(ModalScreen):
             ("f6", "split", "Split"), ("f7", "swap", "Focus"),
             ("f8", "back", "Back"), ("f9", "detach", "Detach"),
             ("f10", "sidebar", "Sidebar"),
+            ("f11", "trees", "Worktrees"),
             ("f12", "details", "Details"),
         ]
     ]
@@ -53,6 +54,7 @@ class Workstation(ModalScreen):
         self.exe = exe
         self.profile = profile
         self.initial = host
+        self.initial_tree = None
         self.records = {}
         self.views = {}
         self.current = None
@@ -83,6 +85,8 @@ class Workstation(ModalScreen):
         self.set_interval(4, self.refresh_hosts)
         if self.initial:
             self.call_later(self.open_host, self.initial)
+        if self.initial_tree:
+            self.call_later(self.launch_tree, self.initial_tree)
 
     def on_resize(self, event):
         if self.is_mounted and self.current and event.size.width < 75:
@@ -216,6 +220,15 @@ class Workstation(ModalScreen):
             self.busy = False
             if self.is_mounted:
                 self.status_line()
+
+    def action_trees(self):
+        from .trees import Trees
+        if not self.busy:
+            self.app.push_screen(Trees(Path.cwd()), self.launch_tree)
+
+    def launch_tree(self, selection):
+        if selection:
+            self.start("tree", selection)
 
     def action_models(self):
         from .models import Models

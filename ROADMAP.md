@@ -4,7 +4,7 @@
 
 - [x] Phases 1 and 2 retrospective [performance pass](docs/PERFORMANCE.md). Live validation remains tracked separately.
 - [ ] Repeat after phases 3 and 4, before phase 5. Continue after each pair of numbered phases.
-- [ ] Active phase 3 gate. Prioritize [signed-in handoff, offline models, clean installs and terminal stability](https://github.com/pranavshantagiri/CDESK/issues?q=is%3Aopen+label%3Apriority%3Ahigh) before adding new provider management.
+- [ ] Remaining phase 3 live validation alongside user-requested phase 4. Prioritize [signed-in handoff, offline models, clean installs and terminal stability](https://github.com/pranavshantagiri/CDESK/issues?q=is%3Aopen+label%3Apriority%3Ahigh) before adding new provider management.
 
 
 ## 0.0.1 / Engineering foundation
@@ -68,6 +68,15 @@ Further live checks with a trusted workspace and signed-in conversation remain u
   - [x] Reopen a native F7 Claude process inside an F8 pane and verify live redraw
   - [x] Reopen two synthetic profiles in separate Unicode paths through F7 and F8 with unchanged transcripts
   - [ ] Validate an authenticated conversation in a workspace the user has trusted
+
+## Phase 4 / Git isolation
+
+- [x] Detect a trusted main checkout on demand and create independent linked worktrees
+- [x] Persist agent, branch and checkout ownership using Git metadata
+- [x] Review changes, detect committed conflicts and confirm integrations explicitly
+- [x] Reject unsafe cleanup and retain branches
+- [x] Validate three concurrent shell workers editing, committing and integrating separate files with `scripts/check_isolation.py`
+- [ ] Repeat with live provider agents after authenticated workflow checks
 
 ## Early Alpha model integration
 

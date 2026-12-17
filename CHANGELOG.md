@@ -1,5 +1,7 @@
 # Unreleased
 
+- Create isolated agent worktrees with F11, inspect changes and merge or remove them after confirmation. Launch terminals in the selected worktree without changing the parent directory.
+
 - Exercise F3 profile switching, session resume and four F8 reconnects with offline test identities.
 
 - Toggle a compact F8 status line with F12 without losing keyboard focus.
