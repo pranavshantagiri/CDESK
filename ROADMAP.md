@@ -68,6 +68,8 @@ Further live checks with a trusted workspace and signed-in conversation remain u
   - [x] Verify two real Windows shells receive input independently in split panes
   - [x] Reopen a native F7 Claude process inside an F8 pane and verify live redraw
   - [x] Reopen two synthetic profiles in separate Unicode paths through F7 and F8 with unchanged transcripts
+  - [x] Run four isolated shells for 30 minutes and verify real split redraw, reconnect and finished-host cleanup
+  - [x] Verify portable build on a fresh hosted Windows runner with System32-only PATH
   - [ ] Validate an authenticated conversation in a workspace the user has trusted
 
 ## Phase 4 / Git isolation

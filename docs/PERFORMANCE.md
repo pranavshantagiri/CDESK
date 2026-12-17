@@ -79,6 +79,12 @@ Four bridges formerly occupied 20.22–20.23 MiB across two baseline runs. The c
 
 This is a shell comparison. [Issue 5](https://github.com/pranavshantagiri/CDESK/issues/5) still requires matched OpenCode projects, providers and inference. Authenticated workflow testing remains separate. Repeat after phases 5 and 6.
 
+### Extended terminal check
+
+On December 18, 2026, four disposable release hosts completed a 30-minute run with 15,547 bridge reconnect and resize cycles and 192,168,183 output bytes. No gaps or mixed markers were detected. All four hosts exited. A separate real F8 run restored a hidden pane, resized the split, verified isolated input, reopened both hosts and cleared them after exit. The earlier interrupted attempt timed out across a system clock jump and is excluded.
+
+Across 60 roughly 30-second Windows process samples the combined host working set went from 25.86 to 24.28 MiB. Private memory rose from 5.38 to 6.11 MiB. Handle counts ranged from 340 to 348 and finished at 340. These figures exclude child shells, ConPTY, UI and transient bridges. Track private memory in a longer run before drawing conclusions about steady state.
+
 ## Implementation references
 
 The [Python directory entry documentation](https://docs.python.org/3.13/library/os.html#os.DirEntry.stat) explains which metadata Windows can reuse and when file identity needs another check. The [Textual worker guide](https://textual.textualize.io/guide/workers/) informed the background scan and UI thread separation. The [Python subprocess documentation](https://docs.python.org/3.13/library/subprocess.html#subprocess.Popen.communicate) describes memory limits of buffered capture.
