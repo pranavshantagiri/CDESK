@@ -57,3 +57,16 @@ class ModelTests(IsolatedAsyncioTestCase):
                 await app.workers.wait_for_complete()
                 await pilot.press("enter")
             self.assertEqual(app.terminal_action, ("model", "ollama:a"))
+
+    @patch("cdesk.models.OLLAMA_PORT", 45678)
+    @patch("cdesk.models.shutil.which", return_value="ollama.exe")
+    @patch("cdesk.models.http.client.HTTPConnection")
+    def test_discovery_and_launch_share_loopback(self, connection, _):
+        from cdesk.models import installed_models
+        response = connection.return_value.getresponse.return_value
+        response.status = 200
+        response.read.return_value = b'{"models":[]}'
+        self.assertEqual(installed_models(), {})
+        connection.assert_called_once_with("127.0.0.1", 45678, timeout=2)
+        _, options = model_command("ollama:qwen3:0.6b", None)
+        self.assertEqual(options["env"]["OLLAMA_HOST"], "http://127.0.0.1:45678")

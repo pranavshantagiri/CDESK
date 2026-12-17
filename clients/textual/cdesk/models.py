@@ -14,6 +14,8 @@ from textual.widgets import Footer, Input, OptionList, Static
 from .sessions import launch_command
 
 
+OLLAMA_PORT = 11434
+
 PRESETS = {
     "opencode": "OpenCode   /connect and /models",
     "codex": "Codex   configured model",
@@ -51,7 +53,7 @@ def model_command(spec, profile):
         raise FileNotFoundError(f"Install {client}.exe and add it to PATH.")
     if client == "ollama":
         return [native, "run", model, "--keepalive", "1m"], {
-            "env": dict(os.environ, OLLAMA_HOST="http://127.0.0.1:11434")}
+            "env": dict(os.environ, OLLAMA_HOST=f"http://127.0.0.1:{OLLAMA_PORT}")}
     options = {}
     if client == "claude":
         if not profile:
@@ -62,7 +64,7 @@ def model_command(spec, profile):
 
 
 def installed_models():
-    conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=2)
+    conn = http.client.HTTPConnection("127.0.0.1", OLLAMA_PORT, timeout=2)
 
     def request(path, body=None):
         conn.request("POST" if body else "GET", "/api/" + path, body,
@@ -120,7 +122,7 @@ class Models(ModalScreen):
         try:
             found = await asyncio.to_thread(installed_models)
         except (OSError, ValueError, KeyError, TypeError, http.client.HTTPException):
-            feedback.update("Cannot scan Ollama. Start Ollama on port 11434 and retry F5.")
+            feedback.update(f"Cannot scan Ollama. Start Ollama on port {OLLAMA_PORT} and retry F5.")
             return
         options = self.query_one(OptionList)
         self.choices = found | {k: v for k, v in PRESETS.items() if k not in found}
