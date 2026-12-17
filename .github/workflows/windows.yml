@@ -30,12 +30,15 @@ jobs:
       - run: ./scripts/setup.ps1
       - run: ./.venv/Scripts/python.exe -m pip install pyinstaller==6.22.3
       - run: ./scripts/package_alpha.ps1
+      - run: ./.venv/Scripts/python.exe scripts/check_workstation.py
       - run: ./.venv/Scripts/python.exe scripts/check_daily.py
       - run: ./.venv/Scripts/python.exe scripts/check_isolation.py
       - uses: actions/upload-artifact@v4
         with:
           name: portable-windows
-          path: target/CDESK-Early-Alpha-windows-x64.zip
+          path: |
+            target/CDESK-Early-Alpha-windows-x64.zip
+            target/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 1
 
@@ -52,6 +55,10 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $root = Join-Path $env:RUNNER_TEMP 'CDESK test folder'
+          $expected = (Get-Content SHA256SUMS.txt -Raw).Split(' ')[0]
+          if ((Get-FileHash CDESK-Early-Alpha-windows-x64.zip).Hash -ne $expected) {
+            throw 'SHA-256 mismatch'
+          }
           Expand-Archive -LiteralPath 'CDESK-Early-Alpha-windows-x64.zip' -DestinationPath $root
           Set-Location $root
           $env:PATH = Join-Path $env:SystemRoot 'System32'

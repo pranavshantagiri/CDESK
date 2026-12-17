@@ -5,6 +5,7 @@ from cdesk.__main__ import Picker, main
 
 
 async def smoke_test():
+    import shutil
     from pathlib import Path
     from tempfile import TemporaryDirectory
     from unittest.mock import patch
@@ -13,6 +14,7 @@ async def smoke_test():
     from cdesk.models import Models
     from cdesk.trees import Trees
     from cdesk.workstation import Workstation
+    from textual.widgets import Static
 
     with (
         TemporaryDirectory() as tmp,
@@ -34,6 +36,11 @@ async def smoke_test():
             await app.workers.wait_for_complete()
             if not isinstance(app.screen, Models) or next(iter(app.screen.choices)) != "ollama:fixture":
                 raise RuntimeError("Local model discovery did not load")
+            if not shutil.which("ollama.exe"):
+                await pilot.press("enter")
+                if not isinstance(app.screen, Models) or "Install ollama.exe" not in str(
+                        app.screen.query_one("#feedback", Static).content):
+                    raise RuntimeError("Missing Ollama did not show an installation hint")
             await pilot.press("escape", "f11")
             await app.workers.wait_for_complete()
             if not isinstance(app.screen, Trees):

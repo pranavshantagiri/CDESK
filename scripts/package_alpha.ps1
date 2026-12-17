@@ -54,7 +54,10 @@ for pkg in json.loads(Path(sys.argv[2]).read_text(encoding='utf-8-sig'))['packag
     $zip = Join-Path (Resolve-Path target).Path 'CDESK-Early-Alpha-windows-x64.zip'
     & $python -m zipfile -c $zip $app
     if ($LASTEXITCODE) { throw 'Archive creation failed' }
-    Get-FileHash $zip
+    $digest = Get-FileHash -LiteralPath $zip -Algorithm SHA256
+    "$($digest.Hash.ToLowerInvariant())  $(Split-Path $zip -Leaf)" |
+        Set-Content -Encoding ascii -LiteralPath target/SHA256SUMS.txt
+    $digest
 } finally {
     $env:PYTHONPATH = $previousPythonPath
     Pop-Location

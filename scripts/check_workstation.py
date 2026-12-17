@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "clients/textual"))
 from cdesk.__main__ import Picker
 from cdesk.persistent import daemon_path
 from cdesk.sessions import Profile
+from cdesk.terminal_view import HIDDEN_GRACE_SECONDS
 from cdesk.workstation import Workstation
 
 
@@ -44,10 +45,13 @@ async def exercise(home):
                     pane = desk.views[desk.current]
                     await wait_for(lambda: pane.state == "running", "Connected")
                     await pilot.press(*"set", "space", *"CDESK_TEST", "equals_sign", *name, "enter")
+                # The first hidden tab must reconnect without losing its shell.
+                await asyncio.sleep(HIDDEN_GRACE_SECONDS + 1)
                 await pilot.press("f6")
                 if set(desk.pair) != set(created):
                     raise RuntimeError("Expected both terminals in split view")
                 for host, name in zip(created, ("alpha", "beta")):
+                    await pilot.resize_terminal(110 if name == "alpha" else 146, 32)
                     if desk.current != host:
                         await pilot.press("f7")
                     await pilot.press(*"echo", "space", "percent_sign", *"CDESK_TEST", "percent_sign", "enter")
@@ -60,6 +64,18 @@ async def exercise(home):
                     if result.strip() != b"running":
                         raise RuntimeError("Leaving the workstation stopped a shell")
                 print("Both hosts survived leaving the workstation.")
+                await pilot.press("f8")
+                desk = app.screen
+                for host in created.copy():
+                    await desk.open_host(host)
+                    pane = desk.views[host]
+                    await wait_for(lambda: pane.state == "running", "Reopened running shell")
+                    await pilot.press(*"exit", "enter")
+                    await wait_for(lambda: pane.state.startswith("exit="), "Shell exit observed")
+                    await pilot.press("f9")
+                    subprocess.run([exe, "clear", host], timeout=8, check=True)
+                    created.remove(host)
+                print("Cleared both finished hosts.")
         finally:
             for host in created:
                 subprocess.run([exe, "stop", host], timeout=8, check=True)

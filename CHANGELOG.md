@@ -1,5 +1,7 @@
 # Unreleased
 
+- Verify the portable archive checksum and missing-client feedback. Test pane recovery after idle bridge shutdown and cleanup of finished shells.
+
 - Reuse unchanged terminal rows and release hidden-tab bridge processes after eight seconds. Persistent terminals continue running.
 - Avoid redundant Git queries during worktree discovery and inspection.
 - Validate local models with a separate cloud-disabled Ollama server and add a fresh-runner portable Windows check.
