@@ -26,6 +26,8 @@ In a trusted project, highlight a session and press **Ctrl+G**. The review cover
 
 **Switch Claude accounts without logging out.** Press **F3** to choose a local profile, then **Enter** to resume a session or **Ctrl+N** to start Claude in the current directory. The picker closes when Claude starts. Open CDESK again to switch back. Existing Claude processes keep their own accounts.
 
+In the source build, press **F12** inside F8 to switch between a compact status line and host details for the current workstation. This leaves the terminal output and host list visible.
+
 ## Accounts
 
 In F3, highlight a profile and press **Ctrl+S** to check its sign-in status through native Claude Code. This leaves your selection unchanged. CDESK shows a status label only. Shell authentication overrides can make the result unknown.

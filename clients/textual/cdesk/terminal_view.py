@@ -164,7 +164,7 @@ class TerminalView(Widget, can_focus=True):
         self._wake.set()
 
     def on_key(self, event: events.Key):
-        if re.fullmatch(r"f([2-9]|10)|ctrl\+(right_square_bracket|\])", event.key):
+        if re.fullmatch(r"f([1-9]|1[0-2])|ctrl\+(right_square_bracket|\])", event.key):
             return
         event.stop()
         event.prevent_default()

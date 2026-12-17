@@ -25,6 +25,7 @@ class Workstation(ModalScreen):
             ("f6", "split", "Split"), ("f7", "swap", "Focus"),
             ("f8", "back", "Back"), ("f9", "detach", "Detach"),
             ("f10", "sidebar", "Sidebar"),
+            ("f12", "details", "Details"),
         ]
     ]
     CSS = """
@@ -59,6 +60,7 @@ class Workstation(ModalScreen):
         self.picking = False
         self.busy = False
         self.polling = False
+        self.show_details = True
         self.poll_ticks = 1
         self.skip_ticks = 0
 
@@ -137,11 +139,18 @@ class Workstation(ModalScreen):
         elif self.current:
             host = self.current
             record = self.records.get(host)
-            details = "   ·   ".join(record[2:]) if record else ""
-            text = f"#{host}   {self.views[host].state}   {details}"
+            text = f"#{host}   {self.views[host].state}"
+            if self.show_details and record and len(record) > 2:
+                text += "   " + "   ·   ".join(record[2:])
         else:
-            text = f"{self.profile.home.name}   ·   {len(self.records)} hosts across all profiles"
+            text = f"{len(self.records)} hosts across all profiles"
+            if self.show_details:
+                text = f"{self.profile.home.name}   ·   {text}"
         self.query_one("#line", Static).update(text)
+
+    def action_details(self):
+        self.show_details = not self.show_details
+        self.status_line()
 
     def show_tab(self, host):
         if self.picking and self.current and host != self.current:

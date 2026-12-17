@@ -1,5 +1,7 @@
 # Unreleased
 
+- Toggle a compact F8 status line with F12 without losing keyboard focus.
+
 - Apply the same authentication override checks during explicit profile launch and sign-in checks.
 - Exercise F8 model discovery with a local fixture in the portable build smoke test.
 

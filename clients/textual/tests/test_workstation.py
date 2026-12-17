@@ -56,6 +56,23 @@ class WorkstationTest(IsolatedAsyncioTestCase):
             self.assertEqual(app.screen.current, "24")
             self.assertEqual(list(app.screen.views), ["24"])
 
+    async def test_compact_status_survives_switch_and_refresh(self):
+        app = Picker()
+        async with app.run_test() as pilot:
+            await pilot.press("f8")
+            await app.workers.wait_for_complete()
+            desk = app.screen
+            await pilot.press("enter", "f12")
+            line = desk.query_one("#line")
+            self.assertIn("#12", str(line.content))
+            self.assertNotIn("alpha", str(line.content))
+            await pilot.press("f4", "down", "enter")
+            await app.workers.wait_for_complete()
+            self.assertIn("#24", str(line.content))
+            self.assertNotIn("office", str(line.content))
+            await pilot.press("f12")
+            self.assertIn("office", str(line.content))
+
     async def test_explicit_starts_and_hide_sidebar(self):
         app = Picker()
         self.hosts.return_value = []
