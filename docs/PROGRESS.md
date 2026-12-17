@@ -1,0 +1,87 @@
+# CDESK progress log
+
+[Roadmap](../ROADMAP.md) · [Changelog](../CHANGELOG.md) · [Benchmarks](PERFORMANCE.md) · [Design decisions](adr/) · [GitHub issues](https://github.com/pranavshantagiri/CDESK/issues)
+
+## 2026-12-18 · Current position
+
+The latest published Windows build is [Early Alpha 2](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.2). The [development branch](https://github.com/pranavshantagiri/CDESK/tree/codex/early-alpha) adds F11 Git worktrees, F12 status controls and the optimization passes below. The release ZIP predates these changes.
+
+| Area | Verified | Remaining |
+|---|---|---|
+| Phase 1 · Sessions and accounts | Separate profile histories and resume arguments in fixtures | Two live accounts and resume in the original project |
+| Phase 2 · Persistent runtime | Native Windows detach, resize and reconnect under sustained output | Track long-run private memory |
+| Phase 3 · Workstation | Split input, restart, status controls and four fixture reconnects | Signed-in conversation in an already trusted workspace |
+| Phase 4 · Git isolation | Three simultaneous shell workers in separate worktrees | Repeat with live provider agents |
+| Optimization | Checkpoints 1 and 2 measured | Repeat after phases 5 and 6, before phase 7 |
+
+## 2026-12-18 · Optimization checkpoint 2 · Phases 3 and 4
+
+**Engineering checks passed.** The renderer rebuilt unchanged rows, each hidden tab held a viewer process and several Git actions looked up the same checkout twice. We now reuse unchanged rows, release hidden viewers after eight seconds and combine Git identity queries. The shell keeps running when a viewer closes.
+
+| Measurement | Before | After |
+|---|---:|---:|
+| Single changed row, median of 101 draws | 6.81 ms | 0.70 ms |
+| Full redraw, same fixture | 6.49 ms | 4.46 ms |
+| Four tabs with one visible, idle bridge working set | 20.23 MiB | 5.07 MiB |
+| List 20 worktrees, median of five runs | 404 ms | 284 ms |
+| Inspect one of 20 worktrees, median of five runs | 1,897 ms | 1,044 ms |
+| Git processes per inspection | 10 | 7 |
+
+Returning to a suspended tab can add bridge startup time. The memory row counts viewer processes only. The comparison used Windows shells and a headless UI. A matched OpenCode benchmark is still open in [#5](https://github.com/pranavshantagiri/CDESK/issues/5).
+
+[Reproduction steps and ranges](PERFORMANCE.md#checkpoint-2-phases-3-and-4) · [Git changes](https://github.com/pranavshantagiri/CDESK/commit/7706d93f400b29e45310a6d6a78d458c9f5b0c47) · [Renderer changes](https://github.com/pranavshantagiri/CDESK/commit/869d346e42951b80d737eb3a1a104a6462ab06e5)
+
+### Stability and packaging
+
+- **30-minute stress test** · Four shells completed 15,547 resize and reconnect cycles with 192,168,183 bytes of output, zero gaps, no crossed markers and no remaining hosts. The first attempt timed out across a clock jump. Only the complete retry counts. [Closed issue #11](https://github.com/pranavshantagiri/CDESK/issues/11)
+- **Memory follow-up** · Across 60 samples, combined host working set fell from 25.86 to 24.28 MiB. Private memory rose from 5.38 to 6.11 MiB. A longer run is needed to tell whether it levels off. [Measurement scope](PERFORMANCE.md#extended-terminal-check)
+- **Windows verification** · 76 Python and 16 Rust tests passed. The first hosted daily check failed during profile selection. Resolving the fixture home consistently fixed the rerun. A second runner checked the ZIP hash, extraction into a path with spaces, missing-client feedback, launch and reconnect with only System32 on PATH. [Passing workflow](https://github.com/pranavshantagiri/CDESK/actions/runs/50179975175) · [Fixture fix](https://github.com/pranavshantagiri/CDESK/commit/f6b5b166cb27006bea2d047c6aba77d75bd4806c)
+
+## 2026-12-18 · Git isolation and workstation validation
+
+**F11** opens worktrees from the picker or workstation. Three real Windows shells created independent changes in a disposable Git repository. Each change was reviewed, merged and cleaned up. Tests covered conflicts, changed branch tips, locked or dirty checkouts and active terminals. Cleanup retains branches. [Design and trade-offs](adr/0012-isolation.md) · [Integration test](https://github.com/pranavshantagiri/CDESK/blob/582159a/scripts/check_isolation.py)
+
+**F12** toggles compact workstation status. The [daily test](https://github.com/pranavshantagiri/CDESK/blob/582159a/scripts/check_daily.py) switched between two synthetic profiles, resumed sessions in Unicode paths, exchanged replies through four fresh F8 views and verified the original transcripts were unchanged. The live check stopped at Claude’s workspace trust prompt. No trust decision was made.
+
+**Ollama** generated replies from both small Qwen models on a disposable loopback server with cloud features disabled. Discovery excluded the embedding model, reported the stopped server and recovered after restart on retry. The machine stayed connected to the network. [Local inference test](https://github.com/pranavshantagiri/CDESK/blob/582159a/scripts/check_ollama.py)
+
+## 2026-12-17 · Optimization checkpoint 1 · Phases 1 and 2
+
+The picker now ranks directory entries before checking individual files and runs idle refreshes off the UI thread. A manual refresh or account change invalidates an older scan. Quiet host lists refresh less frequently, and Git preview reads are bounded.
+
+| Measurement | Before | After |
+|---|---:|---:|
+| Warm refresh of 1,000 synthetic sessions, two run medians | 58.17–69.82 ms | 41.64–41.84 ms |
+| Peak traced Python allocation during refresh | 1,048–1,078 KiB | 215 KiB |
+| Host list launches over 15 quiet timer ticks | 15 | 5 visible, 0 hidden |
+
+A later picker run during the terminal stress test took 131 ms with the same 215 KiB allocation. Repeat on an idle machine before attributing the timing change to code. [Benchmark method](PERFORMANCE.md#checkpoint-1-phases-1-and-2) · [Background work decision](adr/0011-background-work.md)
+
+## 2026-12-17 · First Windows prereleases
+
+- [Early Alpha](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.1) packaged the Rust host, CLI and terminal UI. F1 launches installed Claude Code, Codex, OpenCode and Ollama clients. Model weights and credentials stay outside the ZIP.
+- [Early Alpha 2](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.2) added F1 then F5 to discover installed Ollama chat models on demand. [Model guide](MODELS.md) · [Discovery commit](https://github.com/pranavshantagiri/CDESK/commit/d9a425707a05fd096ea609883d8f070d13cc46a4)
+
+## 2026-12-13 to 2026-12-15 · Foundation and first workstation
+
+| Date | Milestone | Evidence |
+|---|---|---|
+| Dec 13 | Configuration checks, Windows setup and a searchable session picker | [CLI](https://github.com/pranavshantagiri/CDESK/commit/edf032f4d82620b9592aecb87fd69ad6d530c986) · [Picker](https://github.com/pranavshantagiri/CDESK/commit/2264c1895ab943d7a7645fb27f648aba722b0928) |
+| Dec 13 | F2 skin preview, F3 profile switching, F4 local extension browsing and F6 message search | [Skins](adr/0003-picker-skins.md) · [Accounts](adr/0004-account-switching.md) · [Library](https://github.com/pranavshantagiri/CDESK/commit/ff3def7df384b4a8ce5b446f0f393d1953311352) · [Search](https://github.com/pranavshantagiri/CDESK/commit/b521a4147d7c8535714f3fb4690dc60c011b702f) |
+| Dec 13 | Rust ConPTY hosts, bounded output, owner-restricted pipes and F7 reconnect | [Host design](adr/0006-local-hosts.md) · [Reconnect check](https://github.com/pranavshantagiri/CDESK/commit/24bb0dbaa80fd0d03d0b56b4702f1449570845a0) |
+| Dec 13 | F8 embedded terminals, tabs, split panes, command palette and shortcut overrides | [Workstation](adr/0007-workstation.md) · [Integration](https://github.com/pranavshantagiri/CDESK/commit/6364f56479d1aca041ff2893bc29249d8df120f9) |
+| Dec 14 | F9 Agent Studio controls, budget status and worker receipts | [Studio](adr/0008-studio-control.md) |
+| Dec 15 | Ctrl+G staged and unstaged diff review with split and unified layouts | [Workspace review](adr/0009-workspace-review.md) |
+
+## Open validation at the December 18 checkpoint
+
+| Priority | Work remaining | Tracking |
+|---|---|---|
+| High | Switch two signed-in accounts, resume in the original folder and reconnect to an authenticated conversation | [#1](https://github.com/pranavshantagiri/CDESK/issues/1) · [#2](https://github.com/pranavshantagiri/CDESK/issues/2) · [#3](https://github.com/pranavshantagiri/CDESK/issues/3) |
+| High | Repeat inference without external networking and install on a Windows desktop without developer tools | [#4](https://github.com/pranavshantagiri/CDESK/issues/4) · [#10](https://github.com/pranavshantagiri/CDESK/issues/10) |
+| Follow-up | Compare OpenCode under matched workloads, measure whole-system model memory and test hosted failures | [#5](https://github.com/pranavshantagiri/CDESK/issues/5) · [#6](https://github.com/pranavshantagiri/CDESK/issues/6) · [#7](https://github.com/pranavshantagiri/CDESK/issues/7) |
+| Follow-up | Confirm live Studio orders, review extension permissions and validate large interactive Git reviews | [#8](https://github.com/pranavshantagiri/CDESK/issues/8) · [#9](https://github.com/pranavshantagiri/CDESK/issues/9) · [#12](https://github.com/pranavshantagiri/CDESK/issues/12) |
+
+## How to extend this log
+
+Update the current position and add a dated entry above the previous milestones. Group related commits. Record the user-visible change, why it was needed, what ran, what passed or failed, and what remains. Link the relevant test, issue, decision or release. For each optimization checkpoint, include the phase pair, workload, baseline, result, units and trade-offs. Keep earlier measurements intact when adding later results.

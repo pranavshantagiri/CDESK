@@ -1,5 +1,7 @@
 # CDESK roadmap
 
+See the [dated progress log](docs/PROGRESS.md) for milestone results, release history and remaining validation.
+
 ## Optimization checkpoints
 
 - [x] Phases 1 and 2 retrospective [performance pass](docs/PERFORMANCE.md). Live validation remains tracked separately.

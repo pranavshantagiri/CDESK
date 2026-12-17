@@ -1,5 +1,7 @@
 # Unreleased
 
+- Added a [project progress log](docs/PROGRESS.md) covering releases, phase results, optimization checkpoints and open validation.
+
 - Verify the portable archive checksum and missing-client feedback. Test pane recovery after idle bridge shutdown and cleanup of finished shells.
 
 - Reuse unchanged terminal rows and release hidden-tab bridge processes after eight seconds. Persistent terminals continue running.
