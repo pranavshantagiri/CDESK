@@ -9,6 +9,14 @@ from pathlib import Path
 from uuid import UUID
 
 
+AUTH_OVERRIDES = (
+    "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL",
+    "CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR",
+    "CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR", "CLAUDE_CODE_USE_BEDROCK",
+    "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY",
+)
+
+
 @dataclass(frozen=True)
 class Session:
     id: str
@@ -141,9 +149,7 @@ def launch_command(profile, session=None):
             raise FileNotFoundError("Switching accounts requires claude.exe on PATH.")
         if profile not in accounts():
             raise ValueError("Profile or launcher changed. Reopen Accounts.")
-        overrides = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN",
-                     "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY")
-        if any(os.getenv(key) for key in overrides):
+        if any(os.getenv(key) for key in AUTH_OVERRIDES):
             raise ValueError("An authentication override is active. Use a clean shell to switch accounts.")
         options["env"] = dict(os.environ, CLAUDE_CONFIG_DIR=str(profile.home))
     elif profile != active_profile():

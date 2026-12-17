@@ -34,9 +34,12 @@ class AccountsTest(IsolatedAsyncioTestCase):
                 self.assertEqual(run.call_args.kwargs["cwd"], home)
                 self.assertEqual(os.environ["CLAUDE_CONFIG_DIR"], str(personal))
                 self.assertEqual(default.home, personal)
-                os.environ["ANTHROPIC_API_KEY"] = "fixture"
-                with self.assertRaises(ValueError):
-                    launch(other)
+                for key in ("ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL",
+                            "CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR",
+                            "CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR"):
+                    with self.subTest(key=key), patch.dict(os.environ, {key: "fixture"}):
+                        with self.assertRaisesRegex(ValueError, "authentication override"):
+                            launch(other)
                 self.assertEqual(run.call_count, 2)
 
     async def test_switch_refresh_cancel_and_return(self):
