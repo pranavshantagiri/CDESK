@@ -1,4 +1,8 @@
-# Unreleased
+# 0.3.0-alpha.1 / Early Alpha
+
+- Launch installed model clients from F1, including two small Ollama presets and custom provider IDs.
+- Reuse Rust terminal buffers and avoid a large allocation on common pipe connections.
+- Package the terminal UI, CLI and persistent host together for Windows x64.
 
 - Review staged and unstaged Git changes for a highlighted project from Ctrl+G or the command palette.
 
