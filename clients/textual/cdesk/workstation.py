@@ -59,6 +59,8 @@ class Workstation(ModalScreen):
         self.picking = False
         self.busy = False
         self.polling = False
+        self.poll_ticks = 1
+        self.skip_ticks = 0
 
     def compose(self):
         with Horizontal():
@@ -76,13 +78,21 @@ class Workstation(ModalScreen):
     def on_mount(self):
         self.query_one("#host-list").focus()
         self.poll()
-        self.set_interval(4, self.poll)
+        self.set_interval(4, self.refresh_hosts)
         if self.initial:
             self.call_later(self.open_host, self.initial)
 
     def on_resize(self, event):
         if self.is_mounted and self.current and event.size.width < 75:
             self.query_one("#rail").display = False
+
+    def refresh_hosts(self):
+        if self.app.screen is not self or not self.query_one("#rail").display:
+            return
+        if self.skip_ticks:
+            self.skip_ticks -= 1
+        else:
+            self.poll()
 
     @work(group="hosts")
     async def poll(self):
@@ -94,6 +104,8 @@ class Workstation(ModalScreen):
             if not self.is_mounted:
                 return
             records = {row[0]: row for row in rows}
+            self.poll_ticks = 1 if records != self.records else min(4, self.poll_ticks * 2)
+            self.skip_ticks = self.poll_ticks - 1
             if records != self.records:
                 options = self.query_one(OptionList)
                 old = options.highlighted
@@ -111,6 +123,8 @@ class Workstation(ModalScreen):
                     options.highlighted = list(records).index(chosen) if chosen in records else 0
             self.status_line()
         except (OSError, ValueError, subprocess.SubprocessError):
+            self.skip_ticks = 0
+            self.poll_ticks = 1
             self.query_one("#line", Static).update("Could not refresh hosts. Retrying…")
         finally:
             self.polling = False
@@ -207,6 +221,7 @@ class Workstation(ModalScreen):
     def action_browse(self):
         self.query_one("#rail").display = True
         self.query_one(OptionList).focus()
+        self.poll()
 
     def action_sidebar(self):
         rail = self.query_one("#rail")

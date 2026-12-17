@@ -79,3 +79,23 @@ class WorkstationTest(IsolatedAsyncioTestCase):
             run.return_value.stdout = "991"
             self.assertEqual(start_host("host", ("shell", None), self.profile), "991")
             self.assertEqual(run.call_args.args[0][2:], [Path("Windows/System32/cmd.exe"), "/d"])
+
+    async def test_quiet_sidebar_backs_off_and_hidden_sidebar_stops(self):
+        app = Picker()
+        async with app.run_test() as pilot:
+            await pilot.press("f8")
+            await app.workers.wait_for_complete()
+            desk = app.screen
+            self.hosts.reset_mock()
+            for _ in range(15):
+                desk.refresh_hosts()
+                await app.workers.wait_for_complete()
+            self.assertEqual(self.hosts.call_count, 5)
+            desk.query_one("#rail").display = False
+            for _ in range(15):
+                desk.refresh_hosts()
+            await app.workers.wait_for_complete()
+            self.assertEqual(self.hosts.call_count, 5)
+            desk.action_browse()
+            await app.workers.wait_for_complete()
+            self.assertEqual(self.hosts.call_count, 6)
