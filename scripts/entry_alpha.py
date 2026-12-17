@@ -10,6 +10,7 @@ async def smoke_test():
     from unittest.mock import patch
     from cdesk.sessions import Profile
     from cdesk.skins import Skins
+    from cdesk.models import Models
     from cdesk.workstation import Workstation
 
     with (
@@ -17,6 +18,7 @@ async def smoke_test():
         patch("cdesk.__main__.active_profile", return_value=Profile(Path(tmp), None)),
         patch("cdesk.__main__.shortcuts", return_value={}),
         patch("cdesk.__main__.load_skin", return_value="Tokyo Night Storm"),
+        patch("cdesk.models.installed_models", return_value={"ollama:fixture": "Installed fixture"}),
         patch("cdesk.workstation.hosts", return_value=[]),
     ):
         app = Picker()
@@ -27,7 +29,11 @@ async def smoke_test():
             await pilot.press("escape", "f8")
             if not isinstance(app.screen, Workstation):
                 raise RuntimeError("Workstation did not load. Check sibling cdeskd.exe.")
-            await pilot.press("f8", "escape")
+            await pilot.press("f1", "f5")
+            await app.workers.wait_for_complete()
+            if not isinstance(app.screen, Models) or next(iter(app.screen.choices)) != "ollama:fixture":
+                raise RuntimeError("Local model discovery did not load")
+            await pilot.press("escape", "f8", "escape")
     print("CDESK portable smoke test passed.")
 
 

@@ -1,5 +1,8 @@
 # Unreleased
 
+- Apply the same authentication override checks during explicit profile launch and sign-in checks.
+- Exercise F8 model discovery with a local fixture in the portable build smoke test.
+
 - Move idle history scans off the UI thread and reduce temporary allocations.
 - Back off quiet F8 host checks and suspend them when the sidebar is hidden. F4 refreshes immediately.
 - Bound Git preview reads to 1 MiB per command.

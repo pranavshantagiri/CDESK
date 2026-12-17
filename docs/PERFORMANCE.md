@@ -31,3 +31,9 @@ The stress script repeatedly opens four separate bridges, resizes each shell, wr
 ## Next checkpoint, phases 3 and 4
 
 Repeat these checks and measure one and four sessions of the same workload in standalone clients and CDESK. Include client, host, UI and inference CPU and memory separately. Record cold launch, idle time, typing responsiveness, reconnect and large worktree costs. Track unresolved comparisons in [issue 5](https://github.com/pranavshantagiri/CDESK/issues/5).
+
+## Implementation references
+
+The [Python directory entry documentation](https://docs.python.org/3.13/library/os.html#os.DirEntry.stat) explains which metadata Windows can reuse and when file identity needs another check. The [Textual worker guide](https://textual.textualize.io/guide/workers/) informed the background scan and UI thread separation. The [Python subprocess documentation](https://docs.python.org/3.13/library/subprocess.html#subprocess.Popen.communicate) describes memory limits of buffered capture.
+
+After building a trusted local ZIP, run `.\.venv\Scripts\python scripts/verify_portable.py` from the repository root. This extracts the archive under a temporary path with spaces and restricts the child PATH to System32. Run the independent clean-machine check in issue 10 as well.
