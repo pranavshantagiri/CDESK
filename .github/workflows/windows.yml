@@ -8,6 +8,8 @@ on:
       - scripts/package_alpha.ps1
       - scripts/verify_portable.py
       - scripts/entry_alpha.py
+      - scripts/check_daily.py
+      - scripts/check_isolation.py
 
 permissions:
   contents: read

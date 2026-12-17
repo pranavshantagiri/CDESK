@@ -33,8 +33,10 @@ async def resume(profile, exe):
     async with app.run_test() as pilot:
         if profile != app.profile.home:
             await pilot.press("f3", "down", "enter")
-        if app.profile.home != profile or [s.title for s in app.rows] != [profile.name]:
-            raise RuntimeError("Unexpected profile or shared session history")
+        if app.profile.home != profile:
+            raise RuntimeError(f"Expected {profile.name} after switching. Check profile path resolution.")
+        if [s.title for s in app.rows] != [profile.name]:
+            raise RuntimeError(f"Expected only the fixture session for {profile.name}, found {len(app.rows)}")
         await pilot.press("f7", "ctrl+r")
     if not app.terminal_action or app.terminal_action[0] != "resume":
         raise RuntimeError("F7 did not request resume")
@@ -104,8 +106,11 @@ if __name__ == "__main__":
     with TemporaryDirectory(prefix="cdesk daily ") as tmp:
         home = Path(tmp).resolve()
         env = {k: os.environ[k] for k in ("SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT")}
+        # Windows runners can supply an 8.3 temp path. The profile picker
+        # rejects aliases, so create and discover fixtures under the same root.
         env.update(PATH=str(home) + os.pathsep + str(Path(env["SYSTEMROOT"]) / "System32"),
-                   TEMP=tmp, TMP=tmp, USERPROFILE=tmp, APPDATA=tmp, LOCALAPPDATA=tmp)
+                   TEMP=str(home), TMP=str(home), USERPROFILE=str(home),
+                   APPDATA=str(home), LOCALAPPDATA=str(home))
         (home / "launch").mkdir()
         with patch.dict(os.environ, env, clear=True), chdir(home / "launch"):
             exe = daemon_path().parents[1] / "release/cdeskd.exe"
