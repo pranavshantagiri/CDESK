@@ -18,8 +18,7 @@ class TreeUITest(IsolatedAsyncioTestCase):
     def setUp(self):
         self.tree = isolation.Tree("a", Path("workspace"), "agent/a", "123", "abc", False, "main")
         self.git = self.enterContext(patch("cdesk.trees.isolation"))
-        self.git.discover.return_value = Path("repo")
-        self.git.trees.return_value = [self.tree]
+        self.git.overview.return_value = (Path("repo"), [self.tree])
         self.git.create.return_value = self.tree
         self.git.inspect_tree.return_value = "No conflicts\n@@\n+change"
 
@@ -53,7 +52,7 @@ class TreeUITest(IsolatedAsyncioTestCase):
 
     async def test_create_review_and_shell(self):
         app = TreeApp()
-        self.git.trees.side_effect = [[], [self.tree]]
+        self.git.overview.side_effect = [(Path("repo"), []), (Path("repo"), [self.tree])]
         async with app.run_test() as pilot:
             await app.workers.wait_for_complete()
             await pilot.press("n", "a", "enter")
@@ -77,7 +76,7 @@ class TreeUITest(IsolatedAsyncioTestCase):
         app = TreeApp()
         async with app.run_test() as pilot:
             await app.workers.wait_for_complete()
-            self.git.trees.side_effect = ValueError("Repository missing")
+            self.git.overview.side_effect = ValueError("Repository missing")
             await pilot.press("f5")
             await app.workers.wait_for_complete()
             await pilot.press("f2")

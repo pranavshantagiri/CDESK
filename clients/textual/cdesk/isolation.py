@@ -42,7 +42,12 @@ def _git(cwd, *args, preview=False, check=True):
 
 
 def discover(cwd):
-    return Path(_git(cwd, "rev-parse", "--show-toplevel")).resolve()
+    return _checkout(cwd)[0]
+
+
+def _checkout(cwd):
+    root, admin = _git(cwd, "rev-parse", "--show-toplevel", "--absolute-git-dir").splitlines()
+    return Path(root).resolve(), Path(admin).resolve()
 
 
 def _folder():
@@ -50,8 +55,12 @@ def _folder():
 
 
 def trees(cwd):
+    return overview(cwd)[1]
+
+
+def overview(cwd):
     root = discover(cwd)
-    return _list(root)
+    return root, _list(root)
 
 
 def _list(root):
@@ -83,7 +92,7 @@ def _list(root):
 def create(cwd, agent):
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,39}", agent):
         raise ValueError("Use 1-40 letters, digits or hyphens. Start with a letter or digit.")
-    root = discover(cwd)
+    root, common = _checkout(cwd)
     if any(t.agent.casefold() == agent.casefold() for t in _list(root)):
         raise ValueError("That agent already has a worktree.")
     name = f"cdesk-{agent}-{secrets.token_hex(6)}"
@@ -92,7 +101,7 @@ def create(cwd, agent):
     if path.resolve() != path or path.parent.exists() or root in path.parents:
         raise ValueError("Cannot allocate a separate worktree folder.")
     _git(root, "worktree", "add", "-b", branch, str(path), "HEAD")
-    marker = _marker(root, path)
+    marker = _marker(common, path)
     with marker.open("x", encoding="ascii") as stream:
         stream.write(branch)
     for tree in _list(root):
@@ -101,19 +110,18 @@ def create(cwd, agent):
     raise ValueError("Worktree changed during creation. Check git worktree list.")
 
 
-def _marker(root, path):
-    common = Path(_git(root, "rev-parse", "--absolute-git-dir"))
-    gitdir = Path(_git(path, "rev-parse", "--absolute-git-dir"))
-    if gitdir.resolve().parent != common.resolve() / "worktrees":
+def _marker(common, path):
+    actual, gitdir = _checkout(path)
+    if actual != path or gitdir.parent != common / "worktrees":
         raise ValueError("Worktree belongs to another repository.")
     return gitdir / "cdesk-agent"
 
 
 def _validate(cwd, tree, mutate=False):
-    root = discover(cwd)
-    if tree not in _list(root) or discover(tree.path) != tree.path:
+    root, common = _checkout(cwd)
+    if tree not in _list(root):
         raise ValueError("Worktree or branch changed. Refresh and inspect again.")
-    marker = _marker(root, tree.path)
+    marker = _marker(common, tree.path)
     if not marker.is_file() or marker.read_text(encoding="ascii") != tree.branch:
         raise ValueError("This checkout is not managed by CDESK.")
     if mutate and tree.locked:

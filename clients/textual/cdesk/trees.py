@@ -139,24 +139,23 @@ class Trees(ModalScreen):
         result = self.query_one("#result", Static)
         message = ""
         try:
-            root = await asyncio.to_thread(isolation.discover, self.cwd)
-            self.query_one("#repo", Static).update(f"Git worktrees   |   {root}")
             if action == "review":
-                patch = await asyncio.to_thread(isolation.inspect_tree, root, arg)
+                patch = await asyncio.to_thread(isolation.inspect_tree, self.cwd, arg)
                 result.update("")
                 self.app.push_screen(TreeReview(arg, patch))
                 return
             if action == "create":
-                arg = await asyncio.to_thread(isolation.create, root, arg)
+                arg = await asyncio.to_thread(isolation.create, self.cwd, arg)
                 message = f"Created {arg.branch}."
             elif action == "merge":
-                await asyncio.to_thread(isolation.merge, root, arg)
+                await asyncio.to_thread(isolation.merge, self.cwd, arg)
                 message = f"Merged {arg.branch}."
             elif action == "remove":
                 await asyncio.to_thread(check_running_hosts, arg)
-                await asyncio.to_thread(isolation.remove, root, arg)
+                await asyncio.to_thread(isolation.remove, self.cwd, arg)
                 message = f"Removed worktree. Branch {arg.branch} retained."
-            self.rows = await asyncio.to_thread(isolation.trees, root)
+            root, self.rows = await asyncio.to_thread(isolation.overview, self.cwd)
+            self.query_one("#repo", Static).update(f"Git worktrees   |   {root}")
             options = self.query_one(OptionList)
             options.clear_options()
             for index, row in enumerate(self.rows):
