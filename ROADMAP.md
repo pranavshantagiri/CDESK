@@ -60,6 +60,12 @@ Further live checks with a trusted workspace and signed-in conversation remain u
   - [x] Reopen a native F7 Claude process inside an F8 pane and verify live redraw
   - [ ] Validate an authenticated conversation in a workspace the user has trusted
 
+## Early Alpha model integration
+
+- [x] Start installed model clients in persistent terminal tabs on demand (ADR 0010)
+- [ ] Compare total idle CPU and memory against standalone clients for identical projects
+- [ ] Add provider discovery and cross-client session management after validation
+
 ## Optional Agent Studio control
 
 - [x] Watch studio workers and append pause, resume, stop and redirect orders with F9 (ADR 0008)

@@ -19,6 +19,7 @@ class Workstation(ModalScreen):
     BINDINGS = [Binding("ctrl+right_square_bracket", "detach", "Detach", priority=True, show=False)] + [
         Binding(key, action, description, priority=True)
         for key, action, description in [
+            ("f1", "models", "Models"),
             ("f2", "shell", "Shell"), ("f3", "claude", "Claude"),
             ("f4", "browse", "Hosts"), ("f5", "next_tab", "Next"),
             ("f6", "split", "Split"), ("f7", "swap", "Focus"),
@@ -176,13 +177,13 @@ class Workstation(ModalScreen):
             self.status_line()
 
     @work(group="startup")
-    async def start(self, kind):
+    async def start(self, kind, value=None):
         if self.busy:
             return
         self.busy = True
         self.status_line()
         try:
-            host = await asyncio.to_thread(start_host, self.exe, (kind, None), self.profile)
+            host = await asyncio.to_thread(start_host, self.exe, (kind, value), self.profile)
             if self.is_mounted:
                 await self.open_host(host)
                 self.poll()
@@ -192,6 +193,10 @@ class Workstation(ModalScreen):
             self.busy = False
             if self.is_mounted:
                 self.status_line()
+
+    def action_models(self):
+        from .models import Models
+        self.app.push_screen(Models(), lambda spec: self.start("model", spec) if spec else None)
 
     def action_shell(self):
         self.start("shell")

@@ -190,6 +190,18 @@ class Picker(App):
 
             self.push_screen(Messages(profile.home, self.query_one(Input).value), select)
 
+    def action_models(self):
+        if isinstance(self.screen, ModalScreen):
+            return
+        from .models import Models
+
+        def select(spec):
+            if spec:
+                self.terminal_action = ("model", spec)
+                self.exit()
+
+        self.push_screen(Models(), select)
+
     def action_terminals(self):
         if not self.profile or isinstance(self.screen, ModalScreen):
             return

@@ -8,6 +8,7 @@ from textual.binding import Binding
 
 # Binding IDs double as the only allowed keys in the user's shortcuts file.
 COMMANDS = (
+    Binding("f1", "models", "Models", id="models", tooltip="Launch a local or hosted model"),
     Binding("ctrl+g", "review", "Review", id="review", show=False,
             tooltip="Review Git changes in the selected workspace"),
     Binding("f8", "workstation", "Workstation", id="workstation", tooltip="Open the agent workstation"),
