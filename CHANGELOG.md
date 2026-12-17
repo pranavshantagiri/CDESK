@@ -1,3 +1,7 @@
+# 0.3.0-alpha.2 / Early Alpha
+
+- Press F5 inside Models to find installed Ollama chat models without loading weights.
+
 # 0.3.0-alpha.1 / Early Alpha
 
 - Launch installed model clients from F1, including two small Ollama presets and custom provider IDs.

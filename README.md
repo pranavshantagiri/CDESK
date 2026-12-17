@@ -1,8 +1,8 @@
 # CDESK
 
-**Early Alpha for Windows x64** | [Download on GitHub](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.1)
+**Early Alpha for Windows x64** | [Download on GitHub](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.2)
 
-Extract the entire ZIP and run `cdesk-ui.exe` from a trusted project directory. Press F1 to launch OpenCode, Codex, Claude Code or Ollama. Install only the clients you need. Use F8 then F1 to open models alongside shells. [Models and privacy](docs/MODELS.md)
+Extract the entire ZIP and run `cdesk-ui.exe` from a trusted project directory. Press F1 then F5 to find installed Ollama chat models. Press F1 to launch OpenCode, Codex, Claude Code or Ollama. Install only the clients you need. Use F8 then F1 to open models alongside shells. [Models and privacy](docs/MODELS.md)
 
 Find a Claude conversation, switch profiles or reconnect to a running terminal on Windows. Start with `.\cdesk.cmd` after [setup](#try-it-on-windows).
 
