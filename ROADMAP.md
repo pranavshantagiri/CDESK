@@ -66,6 +66,7 @@ Further live checks with a trusted workspace and signed-in conversation remain u
 - [ ] 3.5 Validate a daily workflow, including signed-in use in a trusted workspace
   - [x] Verify two real Windows shells receive input independently in split panes
   - [x] Reopen a native F7 Claude process inside an F8 pane and verify live redraw
+  - [x] Reopen two synthetic profiles in separate Unicode paths through F7 and F8 with unchanged transcripts
   - [ ] Validate an authenticated conversation in a workspace the user has trusted
 
 ## Early Alpha model integration

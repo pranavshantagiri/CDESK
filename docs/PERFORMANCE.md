@@ -28,6 +28,8 @@ The sidebar test simulates 15 four-second timer ticks after an initial populated
 
 The stress script repeatedly opens four separate bridges, resizes each shell, writes synthetic output, checks markers and exits its own hosts. Use 1800 seconds for the extended run and monitor process memory independently. This does not exercise interactive pane rendering.
 
+Run `.\.venv\Scripts\python scripts/check_daily.py` after building the release daemon for the two-profile workflow. The test uses real ConPTY hosts, scripted Textual input and an offline substitute for Claude. It verifies the session ID, profile, Unicode working directory, typed replies and unmodified histories. It does not test provider authentication.
+
 ## Next checkpoint, phases 3 and 4
 
 Repeat these checks and measure one and four sessions of the same workload in standalone clients and CDESK. Include client, host, UI and inference CPU and memory separately. Record cold launch, idle time, typing responsiveness, reconnect and large worktree costs. Track unresolved comparisons in [issue 5](https://github.com/pranavshantagiri/CDESK/issues/5).

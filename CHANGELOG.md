@@ -1,5 +1,7 @@
 # Unreleased
 
+- Exercise F3 profile switching, session resume and four F8 reconnects with offline test identities.
+
 - Toggle a compact F8 status line with F12 without losing keyboard focus.
 
 - Apply the same authentication override checks during explicit profile launch and sign-in checks.
