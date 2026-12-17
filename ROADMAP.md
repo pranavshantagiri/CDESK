@@ -1,5 +1,12 @@
 # CDESK roadmap
 
+## Optimization checkpoints
+
+- [x] Phases 1 and 2 retrospective [performance pass](docs/PERFORMANCE.md). Live validation remains tracked separately.
+- [ ] Repeat after phases 3 and 4, before phase 5. Continue after each pair of numbered phases.
+- [ ] Active phase 3 gate. Prioritize [signed-in handoff, offline models, clean installs and terminal stability](https://github.com/pranavshantagiri/CDESK/issues?q=is%3Aopen+label%3Apriority%3Ahigh) before adding new provider management.
+
+
 ## 0.0.1 / Engineering foundation
 
 - [x] 0.1 Capture the scope and decisions

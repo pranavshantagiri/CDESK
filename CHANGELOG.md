@@ -1,3 +1,9 @@
+# Unreleased
+
+- Move idle history scans off the UI thread and reduce temporary allocations.
+- Back off quiet F8 host checks and suspend them when the sidebar is hidden. F4 refreshes immediately.
+- Bound Git preview reads to 1 MiB per command.
+
 # 0.3.0-alpha.2 / Early Alpha
 
 - Press F5 inside Models to find installed Ollama chat models without loading weights.
