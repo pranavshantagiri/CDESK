@@ -104,3 +104,50 @@ class TerminalViewTest(IsolatedAsyncioTestCase):
                 await asyncio.sleep(.55)
                 self.assertEqual(len(bridge.requests), count)
             self.assertTrue(bridge.closed)
+
+    async def test_tab_suspends_bridge_and_resumes_at_retained_offset(self):
+        first, second = MockBridge(), MockBridge()
+        second.output += b" more"
+        with patch("cdesk.terminal_view.Bridge", side_effect=[first, second]), patch(
+                "cdesk.terminal_view.HIDDEN_GRACE_SECONDS", .05):
+            app = Fixture()
+            async with app.run_test() as pilot:
+                view = app.query_one(TerminalView)
+                async with asyncio.timeout(5):
+                    while view.state != "running":
+                        await asyncio.sleep(.03)
+                view.display = False
+                async with asyncio.timeout(5):
+                    while not first.closed:
+                        await asyncio.sleep(.03)
+                self.assertEqual(view.state, "running")
+                self.assertFalse(second.requests)
+                view.display = True
+                await pilot.pause()
+                async with asyncio.timeout(5):
+                    while view.byte_offset != len(second.output):
+                        await asyncio.sleep(.03)
+                self.assertIn(f"read {len(first.output)}".encode(), second.requests)
+                self.assertIn("hello more", view.render().plain)
+            self.assertTrue(second.closed)
+
+    async def test_cached_rows_track_cursor_erase_scroll_resize_and_gap(self):
+        app = Fixture()
+        with patch.object(TerminalView, "follow"):
+            async with app.run_test(size=(36, 6)) as pilot:
+                view = app.query_one(TerminalView)
+                view.vt.resize(6, 36)
+                view.state = "running"
+                view.focus()
+                await pilot.pause()
+                for data in [b"\x1b[31maaaa\x1b[0m\r\nbbbb", b"\x1b[1;1H", b"\x1b[1;3H",
+                             b"\x1b[?25l", b"\x1b[K", b"\x1b[6;1H\r\nscroll", b"\x1b[2J"]:
+                    view.stream.feed(data)
+                    cached = view.render()
+                    view._rendered_rows.clear()
+                    fresh = view.render()
+                    self.assertEqual((cached.plain, cached.spans), (fresh.plain, fresh.spans))
+                view.consume(b"200 205 running\nhello")
+                await pilot.resize_terminal(25, 5)
+                self.assertTrue(view.render().plain.startswith("hello"))
+                self.assertEqual(len(view.render().plain.splitlines()[0]), 25)

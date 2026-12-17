@@ -13,6 +13,9 @@ from textual.message import Message
 from textual.widget import Widget
 
 
+HIDDEN_GRACE_SECONDS = 8
+
+
 class Bridge:
     """One local subprocess per view. No extra processes per keystroke or poll."""
 
@@ -123,6 +126,7 @@ class TerminalView(Widget, can_focus=True):
         self.byte_offset = 0
         self.vt = pyte.Screen(80, 24)
         self.stream = pyte.ByteStream(self.vt)
+        self._rendered_rows = {}
         self._typed = bytearray()
         self._wake = asyncio.Event()
 
@@ -183,6 +187,7 @@ class TerminalView(Widget, can_focus=True):
         if start != self.byte_offset:
             # The host retained only a suffix. Discard incomplete UTF-8 and VT state.
             self.vt.reset()
+            self._rendered_rows.clear()
             self.stream = pyte.ByteStream(self.vt)
         self.byte_offset = end
         if body:
@@ -192,44 +197,62 @@ class TerminalView(Widget, can_focus=True):
         return bool(body)
 
     async def follow(self):
+        try:
+            while self.is_mounted:
+                while not self.display:
+                    self._wake.clear()
+                    await self._wake.wait()
+                async with Bridge(self.exe, self.host) as bridge:
+                    if not await self._follow_visible(bridge):
+                        return
+                # The host retains its output. Reopen at byte_offset on show.
+                self._rendered_rows.clear()
+        except (OSError, ValueError, asyncio.IncompleteReadError, IndexError, KeyError):
+            self.update_state("disconnected")
+
+    async def _follow_visible(self, bridge):
         dimensions = None
         delay = .05
         exit_seen = False
-        try:
-            async with Bridge(self.exe, self.host) as bridge:
-                while self.is_mounted:
-                    self._wake.clear()
-                    size = self.content_size
-                    active = (self.screen is self.app.screen and self.is_on_screen
-                              and self.visible and self.display and size.width and size.height)
-                    if active:
-                        if dimensions != size:
-                            dimensions = size
-                            self.vt.resize(size.height, size.width)
-                            self.vt.ensure_hbounds()
-                            self.vt.ensure_vbounds()
-                            self.refresh()
-                            await bridge.request(f"resize {size.height} {size.width}".encode())
-                        typing = bool(self._typed)
-                        if typing:
-                            chunk = self._typed[:4000]
-                            del self._typed[:len(chunk)]
-                            await bridge.request(b"input " + chunk)
-                        output = self.consume(await bridge.request(f"read {self.byte_offset}".encode()))
-                        delay = .035 if output or typing else min(.45, delay * 1.6)
-                        if self.state.startswith("exit="):
-                            if exit_seen and not output:
-                                return
-                            exit_seen = True
-                            delay = .2
-                        if self._typed:
-                            continue
-                    try:
-                        await asyncio.wait_for(self._wake.wait(), delay if active else .35)
-                    except TimeoutError:
-                        pass
-        except (OSError, ValueError, asyncio.IncompleteReadError, IndexError, KeyError):
-            self.update_state("disconnected")
+        while self.is_mounted:
+            self._wake.clear()
+            size = self.content_size
+            active = (self.screen is self.app.screen and self.is_on_screen
+                      and self.visible and self.display and size.width and size.height)
+            if active:
+                if dimensions != size:
+                    dimensions = size
+                    self._rendered_rows.clear()
+                    self.vt.resize(size.height, size.width)
+                    self.vt.ensure_hbounds()
+                    self.vt.ensure_vbounds()
+                    self.refresh()
+                    await bridge.request(f"resize {size.height} {size.width}".encode())
+                typing = bool(self._typed)
+                if typing:
+                    chunk = self._typed[:4000]
+                    del self._typed[:len(chunk)]
+                    await bridge.request(b"input " + chunk)
+                output = self.consume(await bridge.request(f"read {self.byte_offset}".encode()))
+                delay = .035 if output or typing else min(.45, delay * 1.6)
+                if self.state.startswith("exit="):
+                    if exit_seen and not output:
+                        return
+                    exit_seen = True
+                    delay = .2
+                if self._typed:
+                    continue
+            if not self.display:
+                try:
+                    await asyncio.wait_for(self._wake.wait(), HIDDEN_GRACE_SECONDS)
+                except TimeoutError:
+                    if not self.display:
+                        return True
+                continue
+            try:
+                await asyncio.wait_for(self._wake.wait(), delay if active else .35)
+            except TimeoutError:
+                pass
 
     def render(self):
         # Render terminal cells as literal Rich text. No VT bytes, OSC titles,
@@ -237,20 +260,38 @@ class TerminalView(Widget, can_focus=True):
         output = Text(no_wrap=True, overflow="crop")
         cursor = self.vt.cursor
         focused = self.has_focus and not cursor.hidden and self.state == "running"
-        for y in range(min(self.vt.lines, self.content_size.height)):
+        width = min(self.vt.columns, self.content_size.width)
+        height = min(self.vt.lines, self.content_size.height)
+        for y in range(height):
             if y:
                 output.append("\n")
+            caret = cursor.x if focused and y == cursor.y else None
+            saved = self._rendered_rows.get(y)
+            if y not in self.vt.dirty and saved and saved[:2] == (width, caret):
+                for value, style in saved[2]:
+                    output.append(value, style=style)
+                continue
             line = self.vt.buffer[y]
+            row = []
             span = []
             current = None
-            for x in range(min(self.vt.columns, self.content_size.width)):
+            previous = None
+            for x in range(width):
                 cell = line[x]
-                style = cell_style(cell[1:], focused and x == cursor.x and y == cursor.y)
+                if cell == previous and x != caret and x - 1 != caret:
+                    span.append(span[-1])
+                    continue
+                previous = cell
+                style = cell_style(cell[1:], x == caret)
                 if current is not style:
                     if span:
-                        output.append("".join(span), style=current)
+                        row.append(("".join(span), current))
                     span = []
                     current = style
                 span.append(cell.data if cell.data.isprintable() else " ")
-            output.append("".join(span), style=current)
+            row.append(("".join(span), current))
+            self._rendered_rows[y] = (width, caret, row)
+            self.vt.dirty.discard(y)
+            for value, style in row:
+                output.append(value, style=style)
         return output
