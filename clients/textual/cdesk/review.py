@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+from threading import Timer
 
 from rich.table import Table
 from rich.text import Text
@@ -12,6 +13,27 @@ from textual import work
 from textual.containers import VerticalScroll
 from textual.screen import ModalScreen
 from textual.widgets import Footer, Static
+
+
+PREVIEW_BYTES = 1024 * 1024
+
+
+def git_output(cmd, cwd, env):
+    # Read a bounded prefix even when a generated file is one enormous line.
+    with subprocess.Popen(cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+                          stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as child:
+        timer = Timer(8, child.kill)
+        timer.start()
+        try:
+            data = child.stdout.read(PREVIEW_BYTES + 1)
+            if len(data) > PREVIEW_BYTES:
+                child.kill()
+                return data[:PREVIEW_BYTES].decode("utf-8", "replace") + "\n… Preview capped at 1 MiB."
+            if child.wait():
+                raise ValueError("Git could not inspect this workspace. Check repository access or timeout.")
+            return data.decode("utf-8", "replace")
+        finally:
+            timer.cancel()
 
 
 def snapshot(cwd, staged):
@@ -25,11 +47,7 @@ def snapshot(cwd, staged):
     def git(*args):
         cmd = [exe, "--no-pager", "--no-optional-locks", "-c", "core.fsmonitor=false",
                "-c", "core.quotePath=false", *args]
-        result = subprocess.run(cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
-                                capture_output=True, timeout=8)
-        if result.returncode:
-            raise ValueError("Git could not inspect this workspace. Check repository access.")
-        return result.stdout.decode("utf-8", "replace")
+        return git_output(cmd, cwd, env)
 
     root = git("rev-parse", "--show-toplevel").rstrip("\r\n")
     cwd = Path(root)

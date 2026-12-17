@@ -55,3 +55,37 @@ class ReviewTests(IsolatedAsyncioTestCase):
                 load.assert_called_with(chat.cwd, True)
                 await pilot.press("escape")
                 self.assertEqual(app.query_one(Input).value, "t")
+
+    def test_large_binary_unicode_and_renamed_files(self):
+        from cdesk.review import PREVIEW_BYTES, render_patch
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+            def git(*args):
+                return subprocess.check_output(["git", "-c", "core.quotePath=false", *args],
+                                               cwd=root, env=env)
+
+            git("init", "-q")
+            (root / "old.txt").write_bytes(b"original\n")
+            (root / "blob").write_bytes(b"\0data")
+            git("add", ".")
+            git("-c", "user.email=test@example.invalid", "-c", "user.name=Test",
+                "-c", "commit.gpgSign=false", "commit", "-qm", "fixture")
+            git("mv", "old.txt", "caf\u00e9.txt")
+            (root / "blob").write_bytes(b"\0other")
+            before = (root / ".git/index").read_bytes()
+            for staged in (True, False):
+                patch_text = snapshot(root, staged)[1]
+                expected = git("diff", *(["--cached"] if staged else [])).decode("utf8")
+                self.assertEqual(patch_text, expected)
+                for split in (True, False):
+                    self.assertTrue(render_patch(patch_text, split).rows)
+            self.assertEqual((root / ".git/index").read_bytes(), before)
+            huge = root / "caf\u00e9.txt"
+            huge.write_bytes(b"x" * (PREVIEW_BYTES * 4))
+            limited = snapshot(root, False)[1]
+            self.assertIn("Preview capped", limited)
+            self.assertLess(len(limited), PREVIEW_BYTES + 100)
+            self.assertEqual(huge.stat().st_size, PREVIEW_BYTES * 4)
+            self.assertEqual((root / ".git/index").read_bytes(), before)
