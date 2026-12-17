@@ -3,7 +3,8 @@
 ## Optimization checkpoints
 
 - [x] Phases 1 and 2 retrospective [performance pass](docs/PERFORMANCE.md). Live validation remains tracked separately.
-- [ ] Repeat after phases 3 and 4, before phase 5. Continue after each pair of numbered phases.
+- [x] [Phase 3 and 4 engineering checkpoint](docs/PERFORMANCE.md). A one-row redraw fell from 6.8 ms to 0.7 ms. Four-tab idle bridge working set fell from 20.2 MiB to 5.1 MiB. Three-worker isolation passed with real shells. Live authentication and the standalone OpenCode comparison remain open.
+- [ ] Repeat after phases 5 and 6, before phase 7. Recheck this checkpoint if live validation requires architectural changes.
 - [ ] Remaining phase 3 live validation alongside user-requested phase 4. Prioritize [signed-in handoff, offline models, clean installs and terminal stability](https://github.com/pranavshantagiri/CDESK/issues?q=is%3Aopen+label%3Apriority%3Ahigh) before adding new provider management.
 
 

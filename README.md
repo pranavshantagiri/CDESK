@@ -96,7 +96,7 @@ workstation = "f12"
 skins = "f10"
 ```
 
-Supported names are `workstation`, `terminals`, `accounts`, `messages`, `new`, `search`, `reload`, `skins`, `library` and `studio`. Choose unique keys from F1–F12 or Ctrl plus B, F, G, N, O, R, S or T. Restart the picker to load changes. Invalid mappings fall back to defaults. Screens such as the workstation retain their own controls.
+Supported names are `models`, `trees`, `review`, `workstation`, `terminals`, `accounts`, `messages`, `new`, `search`, `reload`, `skins`, `library` and `studio`. Choose unique keys from F1–F12 or Ctrl plus B, F, G, N, O, R, S or T. Restart the picker to load changes. Invalid mappings fall back to defaults. Screens such as the workstation retain their own controls.
 
 ## Workstation
 
@@ -104,6 +104,7 @@ Build the Windows host once with `cargo build --locked -p cdesk-daemon`. Press *
 
 | Inside F8 | Action |
 | --- | --- |
+| F1 | Launch a model in a tab |
 | F2 / F3 | Start a shell / start Claude under the selected profile |
 | F4 | Focus the list of hosts across all profiles |
 | F5 | Cycle open tabs |
@@ -112,8 +113,10 @@ Build the Windows host once with `cargo build --locked -p cdesk-daemon`. Press *
 | F8 | Return to the picker and leave hosts running |
 | F9 | Detach this tab and leave the process running |
 | F10 | Hide or reveal the sidebar |
+| F11 | Manage isolated Git worktrees |
+| F12 | Toggle status details |
 
-Click a tab to select it. A hidden tab stops polling. Leaving the workstation releases all views, and the hosts remain available in F7 and F8. For an application that needs native terminal rendering, use F7. To verify split input and detachment with two disposable shells, run `.\.venv\Scripts\python scripts/check_workstation.py`.
+Click a tab to select it. A hidden tab stops polling and releases its viewer process after eight seconds. Returning reconnects to the running host. Very busy terminals can exceed the retained output buffer. Leaving the workstation releases all views, and the hosts remain available in F7 and F8. For an application that needs native terminal rendering, use F7. To verify split input and detachment with two disposable shells, run `.\.venv\Scripts\python scripts/check_workstation.py`.
 
 ## Studio (optional)
 
