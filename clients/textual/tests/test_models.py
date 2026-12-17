@@ -32,3 +32,28 @@ class ModelTests(IsolatedAsyncioTestCase):
                 build.assert_not_called()
                 await pilot.press("down", "enter")
             self.assertEqual(app.terminal_action, ("model", "codex"))
+
+    @patch("cdesk.models.http.client.HTTPConnection")
+    def test_scan_filters_non_chat_and_remote(self, connection):
+        response = connection.return_value.getresponse.return_value
+        response.status = 200
+        response.read.side_effect = [
+            b'{"models":[{"name":"a:1"},{"name":"embed"},{"name":"remote:cloud"},{"name":"--bad"}]}',
+            b'{"capabilities":["completion"]}', b'{"capabilities":["embedding"]}']
+        from cdesk.models import installed_models
+        self.assertEqual(installed_models(), {"ollama:a:1": "Installed   a:1"})
+        connection.return_value.close.assert_called_once()
+
+    async def test_scan_and_launch(self):
+        with TemporaryDirectory() as tmp, patch("cdesk.__main__.active_profile",
+                return_value=Profile(Path(tmp), None)), patch("cdesk.models.model_command"), patch(
+                "cdesk.models.installed_models", side_effect=[OSError(), {"ollama:a": "Installed a"}]):
+            app = Picker()
+            async with app.run_test() as pilot:
+                await pilot.press("f1", "f5")
+                await app.workers.wait_for_complete()
+                self.assertIn("codex", app.screen.choices)
+                await pilot.press("f5")
+                await app.workers.wait_for_complete()
+                await pilot.press("enter")
+            self.assertEqual(app.terminal_action, ("model", "ollama:a"))

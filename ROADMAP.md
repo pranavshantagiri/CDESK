@@ -63,6 +63,7 @@ Further live checks with a trusted workspace and signed-in conversation remain u
 ## Early Alpha model integration
 
 - [x] Start installed model clients in persistent terminal tabs on demand (ADR 0010)
+- [x] Discover local Ollama chat models on demand. [Early Alpha testing](https://github.com/pranavshantagiri/CDESK/issues?q=is%3Aissue+label%3Atesting)
 - [ ] Compare total idle CPU and memory against standalone clients for identical projects
 - [ ] Add provider discovery and cross-client session management after validation
 

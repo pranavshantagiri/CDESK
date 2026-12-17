@@ -1,9 +1,13 @@
-"""On-demand model launches. No catalog requests or background clients."""
+"""On-demand model launches and optional local discovery."""
+import asyncio
+import http.client
+import json
 import os
 from pathlib import Path
 import re
 import shutil
 
+from textual import work
 from textual.screen import ModalScreen
 from textual.widgets import Footer, Input, OptionList, Static
 
@@ -57,8 +61,43 @@ def model_command(spec, profile):
     return [native] + (["--model", model] if model else []), options
 
 
+def installed_models():
+    conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=2)
+
+    def request(path, body=None):
+        conn.request("POST" if body else "GET", "/api/" + path, body,
+                     {"Content-Type": "application/json"})
+        response = conn.getresponse()
+        if response.status != 200:
+            raise ValueError("Ollama request failed")
+        data = json.loads(response.read(2 ** 20))
+        if not isinstance(data, dict):
+            raise ValueError("Invalid Ollama reply")
+        return data
+
+    found = {}
+    try:
+        for entry in request("tags")["models"]:
+            if not isinstance(entry, dict) or entry.get("remote_host") or entry.get("remote_model"):
+                continue
+            name = entry.get("name")
+            if not isinstance(name, str) or name.endswith((":cloud", "-cloud")):
+                continue
+            spec = "ollama:" + name
+            try:
+                parse(spec)
+            except ValueError:
+                continue
+            info = request("show", json.dumps({"model": name}))
+            if "completion" in info.get("capabilities", []) and not info.get("remote_model"):
+                found[spec] = "Installed   " + name
+        return found
+    finally:
+        conn.close()
+
+
 class Models(ModalScreen):
-    BINDINGS = [("escape", "cancel", "Back")]
+    BINDINGS = [("escape", "cancel", "Back"), ("f5", "discover", "Scan Ollama")]
     DEFAULT_CSS = """
     Models { background: $surface; }
     Models OptionList { height: 1fr; }
@@ -68,10 +107,27 @@ class Models(ModalScreen):
     def compose(self):
         yield Static("Models   |   Hosted clients may send project data and charge usage.\n"
                      "Ollama downloads missing weights. Local presets are chat only.")
-        yield OptionList(*PRESETS.values())
+        self.choices = PRESETS.copy()
+        yield OptionList(*self.choices.values())
         yield Input(placeholder="Tab for custom ID, e.g. opencode:provider/model or ollama:name")
-        yield Static("Enter to launch   |   Esc to return", id="feedback")
+        yield Static("F5 scan local Ollama   |   Enter launch   |   Esc return", id="feedback")
         yield Footer()
+
+    @work(exclusive=True)
+    async def action_discover(self):
+        feedback = self.query_one("#feedback", Static)
+        feedback.update("Checking local Ollama...")
+        try:
+            found = await asyncio.to_thread(installed_models)
+        except (OSError, ValueError, KeyError, TypeError, http.client.HTTPException):
+            feedback.update("Cannot scan Ollama. Start Ollama on port 11434 and retry F5.")
+            return
+        options = self.query_one(OptionList)
+        self.choices = found | {k: v for k, v in PRESETS.items() if k not in found}
+        options.clear_options().add_options(list(self.choices.values()))
+        options.highlighted = 0
+        options.focus()
+        feedback.update(f"{len(found)} installed Ollama chat models   |   F5 rescan")
 
     def action_cancel(self):
         self.dismiss()
@@ -93,5 +149,5 @@ class Models(ModalScreen):
 
     def on_option_list_option_selected(self, event):
         event.stop()
-        self.choose(tuple(PRESETS)[event.option_index])
+        self.choose(tuple(self.choices)[event.option_index])
 

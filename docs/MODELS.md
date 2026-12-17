@@ -13,6 +13,10 @@ ollama pull qwen3:0.6b
 
 CDESK requests a one-minute keepalive on the local Ollama server. Custom cloud tags may still send data remotely. The ZIP contains no weights or credentials.
 
+## Find installed Ollama models
+
+Press F1 then F5. CDESK checks the local Ollama server on 127.0.0.1 port 11434 for models with completion support. Installed chat models appear first, followed by the other presets. Use F5 again after adding a model. If discovery fails, start Ollama or enter an ID manually. Scanning does not download weights or start inference.
+
 ## Choose a provider
 
 With OpenCode installed, open a shell in CDESK (F8, then F2), switch to a trusted project and run `opencode`. Use `/connect` to add a provider such as OpenAI, Anthropic or Google. Use `/models` to select a model for the session. OpenCode manages its own accounts. The Claude profile selected in CDESK does not establish the account for every provider.
