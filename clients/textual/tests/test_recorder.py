@@ -84,3 +84,13 @@ class RecorderTest(TestCase):
         with ThreadPoolExecutor(max_workers=3) as pool:
             list(pool.map(lambda i: rec.emit(sid, "usage", input_tokens=i), range(9)))
         self.assertEqual(sorted(e["fields"]["input_tokens"] for e in rec.read(sid)[1:]), list(range(9)))
+
+    def test_status_line_does_not_turn_window_counts_into_session_usage(self):
+        sid = rec.create("claude")
+        payload = {"cwd": "private", "cost": {"total_cost_usd": 0.12},
+                   "context_window": {"total_input_tokens": 12, "total_output_tokens": 9,
+                                      "context_window_size": 4000, "other": "private"}}
+        self.assertEqual(self.hook(sid, payload), 0)
+        self.assertEqual(rec.read(sid)[1]["fields"], {
+            "estimated_cost_usd": 0.12, "context_used": 12, "context_output": 9, "context_limit": 4000})
+        self.assertNotIn(b"private", rec._path().read_bytes())

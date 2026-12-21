@@ -87,8 +87,9 @@ Further live checks with a trusted workspace and signed-in conversation remain u
 
 - [x] Capture bounded Git state and sample a Windows process without spawning a helper
 - [x] Store structured events locally and accept explicit agent hooks
-- [ ] Record foreground runs and inspect the timeline, reported usage and context
-- [ ] Export and delete recordings and reconstruct a completed session
+- [x] Record foreground runs and inspect the timeline, reported usage and context
+- [x] Export and delete recordings and reconstruct a completed shell session
+- [ ] Verify tool outcomes from a live agent in a trusted project against the [timeline](docs/FLIGHT_RECORDER.md)
 
 ## Early Alpha model integration
 

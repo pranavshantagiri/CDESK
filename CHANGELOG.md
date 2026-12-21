@@ -1,5 +1,7 @@
 # Unreleased
 
+- Press Ctrl+T to record a foreground model or shell. Review usage, jump to failures with F6 and export or delete the timeline.
+
 - Added a bounded SQLite event log, structured hook input and manual JSON exports.
 
 - Added optional Windows process measurements and bounded Git summaries for the Flight Recorder.

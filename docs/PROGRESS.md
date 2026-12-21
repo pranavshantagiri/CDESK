@@ -4,7 +4,7 @@
 
 ## 2026-12-21 · Current position
 
-The latest published Windows build is [Early Alpha 2](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.2). The [development branch](https://github.com/pranavshantagiri/CDESK/tree/codex/early-alpha) adds F11 Git worktrees, F12 status controls and the optimization passes below. The release ZIP predates these changes.
+The latest published Windows build is [Early Alpha 2](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.2). The [development branch](https://github.com/pranavshantagiri/CDESK/tree/codex/early-alpha) adds Ctrl+T Flight Recorder, F11 Git worktrees, F12 status controls and the optimization passes below. The release ZIP predates these changes.
 
 | Area | Verified | Remaining |
 |---|---|---|
@@ -12,10 +12,12 @@ The latest published Windows build is [Early Alpha 2](https://github.com/pranavs
 | Phase 2 · Persistent runtime | Native Windows detach, resize and reconnect under sustained output | Track long-run private memory |
 | Phase 3 · Workstation | Split input, restart, status controls and four fixture reconnects | Signed-in conversation in an already trusted workspace |
 | Phase 4 · Git isolation | Three simultaneous shell workers in separate worktrees | Repeat with live provider agents |
-| Phase 5 / Flight Recorder | Counters, Git state and local event storage | Recording and review workflow |
+| Phase 5 / Flight Recorder | Foreground recording, review and export | Live agent hook validation |
 | Optimization | Checkpoints 1 and 2 measured | Repeat after phases 5 and 6, before phase 7 |
 
 ## 2026-12-21 / Phase 5 / Flight Recorder
+
+**Foreground workflow on the development branch.** [Ctrl+T](FLIGHT_RECORDER.md) starts an optional recording. F6 cycles through failed tools and unsuccessful launches or exits. The picker tests cover opening without creating a database, model and shell selection, navigation, export and confirmed deletion. A real Windows shell in a disposable repository produced nine events including a clean-to-dirty transition and exit 7. Tool and usage events were supplied by a fixture. A separate synthetic Claude hook exercised PowerShell and excluded the supplied path. Live agent validation remains open.
 
 **Local event storage.** Five tests covered concurrent writes, bounded retention, JSON export, independent deletion, rejected hook input and a disabled hook that creates no files. Recorded tool details use categories and outcomes. The database holds up to 100 sessions and 1,000 events per session. Manual exports are separate.
 

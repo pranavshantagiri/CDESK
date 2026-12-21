@@ -8,6 +8,8 @@ from textual.binding import Binding
 
 # Binding IDs double as the only allowed keys in the user's shortcuts file.
 COMMANDS = (
+    Binding("ctrl+t", "flights", "Recorder", id="flights", show=False,
+            tooltip="Flight Recorder: record or inspect a session"),
     Binding("f11", "trees", "Worktrees", id="trees", show=False,
             tooltip="Manage isolated Git worktrees in the launch directory"),
     Binding("f1", "models", "Models", id="models", tooltip="Launch a local or hosted model"),

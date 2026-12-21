@@ -221,6 +221,18 @@ class Picker(App):
 
             self.push_screen(Messages(profile.home, self.query_one(Input).value), select)
 
+    def action_flights(self):
+        if isinstance(self.screen, ModalScreen):
+            return
+        from .flights import Flights
+
+        def select(spec):
+            if spec:
+                self.terminal_action = ("record", spec)
+                self.exit()
+
+        self.push_screen(Flights(), select)
+
     def action_models(self):
         if isinstance(self.screen, ModalScreen):
             return
@@ -345,6 +357,13 @@ def main():
     picker = Picker()
     selected = picker.run()
     if picker.terminal_action:
+        if picker.terminal_action[0] == "record":
+            import sqlite3
+            from .record_run import run_recorded
+            try:
+                sys.exit(run_recorded(picker.terminal_action[1], picker.profile))
+            except (OSError, ValueError, sqlite3.Error, subprocess.SubprocessError) as error:
+                sys.exit(f"Cannot record session: {error}")
         try:
             sys.exit(connect(daemon_path(), picker.terminal_action, picker.profile))
         except (OSError, ValueError, subprocess.SubprocessError) as error:

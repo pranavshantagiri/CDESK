@@ -24,6 +24,8 @@ SCHEMA = {
              "status": ("started", "ok", "failed")},
     "usage": {"input_tokens": int, "output_tokens": int, "cost_usd": float,
               "context_used": int, "context_limit": int},
+    "window": {"context_used": int, "context_limit": int, "context_output": int,
+               "estimated_cost_usd": float},
 }
 
 
@@ -173,11 +175,22 @@ def hook():
                       "PostToolUseFailure": "failed"}.get(data["hook_event_name"])
             if not status:
                 return 1
-            tool = {"Bash": "command", "Read": "read", "Edit": "edit", "Write": "write",
+            tool = {"Bash": "command", "PowerShell": "command", "Read": "read",
+                    "Edit": "edit", "Write": "write",
                     "Grep": "search", "Glob": "search"}.get(data.get("tool_name"), "other")
             emit(sid, "tool", tool=tool, status=status)
         elif data.get("kind") in ("tool", "usage") and isinstance(data.get("fields"), dict):
             emit(sid, data["kind"], **data["fields"])
+        elif isinstance(data.get("context_window"), dict):
+            # Claude status-line token counts describe the current context.
+            # Keep them distinct from cumulative usage and billed amounts.
+            window = data["context_window"]
+            cost = data.get("cost")
+            values = {"context_used": window.get("total_input_tokens"),
+                      "context_output": window.get("total_output_tokens"),
+                      "context_limit": window.get("context_window_size"),
+                      "estimated_cost_usd": cost.get("total_cost_usd") if isinstance(cost, dict) else None}
+            emit(sid, "window", **{k: v for k, v in values.items() if v is not None})
         else:
             return 1
         return 0

@@ -21,6 +21,7 @@ CDESK is the terminal workspace. It starts installed clients on demand and leave
 | F7 | Open persistent terminals (optional Rust build) |
 | F8 | Work in tabs or split panes (optional Rust build) |
 | F9 | Watch and steer Agent Studio workers (optional) |
+| Ctrl+T | [Record and inspect a foreground run](docs/FLIGHT_RECORDER.md) (source build) |
 | F11 | Manage Git worktrees in the launch directory (source build) |
 | Ctrl+P | Find a command by name |
 | Ctrl+G | Review Git changes for the highlighted workspace |
@@ -98,7 +99,7 @@ workstation = "f12"
 skins = "f10"
 ```
 
-Supported names are `models`, `trees`, `review`, `workstation`, `terminals`, `accounts`, `messages`, `new`, `search`, `reload`, `skins`, `library` and `studio`. Choose unique keys from F1–F12 or Ctrl plus B, F, G, N, O, R, S or T. Restart the picker to load changes. Invalid mappings fall back to defaults. Screens such as the workstation retain their own controls.
+Supported names are `flights`, `models`, `trees`, `review`, `workstation`, `terminals`, `accounts`, `messages`, `new`, `search`, `reload`, `skins`, `library` and `studio`. Choose unique keys from F1–F12 or Ctrl plus B, F, G, N, O, R, S or T. Restart the picker to load changes. Invalid mappings fall back to defaults. Screens such as the workstation retain their own controls.
 
 ## Workstation
 
