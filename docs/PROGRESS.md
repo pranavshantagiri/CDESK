@@ -12,10 +12,12 @@ The latest published Windows build is [Early Alpha 2](https://github.com/pranavs
 | Phase 2 · Persistent runtime | Native Windows detach, resize and reconnect under sustained output | Track long-run private memory |
 | Phase 3 · Workstation | Split input, restart, status controls and four fixture reconnects | Signed-in conversation in an already trusted workspace |
 | Phase 4 · Git isolation | Three simultaneous shell workers in separate worktrees | Repeat with live provider agents |
-| Phase 5 / Flight Recorder | Foreground recording, review and export | Live agent hook validation |
+| Phase 5 / Flight Recorder | Foreground recording, review and export | [Live agent hook validation](https://github.com/pranavshantagiri/CDESK/issues/13) |
 | Optimization | Checkpoints 1 and 2 measured | Repeat after phases 5 and 6, before phase 7 |
 
 ## 2026-12-21 / Phase 5 / Flight Recorder
+
+**Local Windows build verification.** All 98 Python tests passed in 102.858 seconds. Built the development ZIP with `scripts/package_alpha.ps1` and checked it with `scripts/verify_portable.py`. Opening Ctrl+T left storage absent. The packaged executable accepted synthetic hook input in an isolated home. Shell launch and reconnect passed. Windows CI now runs [the shell reconstruction check](../scripts/check_recording.py). This was a local build, with [live agent testing](https://github.com/pranavshantagiri/CDESK/issues/13) still pending.
 
 **Foreground workflow on the development branch.** [Ctrl+T](FLIGHT_RECORDER.md) starts an optional recording. F6 cycles through failed tools and unsuccessful launches or exits. The picker tests cover opening without creating a database, model and shell selection, navigation, export and confirmed deletion. A real Windows shell in a disposable repository produced nine events including a clean-to-dirty transition and exit 7. Tool and usage events were supplied by a fixture. A separate synthetic Claude hook exercised PowerShell and excluded the supplied path. Live agent validation remains open.
 

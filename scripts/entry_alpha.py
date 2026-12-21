@@ -1,15 +1,23 @@
 """Portable console entrypoint and isolated packaging check."""
 import sys
 
+if __name__ == "__main__" and sys.argv[1:] == ["--record-hook"]:
+    from cdesk.recorder import hook
+    sys.exit(hook())
+
 from cdesk.__main__ import Picker, main
 
 
 async def smoke_test():
+    import os
     import shutil
+    import subprocess
     from pathlib import Path
     from tempfile import TemporaryDirectory
     from unittest.mock import patch
     from cdesk.sessions import Profile
+    from cdesk import recorder
+    from cdesk.flights import Flights
     from cdesk.skins import Skins
     from cdesk.models import Models
     from cdesk.trees import Trees
@@ -18,6 +26,7 @@ async def smoke_test():
 
     with (
         TemporaryDirectory() as tmp,
+        patch.dict(os.environ, USERPROFILE=tmp, HOME=tmp),
         patch("cdesk.__main__.active_profile", return_value=Profile(Path(tmp), None)),
         patch("cdesk.__main__.shortcuts", return_value={}),
         patch("cdesk.__main__.load_skin", return_value="Tokyo Night Storm"),
@@ -26,6 +35,11 @@ async def smoke_test():
     ):
         app = Picker()
         async with app.run_test() as pilot:
+            await pilot.press("ctrl+t")
+            await app.workers.wait_for_complete()
+            if not isinstance(app.screen, Flights) or recorder._path().exists():
+                raise RuntimeError("Opening the recorder must not initialize storage")
+            await pilot.press("escape")
             await pilot.press("f2")
             if not isinstance(app.screen, Skins):
                 raise RuntimeError("Skins did not load")
@@ -46,6 +60,13 @@ async def smoke_test():
             if not isinstance(app.screen, Trees):
                 raise RuntimeError("Worktree manager did not load")
             await pilot.press("escape", "f8", "escape")
+        if getattr(sys, "frozen", False):
+            sid = recorder.create("shell")
+            subprocess.run([sys.executable, "--record-hook"], check=True, timeout=15,
+                           input=b'{"kind":"tool","fields":{"tool":"test","status":"ok"}}',
+                           env=dict(os.environ, CDESK_RECORDING=sid))
+            if recorder.read(sid)[-1]["kind"] != "tool":
+                raise RuntimeError("Packaged hook failed")
     print("CDESK portable smoke test passed.")
 
 

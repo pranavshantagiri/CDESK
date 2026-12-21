@@ -25,6 +25,8 @@ A cooperating tool can send one JSON object per invocation on standard input. Fo
 echo {"kind":"tool","fields":{"tool":"test","status":"failed"}}| "C:\CDESK\.venv\Scripts\python.exe" -I "C:\CDESK\clients\textual\cdesk\recorder.py" hook
 ```
 
+For a portable development build, replace the command after the pipe with `"C:\CDESK\cdesk-ui.exe" --record-hook` using the extracted executable path.
+
 For a usage snapshot send `{"kind":"usage","fields":{"input_tokens":120,"output_tokens":45,"context_used":165,"context_limit":8192,"cost_usd":0.01}}`. The summary uses the latest value per field. Absent values remain unknown. A shell alone cannot infer which command failed. Any process inheriting `CDESK_RECORDING` can submit events, so treat these reports as diagnostic information.
 
 Run `.venv\Scripts\python.exe scripts\check_recording.py` from the repository to reproduce the offline shell check.

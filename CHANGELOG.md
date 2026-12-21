@@ -1,5 +1,7 @@
 # Unreleased
 
+- Added portable recorder hook support and Windows regression checks for shell reconstruction and packaged hook delivery.
+
 - Press Ctrl+T to record a foreground model or shell. Review usage, jump to failures with F6 and export or delete the timeline.
 
 - Added a bounded SQLite event log, structured hook input and manual JSON exports.

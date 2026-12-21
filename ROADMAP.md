@@ -89,7 +89,7 @@ Further live checks with a trusted workspace and signed-in conversation remain u
 - [x] Store structured events locally and accept explicit agent hooks
 - [x] Record foreground runs and inspect the timeline, reported usage and context
 - [x] Export and delete recordings and reconstruct a completed shell session
-- [ ] Verify tool outcomes from a live agent in a trusted project against the [timeline](docs/FLIGHT_RECORDER.md)
+- [ ] Verify tool outcomes from a live agent in a trusted project against the [timeline](docs/FLIGHT_RECORDER.md) ([#13](https://github.com/pranavshantagiri/CDESK/issues/13))
 
 ## Early Alpha model integration
 
