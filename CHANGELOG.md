@@ -1,5 +1,7 @@
 # Unreleased
 
+- Verified the redesigned picker and terminal workflows on [hosted Windows](https://github.com/pranavshantagiri/CDESK/actions/runs/50872593397).
+
 - Group recent Claude chats by project. Browse other clients in F3, Codex history with Alt+C and OpenCode with Alt+O.
 
 - Confirm terminal shutdown with Ctrl+Delete then Y in F7 or F8. Worktrees move to Ctrl+O. F2 can override monochrome with C.

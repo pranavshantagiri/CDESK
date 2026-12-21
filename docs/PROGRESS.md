@@ -19,6 +19,8 @@ The latest published Windows build is [Early Alpha 2](https://github.com/pranavs
 
 ## 2026-12-22 / Hands-on review
 
+**Redesign verification.** All 107 Python tests passed locally in 89.076 seconds. Local packaging, portable smoke and reconnect, two synthetic daily profiles and three disposable Git worktrees passed. Installed Codex and OpenCode help confirmed the history flags without reading account data. [Windows build and clean runner verification](https://github.com/pranavshantagiri/CDESK/actions/runs/50872593397) passed at 9190c9b. Launched the local build in a separate tab without NO_COLOR. Final visual approval, signed-in handoff and live provider results remain open. No release was published.
+
 **Home and sources on the development branch.** Grouped recent Claude chats by folder and added an empty start screen, model labels, project filtering, native Codex history and optional OpenCode discovery. Tested fixture views at 56, 86 and 128 columns and clicked the Accounts shortcut. Initial tests assumed direct F3 profile selection and an ungrouped list. Updated both navigation paths. Account and provider checks use fixtures, with live handoff still pending.
 
 **Workstation and skins.** Fourteen terminal tests passed. A disposable real Windows shell at 72x24 survived cancel and was removed after confirmation. The skin preview passed a 38x14 simulated monochrome test. No existing hosts were stopped.

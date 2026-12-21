@@ -7,7 +7,7 @@
 - [x] Project home, provider directory and on-demand Codex and OpenCode history
 - [ ] Validate installed provider versions and signed-in handoffs. ChatGPT web and Agnes remain external.
 - [x] Responsive color, skins, sorted keys and primary actions without F11
-- [ ] Confirmed terminal close and packaged checks
+- [x] Confirmed terminal close and [packaged Windows checks](https://github.com/pranavshantagiri/CDESK/actions/runs/50872593397)
 
 See the [dated progress log](docs/PROGRESS.md) for milestone results, release history and remaining validation.
 
