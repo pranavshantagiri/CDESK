@@ -86,7 +86,7 @@ Further live checks with a trusted workspace and signed-in conversation remain u
 ## Phase 5 / Flight Recorder
 
 - [x] Capture bounded Git state and sample a Windows process without spawning a helper
-- [ ] Store structured events locally and accept explicit agent hooks
+- [x] Store structured events locally and accept explicit agent hooks
 - [ ] Record foreground runs and inspect the timeline, reported usage and context
 - [ ] Export and delete recordings and reconstruct a completed session
 

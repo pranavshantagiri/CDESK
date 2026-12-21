@@ -1,5 +1,7 @@
 # Unreleased
 
+- Added a bounded SQLite event log, structured hook input and manual JSON exports.
+
 - Added optional Windows process measurements and bounded Git summaries for the Flight Recorder.
 
 - Added a [project progress log](docs/PROGRESS.md) covering releases, phase results, optimization checkpoints and open validation.

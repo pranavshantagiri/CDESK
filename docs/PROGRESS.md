@@ -12,10 +12,12 @@ The latest published Windows build is [Early Alpha 2](https://github.com/pranavs
 | Phase 2 · Persistent runtime | Native Windows detach, resize and reconnect under sustained output | Track long-run private memory |
 | Phase 3 · Workstation | Split input, restart, status controls and four fixture reconnects | Signed-in conversation in an already trusted workspace |
 | Phase 4 · Git isolation | Three simultaneous shell workers in separate worktrees | Repeat with live provider agents |
-| Phase 5 / Flight Recorder | Windows counters and Git snapshots | Recording and review workflow |
+| Phase 5 / Flight Recorder | Counters, Git state and local event storage | Recording and review workflow |
 | Optimization | Checkpoints 1 and 2 measured | Repeat after phases 5 and 6, before phase 7 |
 
 ## 2026-12-21 / Phase 5 / Flight Recorder
+
+**Local event storage.** Five tests covered concurrent writes, bounded retention, JSON export, independent deletion, rejected hook input and a disabled hook that creates no files. Recorded tool details use categories and outcomes. The database holds up to 100 sessions and 1,000 events per session. Manual exports are separate.
 
 **Measurement layer on the development branch.** Four tests verified process counters, invalid process IDs, missing Git and a disposable repository with unchanged index bytes. Three runs of 1,000 local Windows process reads took 15.97, 23.37 and 19.86 ms. This measures the counter calls alone. Git snapshots discard paths and reject oversized results. [Decision](adr/0013-flight-recorder.md)
 
