@@ -1,6 +1,6 @@
 # Unreleased
 
-- Added portable recorder hook support and Windows regression checks for shell reconstruction and packaged hook delivery.
+- Added portable recorder hook support and Windows regression checks for shell reconstruction and packaged hook delivery. [Both Windows jobs passed](https://github.com/pranavshantagiri/CDESK/actions/runs/50862171453).
 
 - Press Ctrl+T to record a foreground model or shell. Review usage, jump to failures with F6 and export or delete the timeline.
 

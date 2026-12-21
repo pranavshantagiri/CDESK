@@ -17,6 +17,8 @@ The latest published Windows build is [Early Alpha 2](https://github.com/pranavs
 
 ## 2026-12-21 / Phase 5 / Flight Recorder
 
+**Hosted Windows verification.** [Build and verify](https://github.com/pranavshantagiri/CDESK/actions/runs/50862171453) both passed at `c79d9ec`. The build replayed the shell fixture. A separate runner verified the checksum, extracted to a path with spaces and exercised the packaged UI, recorder hook and shell reconnect with developer tools excluded from PATH. This leaves manual desktop testing and authenticated hooks open. GitHub flagged Node 20 action dependencies for maintenance.
+
 **Local Windows build verification.** All 98 Python tests passed in 102.858 seconds. Built the development ZIP with `scripts/package_alpha.ps1` and checked it with `scripts/verify_portable.py`. Opening Ctrl+T left storage absent. The packaged executable accepted synthetic hook input in an isolated home. Shell launch and reconnect passed. Windows CI now runs [the shell reconstruction check](../scripts/check_recording.py). This was a local build, with [live agent testing](https://github.com/pranavshantagiri/CDESK/issues/13) still pending.
 
 **Foreground workflow on the development branch.** [Ctrl+T](FLIGHT_RECORDER.md) starts an optional recording. F6 cycles through failed tools and unsuccessful launches or exits. The picker tests cover opening without creating a database, model and shell selection, navigation, export and confirmed deletion. A real Windows shell in a disposable repository produced nine events including a clean-to-dirty transition and exit 7. Tool and usage events were supplied by a fixture. A separate synthetic Claude hook exercised PowerShell and excluded the supplied path. Live agent validation remains open.
