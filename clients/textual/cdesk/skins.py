@@ -1,6 +1,9 @@
+import os
 from pathlib import Path
 
 from rich.text import Text
+from textual.app import App
+from textual.filter import Monochrome, NoColor
 from textual.containers import Vertical
 from textual.screen import ModalScreen
 from textual.theme import Theme
@@ -23,38 +26,81 @@ def preference():
     return Path.home() / ".cdesk" / "skin.txt"
 
 
+def _preferences():
+    try:
+        return preference().read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeError):
+        return []
+
+
+class ColorApp(App):
+    """Keep a CDESK color override local to this UI and leave child environments alone."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._color_filters = [f for f in self.get_line_filters()
+                               if isinstance(f, (Monochrome, NoColor))]
+        self.set_full_color(_preferences()[1:2] == ["color=on"])
+
+    def set_full_color(self, enabled):
+        self.full_color = enabled
+        self.no_color = bool(os.getenv("NO_COLOR")) and not enabled
+        for color_filter in self._color_filters:
+            color_filter.enabled = self.no_color
+
+
 def load_skin():
     try:
-        name = preference().read_text(encoding="utf-8").strip()
+        name = _preferences()[0].strip()
         return next(s.name for s in SKINS if s.name == name)
-    except (OSError, UnicodeError, StopIteration):
+    except (IndexError, StopIteration):
         return SKINS[0].name
 
 
 class Skins(ModalScreen):
-    BINDINGS = [("escape", "cancel", "Cancel")]
+    BINDINGS = [("escape", "cancel", "Cancel"), ("c", "color", "Color")]
     CSS = """
     Skins { align: center middle; }
     #palette {
-        width: 54; max-width: 96%; height: auto;
+        width: 50; max-width: 100%; height: auto; max-height: 100%;
         background: $background; border: round $primary; padding: 0 1;
     }
-    #palette OptionList { height: 6; border: none; margin: 0; }
+    #palette OptionList { height: 4; border: none; margin: 1 0; padding: 0; background: $background; }
+    #palette OptionList > .option-list--option-highlighted {
+        background: $primary; color: $background; text-style: bold;
+    }
+    #palette #skin-heading { color: $accent; text-style: bold; }
+    #palette #skin-mode { color: $primary; }
     #palette Static { color: $foreground; margin: 0; }
     """
 
     def compose(self):
         self.original = self.app.theme
+        self.original_color = self.app.full_color
         with Vertical(id="palette"):
-            yield Static("[b]Skins[/b]   /   CDESK")
+            yield Static("Appearance   /   Skins", id="skin-heading")
             labels = []
             for skin in SKINS:
-                label = Text("██", style=skin.primary)
+                label = Text()
+                label.append("██", style=skin.primary)
                 label.append("██", style=skin.accent)
                 label.append("  " + skin.name)
                 labels.append(label)
             yield OptionList(*labels)
-            yield Static("↑ ↓ Preview    Enter Save    Esc Cancel")
+            yield Static(self.mode_label(), id="skin-mode")
+            yield Static("[b]Enter[/b] Save    [b]Esc[/b] Cancel    [b]Up/Down[/b] Preview")
+
+    def mode_label(self):
+        if self.app.full_color:
+            return "[b]C[/b]  Full color enabled"
+        if self.app.no_color:
+            return "[b]C[/b]  Enable color   (NO_COLOR detected)"
+        return "[b]C[/b]  Color follows terminal"
+
+    def action_color(self):
+        self.app.set_full_color(not self.app.full_color)
+        self.query_one("#skin-mode", Static).update(self.mode_label())
+        self.app.refresh_css()
 
     def on_mount(self):
         options = self.query_one(OptionList)
@@ -72,11 +118,12 @@ class Skins(ModalScreen):
         try:
             path = preference()
             path.parent.mkdir(exist_ok=True)
-            path.write_text(self.app.theme, encoding="utf-8")
+            path.write_text(self.app.theme + ("\ncolor=on" if self.app.full_color else ""), encoding="utf-8")
         except OSError:
             self.notify("Skin applied for this run only. Could not save preference.")
         self.dismiss()
 
     def action_cancel(self):
+        self.app.set_full_color(self.original_color)
         self.app.theme = self.original
         self.dismiss()

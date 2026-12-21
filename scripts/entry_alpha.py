@@ -55,7 +55,7 @@ async def smoke_test():
                 if not isinstance(app.screen, Models) or "Install ollama.exe" not in str(
                         app.screen.query_one("#feedback", Static).content):
                     raise RuntimeError("Missing Ollama did not show an installation hint")
-            await pilot.press("escape", "f11")
+            await pilot.press("escape", "ctrl+o")
             await app.workers.wait_for_complete()
             if not isinstance(app.screen, Trees):
                 raise RuntimeError("Worktree manager did not load")

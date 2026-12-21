@@ -23,6 +23,25 @@ class WorkstationTest(IsolatedAsyncioTestCase):
             ("24", "running", "claude.exe", "office", "beta"),
         ]))
 
+    async def test_confirm_split_stop(self):
+        app = Picker()
+        with patch("cdesk.terminals.daemon") as call:
+            async with app.run_test(size=(64, 20)) as pilot:
+                await pilot.press("f8")
+                await app.workers.wait_for_complete()
+                desk = app.screen
+                self.assertLessEqual(desk.query_one("#empty").region.right, 64)
+                await pilot.press("enter", "f6", "down", "enter", "ctrl+delete", "escape")
+                call.assert_not_called()
+                self.assertEqual(desk.pair, ["12", "24"])
+                self.hosts.return_value = self.hosts.return_value[:1]
+                await pilot.press("ctrl+delete", "y")
+                await app.workers.wait_for_complete()
+                call.assert_called_once_with(desk.exe, "stop", "24")
+                self.assertEqual(desk.current, "12")
+                self.assertEqual(list(desk.views), ["12"])
+                self.assertEqual(list(desk.records), ["12"])
+
     async def test_open_split_change_focus_detach_and_return(self):
         app = Picker()
         async with app.run_test(size=(120, 32)) as pilot:

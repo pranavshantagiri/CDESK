@@ -22,7 +22,7 @@ CDESK is the terminal workspace. It starts installed clients on demand and leave
 | F8 | Work in tabs or split panes (optional Rust build) |
 | F9 | Watch and steer Agent Studio workers (optional) |
 | Ctrl+T | [Record and inspect a foreground run](docs/FLIGHT_RECORDER.md) (source build) |
-| F11 | Manage Git worktrees in the launch directory (source build) |
+| Ctrl+O | Manage Git worktrees in the launch directory (source build) |
 | Ctrl+P | Find a command by name |
 | Ctrl+G | Review Git changes for the highlighted workspace |
 
@@ -30,15 +30,17 @@ In a trusted project, highlight a session and press **Ctrl+G**. The review cover
 
 **Switch Claude accounts without logging out.** Press **F3** to choose a local profile, then **Enter** to resume a session or **Ctrl+N** to start Claude in the current directory. The picker closes when Claude starts. Open CDESK again to switch back. Existing Claude processes keep their own accounts.
 
+In development builds press **Ctrl+Delete** in F7 or F8 and confirm with **Y** to stop a host. **Esc** cancels. In Skins, **C** toggles full color and **Enter** saves.
+
 In the source build, press **F12** inside F8 to switch between a compact status line and host details for the current workstation. This leaves the terminal output and host list visible.
 
 ## Parallel work in Git
 
-In the source build, start CDESK inside a trusted repository's main checkout. Press **F11** in the picker or workstation. Git 2.38+ is needed for conflict checks. Build the Rust daemon for terminal launches and cleanup.
+In the source build, start CDESK inside a trusted repository's main checkout. Press **Ctrl+O** in the picker or workstation. Git 2.38+ is needed for conflict checks. Build the Rust daemon for terminal launches and cleanup.
 
 1. Press **N** and enter an agent label such as `docs`. The new branch starts at the current commit. Uncommitted files stay in the main checkout.
 2. Select a row. Press **F1** for a model client or **F2** for a shell in that checkout. Repeat for another agent. Worktrees are separate folders with shared Git history. Git hooks, filters and model tools can run with your permissions.
-3. Commit inside the individual worktree. Exit its terminal when finished. Return to **F11**, press **F5** and use **Enter** to inspect the committed diff, local edits and conflict result.
+3. Commit inside the individual worktree. Exit its terminal when finished. Return to **Ctrl+O**, press **F5** and use **Enter** to inspect the committed diff, local edits and conflict result.
 4. Press **M** and type the agent label to merge the displayed commit into the current main-checkout branch. Resolve conflicts separately, then refresh. The main checkout and agent must have no pending edits or untracked files.
 5. **Delete** and the agent label remove a merged, clean worktree. Ignored files, locks or a running CDESK terminal at that path block cleanup. Close external writers yourself. The branch remains available.
 

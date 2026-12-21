@@ -7,7 +7,7 @@ from textual.widgets import Input, OptionList
 from .sessions import accounts, active_profile, recent, launch
 from textual.screen import ModalScreen
 from textual.containers import Vertical
-from .skins import SKINS, Skins, load_skin
+from .skins import ColorApp, SKINS, Skins, load_skin
 from .library import Library
 from .search import Messages
 from .persistent import connect, daemon_path
@@ -92,7 +92,7 @@ class Accounts(ModalScreen):
         self.dismiss()
 
 
-class Picker(App):
+class Picker(ColorApp):
     TITLE = "CDESK / Recent Claude sessions"
     BINDINGS = [("escape", "quit", "Close"), *COMMANDS]
     CSS = """

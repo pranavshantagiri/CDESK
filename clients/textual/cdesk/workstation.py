@@ -12,37 +12,39 @@ from textual.widgets import Button, Footer, OptionList, Static
 
 from .persistent import start_host
 from .terminal_view import TerminalView
-from .terminals import hosts
+from .terminals import StopHost, hosts
 
 
 class Workstation(ModalScreen):
     BINDINGS = [Binding("ctrl+right_square_bracket", "detach", "Detach", priority=True, show=False)] + [
         Binding(key, action, description, priority=True)
         for key, action, description in [
+            ("ctrl+delete", "stop_host", "Stop"),
             ("f1", "models", "Models"),
             ("f2", "shell", "Shell"), ("f3", "claude", "Claude"),
             ("f4", "browse", "Hosts"), ("f5", "next_tab", "Next"),
             ("f6", "split", "Split"), ("f7", "swap", "Focus"),
             ("f8", "back", "Back"), ("f9", "detach", "Detach"),
             ("f10", "sidebar", "Sidebar"),
-            ("f11", "trees", "Worktrees"),
             ("f12", "details", "Details"),
+            ("ctrl+o", "trees", "Worktrees"),
         ]
     ]
     CSS = """
     Workstation { background: $background; }
-    Workstation #rail { width: 25; border-right: solid $panel; }
+    Workstation #rail { width: 25; max-width: 45%; background: $surface; }
     Workstation #rail-title { background: $primary; color: $text-primary;
         text-style: bold; margin: 0; padding: 0 1; height: 1; }
     Workstation #rail OptionList { border: none; margin: 0; height: 1fr; padding: 0; }
-    Workstation #deck { width: 1fr; }
+    Workstation #deck { width: 1fr; min-width: 0; }
+    Workstation #panes { width: 100%; }
     Workstation #tabs { height: 2; scrollbar-size-horizontal: 1; background: $surface; }
     Workstation #tabs Button { height: 1; min-width: 8; width: auto;
         padding: 0 1; border: none; background: $surface; color: $foreground; }
     Workstation #tabs .selected { background: $primary; color: $text-primary; }
     Workstation #panes { height: 1fr; }
     Workstation #empty { width: 1fr; height: 1fr; content-align: center middle;
-        color: $foreground; margin: 0; text-align: center; }
+        color: $foreground; margin: 0; text-align: center; padding: 0 1; }
     Workstation TerminalView { border: solid $panel; }
     Workstation TerminalView:focus { border: solid $primary; }
     Workstation #line { height: 1; background: $panel; color: $foreground;
@@ -74,8 +76,8 @@ class Workstation(ModalScreen):
             with Vertical(id="deck"):
                 yield HorizontalScroll(id="tabs")
                 with Horizontal(id="panes"):
-                    yield Static("Open a terminal\n\nF2   Command Prompt     F3   Claude\n"
-                                 "Or pick a running host with Enter", id="empty")
+                    yield Static("[b]New terminal[/]\n\n[b]F1[/]  Models\n[b]F2[/]  Shell\n[b]F3[/]  Claude"
+                                 "\n\n[b]Enter[/]  Attach\n[b]Ctrl+Delete[/]  Stop", id="empty")
         yield Static("Loading terminals…", id="line", markup=False)
         yield Footer()
 
@@ -120,7 +122,7 @@ class Workstation(ModalScreen):
                 self.records = records
                 options.clear_options()
                 for host, state, *details in rows:
-                    label = Text("● " if state == "running" else "○ ", style="bold")
+                    label = Text("● " if state == "running" else "○ ", style="bold " + self.app.theme_variables["success" if state == "running" else "warning"])
                     label.append(f"{details[0] if details else 'Terminal'}  #{host}")
                     if details:
                         label.append(f"\n  {details[1]}\n  {Path(details[2]).name}", style="dim")
@@ -277,6 +279,27 @@ class Workstation(ModalScreen):
             self.show_tab(next(key for key in self.pair if key != self.current))
         elif self.current:
             self.show_tab(self.current)
+
+    def action_stop_host(self):
+        host = self.current
+        options = self.query_one(OptionList)
+        if options.has_focus:
+            index = options.highlighted
+            host = list(self.records)[index] if index is not None and index < len(self.records) else None
+        if host:
+            self.app.push_screen(StopHost(self.exe, host), self.stopped)
+
+    async def stopped(self, host):
+        if not host:
+            return
+        if host == self.current:
+            await self.action_detach()
+        elif host in self.views:
+            if host in self.pair:
+                self.pair = []
+            await self.views.pop(host).remove()
+            await self.query_one(f"#tab-{host}").remove()
+        self.poll()
 
     async def action_detach(self):
         if self.current:

@@ -19,6 +19,8 @@ The latest published Windows build is [Early Alpha 2](https://github.com/pranavs
 
 ## 2026-12-22 / Hands-on review
 
+**Workstation and skins.** Fourteen terminal tests passed. A disposable real Windows shell at 72x24 survived cancel and was removed after confirmation. The skin preview passed a 38x14 simulated monochrome test. No existing hosts were stopped.
+
 Recorded the two screenshot findings and user requirements before implementation. No release changes.
 
 ## 2026-12-21 / Phase 5 / Flight Recorder

@@ -25,6 +25,19 @@ class Fixture(App):
 
 
 class TerminalTest(IsolatedAsyncioTestCase):
+    async def test_confirm_stop_host(self):
+        app = Fixture()
+        with patch("cdesk.terminals.daemon") as call:
+            call.side_effect = ["9 running", "", ""]
+            async with app.run_test() as pilot:
+                await app.workers.wait_for_complete()
+                await pilot.press("ctrl+delete", "escape")
+                self.assertEqual(call.call_count, 1)
+                await pilot.press("ctrl+delete", "y")
+                await app.workers.wait_for_complete()
+                self.assertEqual(call.call_args_list[1].args, (EXE, "stop", "9"))
+                self.assertFalse(app.menu.rows)
+
     async def test_select_only_valid_hosts(self):
         app = Fixture()
         with patch("cdesk.terminals.subprocess.run") as run:

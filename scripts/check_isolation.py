@@ -1,4 +1,4 @@
-"""End-to-end F11 test against a disposable repository and real Windows hosts."""
+"""End-to-end worktree test against a disposable repository and real Windows hosts."""
 import asyncio
 from contextlib import chdir
 import os
@@ -48,7 +48,7 @@ async def exercise(root, exe):
     try:
         async with app.run_test(size=(144, 38)) as pilot:
             for name in ("red", "blue", "green"):
-                await pilot.press("f11")
+                await pilot.press("ctrl+o")
                 await app.workers.wait_for_complete()
                 assert isinstance(app.screen, Trees)
                 await pilot.press("n", *name, "enter")

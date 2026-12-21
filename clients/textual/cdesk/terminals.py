@@ -34,10 +34,47 @@ def hosts(exe: Path):
     return rows
 
 
+class StopHost(ModalScreen):
+    BINDINGS = [("escape", "cancel", "Cancel"), ("n", "cancel", "Cancel"),
+                ("y", "confirm", "Stop")]
+    DEFAULT_CSS = """
+    StopHost { align: center middle; }
+    StopHost Static { width: 54; max-width: 96%; height: auto; padding: 1 2;
+        border: round $error; background: $surface; }
+    """
+
+    def __init__(self, exe, host):
+        super().__init__()
+        self.exe = exe
+        self.host = host
+        self.stopping = False
+
+    def compose(self):
+        yield Static(f"Stop terminal #{self.host} for all viewers?\n"
+                     "Unsaved work may be lost.\n\n[b]Y[/] Stop     [b]Esc[/] Cancel")
+
+    def action_cancel(self):
+        if not self.stopping:
+            self.dismiss()
+
+    async def action_confirm(self):
+        if self.stopping:
+            return
+        self.stopping = True
+        try:
+            await asyncio.to_thread(daemon, self.exe, "stop", self.host)
+        except (OSError, subprocess.SubprocessError):
+            self.notify(f"Could not confirm stop for #{self.host}. Refresh hosts.", severity="error")
+            self.dismiss()
+        else:
+            self.dismiss(self.host)
+
+
 class Terminals(ModalScreen):
     TITLE = "Persistent terminals"
     BINDINGS = [
         ("escape", "back", "Back"),
+        ("ctrl+delete", "stop_host", "Stop"),
         ("f5", "refresh_hosts", "Refresh"),
         ("delete", "clear_finished", "Clear finished"),
         ("ctrl+n", "new_host", "New Claude"),
@@ -45,7 +82,7 @@ class Terminals(ModalScreen):
     ]
     CSS = """
     Terminals .section { color: $primary; text-style: bold; margin-top: 1; }
-    Terminals OptionList { height: 1fr; }
+    Terminals OptionList { height: 1fr; border: none; }
     """
 
     def __init__(self, exe: Path, profile: Profile, session: Session | None):
@@ -93,6 +130,13 @@ class Terminals(ModalScreen):
     def on_option_list_option_highlighted(self):
         self.refresh_bindings()
 
+    def action_stop_host(self):
+        index = self.query_one(OptionList).highlighted
+        if index is not None and index < len(self.rows):
+            host = self.rows[index][0]
+            self.app.push_screen(StopHost(self.exe, host),
+                                 lambda stopped: self.load_hosts() if stopped else None)
+
     def action_clear_finished(self):
         host = self.finished_host()
         if host is not None:
@@ -131,7 +175,7 @@ class Terminals(ModalScreen):
             status.update("No terminals yet.")
             return
         for host, state, *details in self.rows:
-            label = Text(f"#{host}   {state}")
+            label = Text(f"#{host}   {state}", style="bold" if state == "running" else "dim")
             if details:
                 program, profile, workspace = details
                 label.append(f"   {program}   ·   {profile or 'profile unknown'}", style="bold")
