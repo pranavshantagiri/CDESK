@@ -20,7 +20,7 @@ class PersistentTest(IsolatedAsyncioTestCase):
         ):
             app = Picker()
             async with app.run_test() as pilot:
-                await pilot.press("down", "down", "f7", "ctrl+r")
+                await pilot.press("ctrl+r", "down", "down", "f7", "ctrl+r")
             self.assertEqual(app.terminal_action, ("resume", chats[1]))
 
     def test_child_profile_and_workspace(self):

@@ -32,7 +32,7 @@ async def resume(profile, exe):
     app = Picker()
     async with app.run_test() as pilot:
         if profile != app.profile.home:
-            await pilot.press("f3", "down", "enter")
+            await pilot.press("f3", "enter", "down", "enter")
         if app.profile.home != profile:
             raise RuntimeError(f"Expected {profile.name} after switching. Check profile path resolution.")
         if [s.title for s in app.rows] != [profile.name]:

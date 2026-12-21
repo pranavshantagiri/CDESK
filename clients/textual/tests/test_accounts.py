@@ -52,13 +52,13 @@ class AccountsTest(IsolatedAsyncioTestCase):
                 patch("cdesk.__main__.recent", side_effect=scan)):
             app = Picker()
             async with app.run_test() as pilot:
-                await pilot.press("p", "f3", "down", "enter", "f5")
+                await pilot.press("p", "f3", "enter", "down", "enter", "f5")
                 self.assertEqual(app.profile, b)
                 self.assertEqual(app.query_one(Input).value, "")
                 self.assertEqual([s.title for s in app.rows], ["work"])
-                await pilot.press("f3", "up", "escape")
+                await pilot.press("f3", "enter", "up", "escape")
                 self.assertEqual(app.profile, b)
-                await pilot.press("f3", "up", "enter")
+                await pilot.press("f3", "enter", "up", "enter")
                 self.assertEqual(app.profile, a)
                 self.assertEqual([s.title for s in app.rows], ["personal"])
                 await pilot.press("ctrl+n")

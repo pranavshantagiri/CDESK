@@ -70,7 +70,7 @@ class StatusTest(IsolatedAsyncioTestCase):
               patch("cdesk.__main__.sign_in_status", side_effect=check) as probe):
             app = Picker()
             async with app.run_test() as pilot:
-                await pilot.press("f3", "down")
+                await pilot.press("f3", "enter", "down")
                 probe.assert_not_called()
                 status = app.screen.query_one("#sign-in", Static)
                 try:

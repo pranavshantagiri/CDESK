@@ -22,6 +22,7 @@ class Session:
     id: str
     cwd: Path
     title: str
+    model: str = ""
 
 
 @dataclass(frozen=True)
@@ -73,6 +74,7 @@ def read_session(path):
     key = path.stem
     if len(key) != 36 or str(UUID(key)) != key:
         return None
+    first = fallback = None
     with path.open("rb") as stream:
         for raw in stream.read(256 * 1024).splitlines():
             try:
@@ -80,6 +82,13 @@ def read_session(path):
             except (ValueError, UnicodeError, RecursionError):
                 continue
             if not isinstance(row, dict) or row.get("sessionId") != key:
+                continue
+            if first and row.get("type") == "assistant" and not row.get("isSidechain"):
+                model = row.get("message")
+                name = model.get("model") if isinstance(model, dict) else None
+                if isinstance(name, str) and re.fullmatch(r"[a-zA-Z0-9._:/-]{1,75}", name):
+                    return Session(key, first.cwd, first.title, name)
+            if first:
                 continue
             cwd = row.get("cwd")
             if (row.get("type") != "user" or row.get("isSidechain")
@@ -92,7 +101,13 @@ def read_session(path):
                                 if isinstance(b, dict) and b.get("type") == "text"), None)
             if isinstance(content, str) and content.strip():
                 title = " ".join(content.split())
-                return Session(key, Path(cwd), "".join(c for c in title[:120] if c.isprintable()))
+                title = "".join(c for c in title if c.isprintable())
+                if (row.get("isMeta") or title.startswith(("<", "/resume"))
+                        or re.search(r"(?i)\bclaude(?:\.exe)? +--resume\b", title)):
+                    fallback = Session(key, Path(cwd), "Untitled chat")
+                elif title:
+                    first = Session(key, Path(cwd), title[:120])
+    return first or fallback
 
 
 def _candidates(root):

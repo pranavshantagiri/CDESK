@@ -71,3 +71,21 @@ class PickerTest(IsolatedAsyncioTestCase):
                 await app.workers.wait_for_complete()
                 self.assertEqual(app.rows, [newest])
                 self.assertNotIn("stale", app.index)
+
+    async def test_project_home_and_history(self):
+        items = [Session(str(i), Path(f"project{i//2}"), f"Title {i}", "Sonnet")
+                 for i in range(18)]
+        with patch("cdesk.__main__.recent", return_value=items):
+            app = Picker()
+            async with app.run_test(size=(120, 30)) as pilot:
+                self.assertEqual(app.rows, items[:12:2])
+                await pilot.press("alt+d")
+                self.assertEqual(app.rows, items[:2])
+                await pilot.press("ctrl+r", "ctrl+r")
+                self.assertEqual(app.rows, items)
+                await pilot.resize_terminal(56, 16)
+                await pilot.press("f11")
+                self.assertIsNone(app.terminal_action)
+                self.assertTrue(app.query_one("#home").has_class("small"))
+                await pilot.press("ctrl+f", "s", "o", "n")
+                self.assertEqual(app.rows, items)

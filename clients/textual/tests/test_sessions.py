@@ -100,3 +100,17 @@ class SessionsTest(TestCase):
             cache = {}
             self.assertEqual([s.title for s in recent(root, cache)], [str(i) for i in range(54, 4, -1)])
             self.assertEqual(len(cache), 50)
+
+
+class CleanTitles(TestCase):
+    def test_skip_system_and_resume_lines(self):
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "project"
+            folder.mkdir()
+            key = str(uuid4())
+            records = [dict(sessionId=key, cwd=str(folder), type="user", message={"content": value})
+                       for value in ["<system-reminder>internal", "cd x ; claude --resume 123", "Build UI"]]
+            records.append(dict(sessionId=key, type="assistant", message={"model": "sonnet"}))
+            (folder / f"{key}.jsonl").write_text("\n".join(map(json.dumps, records)))
+            item, = recent(Path(tmp))
+            self.assertEqual((item.title, item.model), ("Build UI", "sonnet"))

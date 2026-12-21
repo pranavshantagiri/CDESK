@@ -1,3 +1,4 @@
+from collections import Counter
 import asyncio
 import sys
 import subprocess
@@ -6,7 +7,7 @@ from rich.text import Text
 from textual.widgets import Input, OptionList
 from .sessions import accounts, active_profile, recent, launch
 from textual.screen import ModalScreen
-from textual.containers import Vertical
+from textual.containers import Horizontal, Vertical
 from .skins import ColorApp, SKINS, Skins, load_skin
 from .library import Library
 from .search import Messages
@@ -93,20 +94,113 @@ class Accounts(ModalScreen):
 
 
 class Picker(ColorApp):
-    TITLE = "CDESK / Recent Claude sessions"
-    BINDINGS = [("escape", "quit", "Close"), *COMMANDS]
+    TITLE = "CDESK"
+    BINDINGS = [("escape", "quit", "Close"), *COMMANDS,
+                ("alt+d", "project", "Project"), ("alt+c", "codex", "Codex"), ("alt+o", "opencode", "OpenCode")]
     CSS = """
-    Input { margin: 0 1; border: tall $primary; }
-    OptionList { margin: 0 1; background: $background; }
-    Static { margin: 0 2; color: $foreground; }
+    #home { height: 1fr; background: $background; padding: 0 2; }
+    #home Static { height: auto; color: $foreground; }
+    #home #brand { color: $primary; text-style: bold; margin-top: 1; }
+    #home #sources { margin: 1 0; color: $accent; }
+    #home Input { height: 1; border: none; padding: 0 1; background: $surface; }
+    #home Input:focus { background: $primary 15%; }
+    #home #scope { margin: 1 0; color: $primary; text-style: bold; }
+    #home Horizontal { height: 1fr; }
+    #home #welcome { width: 1fr; color: $accent; }
+    #home #detail { display: none; }
+    #home.wide #detail { display: block; width: 33%; background: $surface; padding: 1 2; }
+    #home #detail-title { color: $accent; text-style: bold; }
+    #home #detail-path { margin: 1 0; max-height: 4; }
+    #home #detail-hint { color: $primary; margin: 1 0; }
+    #home OptionList { width: 1fr; height: 1fr; background: $background; border: none; padding: 0; }
+    #home OptionList > .option-list--option { padding: 0 1 1 1; }
+    #home OptionList > .option-list--option-highlighted {
+        background: $primary 20%; color: $foreground; }
+    #home #primary { background: $primary; color: $text-primary; text-style: bold; padding: 0 1; }
+    #home #sections { padding: 0 1; background: $surface; color: $accent; }
+    #home.small #brand, #home.small #sources, #home.small #scope { margin: 0; }
     """
 
     def compose(self):
-        yield Header()
-        yield Input(placeholder="Filter by project or prompt")
-        yield Static(markup=False)
-        yield OptionList()
-        yield Footer()
+        with Vertical(id="home"):
+            yield Static("CDESK    /    Workspace", id="brand")
+            yield Static(id="sources")
+            yield Input(placeholder="Search chats, projects or models")
+            yield Static(markup=False, id="scope")
+            with Horizontal():
+                yield OptionList()
+                yield Static(id="welcome")
+                with Vertical(id="detail"):
+                    yield Static(id="detail-title", markup=False)
+                    yield Static(id="detail-path", markup=False)
+                    yield Static(id="detail-hint", markup=False)
+            yield Static(id="primary")
+            yield Static(id="sections")
+
+    def on_resize(self, event):
+        if self.query("#home"):
+            home = self.query_one("#home")
+            home.set_class(event.size.height < 23, "small")
+            if hasattr(self, "shortcuts"):
+                self.navigation(event.size.width)
+            home.set_class(event.size.width >= 108 and event.size.height >= 23, "wide")
+
+    def on_option_list_option_highlighted(self, event):
+        if not isinstance(self.screen, ModalScreen) and event.option_index < len(self.rows):
+            self.preview(self.rows[event.option_index])
+
+    def preview(self, session):
+        if session:
+            name = session.cwd.name or str(session.cwd)
+            path = str(session.cwd)
+            count = sum(s.cwd == session.cwd for s in self.sessions)
+            hint = (f"{count} recent chat" + ("s" if count != 1 else "") +
+                    "\n\nAlt+D   This project\nEnter    Resume selected")
+        else:
+            name = "Start here"
+            path = "Choose a client in Models or start a local shell."
+            hint = "Open Accounts to browse clients and check sign-in."
+        self.query_one("#detail-title", Static).update(name)
+        self.query_one("#detail-path", Static).update(path)
+        self.query_one("#detail-hint", Static).update(hint)
+
+    def action_project(self):
+        if isinstance(self.screen, ModalScreen):
+            return
+        index = self.query_one(OptionList).highlighted
+        if index is not None and index < len(self.rows):
+            self.project = self.rows[index].cwd
+            self.query_one(Input).value = ""
+            self.filter_rows()
+
+    def navigation(self, columns=None):
+        keys = {b.id: self.shortcuts.get(b.id, b.key).upper() for b in COMMANDS}
+        def pack(parts):
+            lines = []
+            width = max(1, (columns or self.size.width) - 6)
+            for part in parts:
+                if not lines or Text.from_markup(lines[-1] + "  " + part).cell_len > width:
+                    lines.append(part)
+                else:
+                    lines[-1] += "  " + part
+            return "\n".join(lines)
+
+        def link(action, label, key=None):
+            return f"[@click=app.{action}][b]{key or keys[action]}[/b] {label}[/]"
+        self.query_one("#welcome", Static).update("\n\n".join([
+            link("models", "Choose a local or hosted model"),
+            link("accounts", "Find accounts and other histories"),
+            link("workstation", "Open a terminal workspace")]))
+        self.query_one("#sources", Static).update(pack([
+            link("accounts", "Accounts"), link("codex", "Codex", "Alt+C"),
+            link("opencode", "OpenCode", "Alt+O"), link("history", "History"), link("project", "Project", "Alt+D")]))
+        self.query_one("#primary", Static).update(pack([
+            link("new", "New Claude"), "Enter Resume", link("command_palette", "More", "Ctrl+P"),
+            link("quit", "Exit", "Esc")]))
+        self.query_one("#sections", Static).update(pack(
+            link(b.id, b.description) for b in sorted(COMMANDS,
+                key=lambda b: int(keys[b.id][1:]) if keys[b.id].startswith("F") else 99)
+            if keys[b.id].startswith("F")))
 
     def on_mount(self):
         self.shortcuts = {}
@@ -118,6 +212,10 @@ class Picker(ColorApp):
         for skin in SKINS:
             self.register_theme(skin)
         self.theme = load_skin()
+        self.navigation()
+        self.project = None
+        self.all_chats = False
+        self.provider_launch = None
         self.index = {}
         self.scanning = False
         self.revision = 0
@@ -267,7 +365,39 @@ class Picker(ColorApp):
             self.new_chat = True
             self.exit()
 
+    def action_history(self):
+        if not isinstance(self.screen, ModalScreen):
+            self.all_chats = False if self.project else not self.all_chats
+            self.project = None
+            self.query_one(Input).value = ""
+            self.filter_rows()
+
+    def action_codex(self):
+        self.open_provider("codex")
+
+    def action_opencode(self):
+        self.open_provider("opencode")
+
     def action_accounts(self):
+        self.open_provider()
+
+    def open_provider(self, source=None):
+        if isinstance(self.screen, ModalScreen):
+            return
+        from .providers import Providers
+
+        def choose(result):
+            if result == "claude":
+                self.claude_accounts()
+            elif result == "models":
+                self.action_models()
+            elif result:
+                self.provider_launch = result
+                self.exit()
+
+        self.push_screen(Providers(source), choose)
+
+    def claude_accounts(self):
         if isinstance(self.screen, ModalScreen):
             return
         screen = Accounts()
@@ -282,6 +412,7 @@ class Picker(ColorApp):
         if profile is None or profile == self.profile:
             return
         self.profile = profile
+        self.project = None
         self.index.clear()
         self.query_one(Input).value = ""
         self.action_reload()
@@ -302,7 +433,7 @@ class Picker(ColorApp):
             self.rows = []
             self.profile = None
             self.query_one(OptionList).clear_options()
-            self.query_one(Static).update(f"Cannot read Claude launcher: {error}. F5 retries.")
+            self.query_one("#scope", Static).update(f"Cannot read Claude launcher: {error}. F5 retries.")
             return
         self.sub_title = self.profile.home.name
         self.sessions = recent(self.profile.home / "projects", self.index)
@@ -316,21 +447,47 @@ class Picker(ColorApp):
         if self.profile is None:
             return
         query = self.query_one(Input).value.strip().casefold()
-        self.rows = [s for s in self.sessions if query in f"{s.cwd} {s.title}".casefold()]
+        matches = [s for s in self.sessions if query in f"{s.cwd} {s.title} {s.model}".casefold()]
+        if self.project:
+            matches = [s for s in matches if s.cwd == self.project]
+        grouped = not self.project and not query and not self.all_chats
+        counts = Counter(s.cwd for s in matches)
+        projects = {}
+        for session in matches:
+            projects.setdefault(session.cwd, session)
+        self.rows = list(projects.values())[:6] if grouped else matches
+        labels = []
+        for session in self.rows:
+            name = session.cwd.name or str(session.cwd)
+            if sum(path.name == name for path in projects) > 1:
+                name = str(Path(session.cwd.parent.name) / name)
+            label = Text(name, style="bold")
+            if grouped and counts[session.cwd] > 1:
+                label.append(f"   {counts[session.cwd]} chats")
+            if session.model:
+                label.append("   " + session.model, style="italic")
+            label.append("\n" + session.title, style="none")
+            label.no_wrap = True
+            label.overflow = "ellipsis"
+            labels.append(label)
         options = self.query_one(OptionList)
-        options.clear_options()
-        for s in self.rows:
-            label = Text(s.title, style="bold")
-            label.append(f"\n{s.cwd}  ·  {s.id[:8]}", style="dim")
-            options.add_option(label)
+        options.clear_options().add_options(labels)
+        welcome = self.query_one("#welcome", Static)
+        welcome.display = not self.sessions
+        options.display = bool(self.sessions)
+        self.preview(self.rows[0] if self.rows else None)
+        scope = f"Claude   /   {self.profile.home.name}   /   "
         if self.rows:
             options.highlighted = 0
-            status = f"{len(self.rows)} sessions   ↓ Browse   Enter Resume"
+            status = (f"Recent projects   {len(labels)} of {len(projects)}" if grouped
+                      else f"Recent chats   {len(matches)}")
         elif self.sessions:
             status = "No matches. Try a shorter search."
         else:
-            status = f"No sessions found in {self.profile.home / 'projects'}. Start a Claude chat, then press F5."
-        self.query_one(Static).update(status)
+            status = "No chats yet"
+        if self.project:
+            status = f"{self.project.name}   /   {len(matches)} matches   Ctrl+R Back"
+        self.query_one("#scope", Static).update(scope + status)
 
     def on_key(self, event):
         if isinstance(self.screen, ModalScreen):
@@ -356,6 +513,12 @@ def main():
         return
     picker = Picker()
     selected = picker.run()
+    if picker.provider_launch:
+        argv, options = picker.provider_launch
+        try:
+            sys.exit(subprocess.call(argv, **options))
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            sys.exit(f"Cannot launch client: {error}")
     if picker.terminal_action:
         if picker.terminal_action[0] == "record":
             import sqlite3

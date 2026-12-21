@@ -6,6 +6,10 @@
 
 Extract the entire ZIP and run `cdesk-ui.exe` from a trusted project directory. Press F1 then F5 to find installed Ollama chat models. Press F1 to launch OpenCode, Codex, Claude Code or Ollama. Install only the clients you need. Use F8 then F1 to open models alongside shells. [Models and privacy](docs/MODELS.md)
 
+**Development branch home.** Start with up to six recent projects in the selected Claude profile. Enter resumes the newest chat in the highlighted project. Alt+D opens its other chats. Ctrl+R switches between projects and recent chats, or returns from one project. Search also matches recorded model names. Click the shortcut labels or use the keyboard.
+
+**Other histories.** Alt+C opens the installed [Codex resume picker](https://developers.openai.com/codex/cli/reference/) across folders. Alt+O requests up to 20 [OpenCode sessions](https://opencode.ai/docs/cli/commands) on demand. Check the folder before resuming. In F3 highlight Codex or OpenCode and press Ctrl+S for a local status check. OpenCode reports a credential count when available. ChatGPT web history and Agnes accounts remain outside CDESK. Client availability alone says nothing about sign-in.
+
 Find a Claude conversation, switch profiles or reconnect to a running terminal on Windows. Start with `.\cdesk.cmd` after [setup](#try-it-on-windows).
 
 CDESK is the terminal workspace. It starts installed clients on demand and leaves authentication to them. [Agent Studio](https://github.com/pranavshantagiri/agent-studio) is a separate project that can run its agents inside CDESK terminals; the optional F9 Studio screen only reads the files it documents and stays empty when no studio is present.
@@ -14,7 +18,7 @@ CDESK is the terminal workspace. It starts installed clients on demand and leave
 | --- | --- |
 | F1 | Launch a model |
 | F2 | Preview skins |
-| F3 | Switch profiles |
+| F3 | Accounts and conversation sources |
 | F4 | Browse skills and plugins |
 | F5 | Refresh |
 | F6 | Search conversation text |
@@ -28,7 +32,7 @@ CDESK is the terminal workspace. It starts installed clients on demand and leave
 
 In a trusted project, highlight a session and press **Ctrl+G**. The review covers current repository changes from all authors. **Tab** switches between staged and unstaged, **S** toggles split and unified layouts, **F5** reloads and **Esc** returns to your filter. Wide terminals start in split mode. Untracked files show names only. Submodule changes are excluded. The preview shows up to 1,200 lines and 1,000 characters per line.
 
-**Switch Claude accounts without logging out.** Press **F3** to choose a local profile, then **Enter** to resume a session or **Ctrl+N** to start Claude in the current directory. The picker closes when Claude starts. Open CDESK again to switch back. Existing Claude processes keep their own accounts.
+**Switch Claude accounts without logging out.** Press **F3**, then **Claude Code**, to choose a local profile, then **Enter** to resume a session or **Ctrl+N** to start Claude in the current directory. The picker closes when Claude starts. Open CDESK again to switch back. Existing Claude processes keep their own accounts.
 
 In development builds press **Ctrl+Delete** in F7 or F8 and confirm with **Y** to stop a host. **Esc** cancels. In Skins, **C** toggles full color and **Enter** saves.
 
@@ -48,7 +52,7 @@ Managed folders live under `~/.codex/worktrees/cdesk-<label>-<id>/<repo>`. Use `
 
 ## Accounts
 
-In F3, highlight a profile and press **Ctrl+S** to check its sign-in status through native Claude Code. This leaves your selection unchanged. CDESK shows a status label only. Shell authentication overrides can make the result unknown.
+In F3 under Claude Code, highlight a profile and press **Ctrl+S** to check its sign-in status through native Claude Code. This leaves your selection unchanged. CDESK shows a status label only. Shell authentication overrides can make the result unknown.
 
 CDESK starts with your usual launcher. The Accounts menu also looks for `~/.claude` and `~/.claude-*` folders with projects or settings. Select with the arrow keys and Enter. Escape cancels. F5 refreshes the selected profile. Restarting CDESK returns to the launcher default.
 
@@ -74,7 +78,7 @@ python -m venv .venv
 
 After setup, just run `.\cdesk.cmd`. Type a project name or words from the opening prompt. Press **Enter** to resume the first match, or use **Down** to browse first. **Ctrl+F** returns to search, **F5** refreshes, and **Esc** closes the picker.
 
-CDESK reads up to 256 KiB per transcript under the active CLAUDE_CONFIG_DIR (default ~/.claude), showing up to 50 sessions by file modification time. Sessions without a recognizable user prompt and working directory in that prefix are skipped. Search covers the displayed prompt and folder. Prompts are visible on screen. No index is saved.
+CDESK reads up to 256 KiB per transcript under the active CLAUDE_CONFIG_DIR (default ~/.claude), indexing up to 50 sessions by file modification time. Sessions without a recognizable user prompt and working directory in that prefix are skipped. Search covers the displayed prompt and folder. Prompts are visible on screen. No index is saved.
 
 Selecting a session closes the picker and runs [Claude Code](https://code.claude.com/docs/en/cli-reference) with `--resume` in the recorded directory. Only open trusted workspaces.
 
@@ -101,7 +105,7 @@ workstation = "f12"
 skins = "f10"
 ```
 
-Supported names are `flights`, `models`, `trees`, `review`, `workstation`, `terminals`, `accounts`, `messages`, `new`, `search`, `reload`, `skins`, `library` and `studio`. Choose unique keys from F1–F12 or Ctrl plus B, F, G, N, O, R, S or T. Restart the picker to load changes. Invalid mappings fall back to defaults. Screens such as the workstation retain their own controls.
+Supported names are `history`, `flights`, `models`, `trees`, `review`, `workstation`, `terminals`, `accounts`, `messages`, `new`, `search`, `reload`, `skins`, `library` and `studio`. Choose unique keys from F1–F12 or Ctrl plus B, F, G, N, O, R, S or T. Restart the picker to load changes. Invalid mappings fall back to defaults. Screens such as the workstation retain their own controls.
 
 ## Workstation
 
@@ -118,7 +122,7 @@ Build the Windows host once with `cargo build --locked -p cdesk-daemon`. Press *
 | F8 | Return to the picker and leave hosts running |
 | F9 | Detach this tab and leave the process running |
 | F10 | Hide or reveal the sidebar |
-| F11 | Manage isolated Git worktrees |
+| Ctrl+O | Manage isolated Git worktrees |
 | F12 | Toggle status details |
 
 Click a tab to select it. A hidden tab stops polling and releases its viewer process after eight seconds. Returning reconnects to the running host. Very busy terminals can exceed the retained output buffer. Leaving the workstation releases all views, and the hosts remain available in F7 and F8. For an application that needs native terminal rendering, use F7. To verify split input and detachment with two disposable shells, run `.\.venv\Scripts\python scripts/check_workstation.py`.

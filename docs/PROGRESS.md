@@ -6,7 +6,7 @@
 
 [Priority 0](adr/0014-home.md) pauses Phase 6 for the first-use redesign.
 
-The latest published Windows build is [Early Alpha 2](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.2). The [development branch](https://github.com/pranavshantagiri/CDESK/tree/codex/early-alpha) adds Ctrl+T Flight Recorder, F11 Git worktrees, F12 status controls and the optimization passes below. The release ZIP predates these changes.
+The latest published Windows build is [Early Alpha 2](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.2). The [development branch](https://github.com/pranavshantagiri/CDESK/tree/codex/early-alpha) adds a project home, Ctrl+T Flight Recorder, Ctrl+O Git worktrees, F12 status controls and the optimization passes below. The release ZIP predates these changes.
 
 | Area | Verified | Remaining |
 |---|---|---|
@@ -18,6 +18,8 @@ The latest published Windows build is [Early Alpha 2](https://github.com/pranavs
 | Optimization | Checkpoints 1 and 2 measured | Repeat after phases 5 and 6, before phase 7 |
 
 ## 2026-12-22 / Hands-on review
+
+**Home and sources on the development branch.** Grouped recent Claude chats by folder and added an empty start screen, model labels, project filtering, native Codex history and optional OpenCode discovery. Tested fixture views at 56, 86 and 128 columns and clicked the Accounts shortcut. Initial tests assumed direct F3 profile selection and an ungrouped list. Updated both navigation paths. Account and provider checks use fixtures, with live handoff still pending.
 
 **Workstation and skins.** Fourteen terminal tests passed. A disposable real Windows shell at 72x24 survived cancel and was removed after confirmation. The skin preview passed a 38x14 simulated monochrome test. No existing hosts were stopped.
 
