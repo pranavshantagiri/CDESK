@@ -2,7 +2,9 @@
 
 [Roadmap](../ROADMAP.md) · [Changelog](../CHANGELOG.md) · [Benchmarks](PERFORMANCE.md) · [Design decisions](adr/) · [GitHub issues](https://github.com/pranavshantagiri/CDESK/issues)
 
-## 2026-12-21 · Current position
+## 2026-12-22 · Current position
+
+[Priority 0](adr/0014-home.md) pauses Phase 6 for the first-use redesign.
 
 The latest published Windows build is [Early Alpha 2](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.2). The [development branch](https://github.com/pranavshantagiri/CDESK/tree/codex/early-alpha) adds Ctrl+T Flight Recorder, F11 Git worktrees, F12 status controls and the optimization passes below. The release ZIP predates these changes.
 
@@ -14,6 +16,10 @@ The latest published Windows build is [Early Alpha 2](https://github.com/pranavs
 | Phase 4 · Git isolation | Three simultaneous shell workers in separate worktrees | Repeat with live provider agents |
 | Phase 5 / Flight Recorder | Foreground recording, review and export | [Live agent hook validation](https://github.com/pranavshantagiri/CDESK/issues/13) |
 | Optimization | Checkpoints 1 and 2 measured | Repeat after phases 5 and 6, before phase 7 |
+
+## 2026-12-22 / Hands-on review
+
+Recorded the two screenshot findings and user requirements before implementation. No release changes.
 
 ## 2026-12-21 / Phase 5 / Flight Recorder
 

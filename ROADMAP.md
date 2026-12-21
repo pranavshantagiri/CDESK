@@ -1,5 +1,13 @@
 # CDESK roadmap
 
+## Priority 0 / Before Phase 6
+
+[Hands-on design requirements and decisions](docs/adr/0014-home.md) take precedence over milestone expansion.
+
+- [ ] Fresh home, organized histories and provider accounts
+- [ ] Responsive color, skins, sorted keys and primary actions without F11
+- [ ] Confirmed terminal close and packaged checks
+
 See the [dated progress log](docs/PROGRESS.md) for milestone results, release history and remaining validation.
 
 ## Optimization checkpoints
