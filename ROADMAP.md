@@ -83,6 +83,13 @@ Further live checks with a trusted workspace and signed-in conversation remain u
 - [x] Validate three concurrent shell workers editing, committing and integrating separate files with `scripts/check_isolation.py`
 - [ ] Repeat with live provider agents after authenticated workflow checks
 
+## Phase 5 / Flight Recorder
+
+- [x] Capture bounded Git state and sample a Windows process without spawning a helper
+- [ ] Store structured events locally and accept explicit agent hooks
+- [ ] Record foreground runs and inspect the timeline, reported usage and context
+- [ ] Export and delete recordings and reconstruct a completed session
+
 ## Early Alpha model integration
 
 - [x] Start installed model clients in persistent terminal tabs on demand (ADR 0010)
