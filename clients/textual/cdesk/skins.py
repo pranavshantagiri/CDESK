@@ -43,7 +43,9 @@ class ColorApp(App):
         super().__init__(*args, **kwargs)
         self._color_filters = [f for f in self.get_line_filters()
                                if isinstance(f, (Monochrome, NoColor))]
-        self.set_full_color(_preferences()[1:2] == ["color=on"])
+        settings = _preferences()[1:]
+        self.set_full_color("color=on" in settings)
+        self.motion = "motion=off" not in settings
 
     def set_full_color(self, enabled):
         self.full_color = enabled
@@ -61,7 +63,7 @@ def load_skin():
 
 
 class Skins(ModalScreen):
-    BINDINGS = [("escape", "cancel", "Cancel"), ("c", "color", "Color")]
+    BINDINGS = [("escape", "cancel", "Cancel"), ("c", "color", "Color"), ("m", "motion", "Motion")]
     CSS = """
     Skins { align: center middle; }
     #palette {
@@ -80,6 +82,7 @@ class Skins(ModalScreen):
     def compose(self):
         self.original = self.app.theme
         self.original_color = self.app.full_color
+        self.original_motion = self.app.motion
         with Vertical(id="palette"):
             yield Static("Appearance   /   Skins", id="skin-heading")
             labels = []
@@ -91,7 +94,18 @@ class Skins(ModalScreen):
                 labels.append(label)
             yield OptionList(*labels)
             yield Static(self.mode_label(), id="skin-mode")
+            yield Static(self.motion_label(), id="skin-motion")
             yield Static("[b]Enter[/b] Save    [b]Esc[/b] Cancel    [b]Up/Down[/b] Preview")
+
+    def motion_label(self):
+        if self.app.animation_level != "full":
+            return "Motion reduced by TEXTUAL_ANIMATIONS"
+        return "[b]M[/b]  Home motion " + ("on" if self.app.motion else "off")
+
+    def action_motion(self):
+        if self.app.animation_level == "full":
+            self.app.motion = not self.app.motion
+            self.query_one("#skin-motion", Static).update(self.motion_label())
 
     def mode_label(self):
         if self.app.full_color:
@@ -121,12 +135,18 @@ class Skins(ModalScreen):
         try:
             path = preference()
             path.parent.mkdir(exist_ok=True)
-            path.write_text(self.app.theme + ("\ncolor=on" if self.app.full_color else ""), encoding="utf-8")
+            settings = [self.app.theme]
+            if self.app.full_color:
+                settings.append("color=on")
+            if not self.app.motion:
+                settings.append("motion=off")
+            path.write_text("\n".join(settings), encoding="utf-8")
         except OSError:
             self.notify("Skin applied for this run only. Could not save preference.")
         self.dismiss()
 
     def action_cancel(self):
+        self.app.motion = self.original_motion
         self.app.set_full_color(self.original_color)
         self.app.theme = self.original
         self.dismiss()

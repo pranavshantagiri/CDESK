@@ -85,6 +85,28 @@ class SceneTests(IsolatedAsyncioTestCase):
                     self.assertGreaterEqual((hi + .05)/(lo + .05), 4.5, (skin.name, tone, base))
 
 
+    async def test_one_shot_motion_and_saved_opt_out(self):
+        from cdesk.scenery import signature
+        with TemporaryDirectory() as tmp, patch("cdesk.skins.preference", return_value=Path(tmp) / "skin.txt"), patch(
+                "cdesk.__main__.recent", return_value=[]):
+            app = Picker()
+            app.animation_level = "full"
+            async with app.run_test() as pilot:
+                original = signature(app.theme)
+                self.assertEqual(signature(app.theme, 0).plain, original.plain)
+                self.assertNotEqual(signature(app.theme, 0).spans, original.spans)
+                await pilot.pause(0.35)
+                self.assertEqual(app.query_one("#brand").content, original)
+                await pilot.press("f2", "m", "escape")
+                self.assertTrue(app.motion)
+                await pilot.press("f2", "m", "enter")
+                self.assertFalse(Picker().motion)
+                app.motion = True
+                app.animation_level = "none"
+                with patch.object(app.query_one("#brand"), "set_timer") as timer:
+                    app.animate_mark()
+                    timer.assert_not_called()
+
     async def test_compact_controls_and_hidden_details(self):
         from cdesk.skins import SKINS
         self.assertEqual(SKINS[0].background, "#000000")

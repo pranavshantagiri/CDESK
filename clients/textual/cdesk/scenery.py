@@ -1,4 +1,4 @@
-"""Palette roles and one small, static signature above the search line."""
+"""Palette roles and one small, signature above the search line."""
 from rich.text import Text
 
 SCENES = {
@@ -13,10 +13,16 @@ def artwork(name):
     return SCENES.get(name, SCENES["Tokyo Night Storm"])
 
 
-def signature(name):
+def signature(name, highlight=None):
     _, colors, mark = artwork(name)
     result = Text(no_wrap=True)
     for i, ch in enumerate(mark):
-        result.append(ch, style=colors[i % len(colors)])
+        tone = colors[i % len(colors)]
+        if highlight is not None:
+            if i == highlight:
+                tone = "bold " + colors[(i + 2) % len(colors)]
+            elif i > highlight:
+                tone = "dim " + tone
+        result.append(ch, style=tone)
     result.append("  CDESK", style="bold")
     return result

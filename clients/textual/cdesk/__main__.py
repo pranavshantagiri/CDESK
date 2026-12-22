@@ -9,7 +9,7 @@ from textual.widgets import Button, Input, OptionList
 from .sessions import accounts, active_profile, recent, launch
 from textual.screen import ModalScreen
 from textual.containers import Horizontal, Vertical
-from .scenery import signature
+from .scenery import artwork, signature
 from .skins import ColorApp, SKINS, Skins, load_skin
 from .library import Library
 from .search import Messages
@@ -250,6 +250,7 @@ class Picker(ColorApp):
                 self.notify("Folder open. Could not save recent projects.", severity="warning")
             self.query_one("#entries").display = False
             self.draw_home()
+            self.animate_mark()
             self.navigation()
             self.project = folder
             self.query_one(Input).value = ""
@@ -321,6 +322,24 @@ class Picker(ColorApp):
         self.action_search()
         self.action_reload()
         self.set_interval(10, self.refresh_idle)
+        self.call_after_refresh(self.animate_mark)
+
+    def animate_mark(self):
+        if not self.motion or self.animation_level != "full":
+            return
+        brand = self.query_one("#brand", Static)
+        total = len(artwork(self.theme)[2])
+
+        def frame(index):
+            if not self.screen_stack or not brand.is_mounted:
+                return
+            if index >= total or isinstance(self.screen, ModalScreen) or not self.motion:
+                brand.update(signature(self.theme))
+                return
+            brand.update(signature(self.theme, index))
+            brand.set_timer(0.04, lambda: frame(index + 1))
+
+        frame(0)
 
     def get_system_commands(self, screen):
         if not isinstance(screen, ModalScreen):

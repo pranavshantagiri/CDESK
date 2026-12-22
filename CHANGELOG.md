@@ -1,5 +1,7 @@
 # Unreleased
 
+- Add a brief Home accent with a motion switch in Skins and respect reduced Textual animations.
+
 - Add Alt+P for on-demand OpenCode discovery and saved FreeLLMAPI, Neon AI Gateway or custom OpenAI-compatible endpoints.
 
 - Fold project navigation after selection, make Home details optional and toggle the top row with Alt+H. Replace the large scenery with a tiny palette mark.

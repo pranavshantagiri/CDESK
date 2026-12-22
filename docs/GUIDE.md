@@ -18,7 +18,7 @@ Open a new terminal and type `cdesk`. **F1** opens Models. **F5** there finds in
 
 ### Make room for your work
 
-Press **F2** and use the arrow keys to preview four color palettes. **Enter** saves, **Esc** cancels, and **C** overrides monochrome. A small color mark sits above search. **Alt+H** hides or restores the project bar on Home and the tab strip in the workstation. **Alt+I** toggles project details at 80 columns or wider. **F10** toggles the workstation sidebar.
+Press **F2** and use the arrow keys to preview four color palettes. **Enter** saves, **Esc** cancels, and **C** overrides monochrome. A small mark above search lights up once when you open Home or select a folder. Press **M** in Skins and **Enter** to save a motion preference. CDESK also skips the effect with `TEXTUAL_ANIMATIONS=none`. **Alt+H** hides or restores the project bar on Home and the tab strip in the workstation. **Alt+I** toggles project details at 80 columns or wider. **F10** toggles the workstation sidebar.
 
 ![Compact Home in Forest](forest.svg)
 

@@ -15,7 +15,8 @@
 - [x] Put three large choices first on Home. Open a folder, return to a project or choose a GitHub repository. See [ADR 0015](docs/adr/0015-project-entry.md).
 - [x] Offer model selection for New on machines without a Claude launcher
 - [x] Project home, provider directory and on-demand Codex and OpenCode history
-- [ ] Validate installed provider versions and signed-in handoffs. ChatGPT web and Agnes remain external.
+- [x] Check installed Claude Code, Codex and OpenCode versions and sign-in status. Add optional Home motion.
+- [ ] Validate signed-in handoffs. ChatGPT web and Agnes remain external.
 - [x] Responsive color, skins, sorted keys and primary actions without F11
 - [x] Confirmed terminal close and [packaged Windows checks](https://github.com/pranavshantagiri/CDESK/actions/runs/50872593397)
 
