@@ -129,6 +129,7 @@ class TerminalView(Widget, can_focus=True):
         self._rendered_rows = {}
         self._typed = bytearray()
         self._wake = asyncio.Event()
+        self._reader = None
 
     def update_state(self, state):
         if state != self.state:
@@ -137,11 +138,19 @@ class TerminalView(Widget, can_focus=True):
             self.refresh()
 
     def on_mount(self):
-        self._reader = asyncio.create_task(self.follow())
+        # Mount handlers can yield before Textual marks the widget mounted.
+        # A task started here could exit its is_mounted loop before the first read.
+        self.call_later(self.start_reader)
+
+    def start_reader(self):
+        if self.is_mounted and self._reader is None:
+            self._reader = asyncio.create_task(self.follow())
 
     async def on_unmount(self):
         # Wait for the local bridge to release its pipes before closing the
         # Windows event loop. The independently hosted terminal stays alive.
+        if self._reader is None:
+            return
         self._reader.cancel()
         with suppress(asyncio.CancelledError):
             await self._reader

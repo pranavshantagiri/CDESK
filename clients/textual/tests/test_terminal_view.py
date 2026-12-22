@@ -151,3 +151,28 @@ class TerminalViewTest(IsolatedAsyncioTestCase):
                 await pilot.resize_terminal(25, 5)
                 self.assertTrue(view.render().plain.startswith("hello"))
                 self.assertEqual(len(view.render().plain.splitlines()[0]), 25)
+
+
+class DelayedMountTest(IsolatedAsyncioTestCase):
+    async def test_reader_survives_a_yielding_mount_handler(self):
+        class SlowView(TerminalView):
+            async def on_mount(self, event):
+                event.prevent_default()
+                super().on_mount()
+                await asyncio.sleep(.02)
+
+        class Fixture(App):
+            def compose(self):
+                yield SlowView(Path("fixture"), "17")
+
+        bridge = MockBridge()
+        app = Fixture()
+        with patch("cdesk.terminal_view.Bridge", return_value=bridge):
+            async with app.run_test() as pilot:
+                view = app.query_one(SlowView)
+                async with asyncio.timeout(3):
+                    while view.state == "connecting":
+                        await pilot.pause(.02)
+                self.assertEqual(view.state, "running")
+                self.assertGreater(view.byte_offset, 0)
+        self.assertTrue(bridge.closed)

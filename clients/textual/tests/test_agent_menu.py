@@ -79,3 +79,11 @@ class MenuTests(IsolatedAsyncioTestCase):
             self.assertEqual(cached_codex(), ["good"])
             path.write_text("broken")
             self.assertEqual(cached_codex(), [])
+
+    @patch("scripts.check_claude.run")
+    def test_reconnect_probe_advances_past_first_frame(self, read):
+        from scripts.check_claude import observe
+        read.side_effect = [b"0 65536 running\n" + b"."*65532 + b"Dark",
+                            b"65536 65541 running\n mode"]
+        observe("123", b"Dark mode")
+        self.assertEqual(read.call_args.args, ("read", "123", "65536"))

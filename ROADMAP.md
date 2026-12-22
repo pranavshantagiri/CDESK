@@ -4,7 +4,7 @@
 
 [Hands-on design requirements and decisions](docs/adr/0014-home.md) take precedence over milestone expansion.
 
-- [x] Open embedded agent tabs from a bottom profile and model selector.
+- [x] Open embedded agent tabs from a bottom profile and model selector. Verify native Claude onboarding and reconnect in a temporary profile.
 - [x] Add black neon Tokyo and layered ASCII scenes.
 - [x] Document Scoop, portable and uv installs. Generate a checksum-pinned manifest for stable updates.
 - [ ] Verify Scoop install and update on a clean machine and test the first real stable release ([GitHub milestone 1](https://github.com/pranavshantagiri/CDESK/milestone/1)).

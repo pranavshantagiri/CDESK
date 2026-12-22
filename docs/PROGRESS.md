@@ -4,7 +4,7 @@
 
 ## 2026-12-22 · Current position
 
-The development branch includes [embedded agent selection](MODELS.md), Pip, a black neon Tokyo theme, four scene palettes and [Windows installation options](../README.md#install-on-windows-x64). The published preview predates that UI.
+The development branch includes [embedded agent selection](MODELS.md), Pip, a black neon Tokyo theme, four scene palettes and [Windows installation options](../README.md#install-on-windows-x64). The published preview predates that UI. Native Claude onboarding and reconnect passed locally. Authenticated handoff remains open.
 
 [Priority 0](adr/0014-home.md) pauses Phase 6 for the first-use redesign.
 
@@ -24,6 +24,10 @@ The latest published Windows build is [Early Alpha 2](https://github.com/pranavs
 Verified the development archive checksum, extracted it outside the checkout and ran the installed UI smoke test. A per-user launcher in an existing PATH directory resolved in PowerShell and Command Prompt from the Windows home folder. Starting `cdesk` in a new Terminal tab launched the installed executable. [Setup instructions](../README.md#install-on-windows-x64) cover manual installation. This local installation does not automatically follow branch updates.
 
 ## 2026-12-22 / Embedded agent review
+
+**Native Claude and terminal startup.** [Windows build and portable verification](https://github.com/pranavshantagiri/CDESK/actions/runs/51011734300) passed at 00a604b. A subsequent live reconnect check found that a mount handler could yield before Textual marked the pane ready. The reader then exited early, leaving the pane connecting. Deferred reader startup to the next widget callback. The observer now advances through 64 KiB reads and preserves a bounded overlap for split labels. A delayed-mount test and a split-frame test cover both fixes.
+
+[Native Claude Alt+M check](../scripts/check_agent_menu.py) opened a real client in a temporary empty profile with the Sonnet launch option. Verified onboarding, detach and retained process state. [Reconnect check](../scripts/check_claude.py) verified two independent viewer redraws, reconnect inside F8 and resize. Repeated the new-tab check against the installed uv package and bundled daemon after replacing its terminal view module with the reviewed fix. No sign-in, trust acceptance or inference. These final fixes were tested locally after the hosted run. All 123 Python tests passed in 113.081 seconds.
 
 **Documentation and local verification.** Reworked the public overview and moved detailed workflows to the [user guide](GUIDE.md). The local suite passed all 121 tests in 121.566 seconds. Reinstalled through uv and checked the command, model menu module, daemon and selected Tokyo skin from outside the repository. No signed-in inference was performed.
 
