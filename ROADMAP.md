@@ -4,7 +4,7 @@
 
 [Hands-on design requirements and decisions](docs/adr/0014-home.md) take precedence over milestone expansion.
 
-- [ ] Put three large choices first on Home. Open a folder, return to a project or choose a GitHub repository. See [ADR 0015](docs/adr/0015-project-entry.md).
+- [x] Put three large choices first on Home. Open a folder, return to a project or choose a GitHub repository. See [ADR 0015](docs/adr/0015-project-entry.md).
 - [x] Offer model selection for New on machines without a Claude launcher
 - [x] Project home, provider directory and on-demand Codex and OpenCode history
 - [ ] Validate installed provider versions and signed-in handoffs. ChatGPT web and Agnes remain external.

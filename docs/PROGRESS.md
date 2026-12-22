@@ -6,7 +6,7 @@
 
 [Priority 0](adr/0014-home.md) pauses Phase 6 for the first-use redesign.
 
-The latest published Windows build is [Early Alpha 2](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.2). The [development branch](https://github.com/pranavshantagiri/CDESK/tree/codex/early-alpha) adds a project home, Ctrl+T Flight Recorder, Ctrl+O Git worktrees, F12 status controls and the optimization passes below. The release ZIP predates these changes.
+The latest published Windows build is [Early Alpha 2](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.2). The [development branch](https://github.com/pranavshantagiri/CDESK/tree/codex/early-alpha) adds folder selection and on-demand GitHub cloning, Ctrl+T Flight Recorder, Ctrl+O Git worktrees, F12 status controls and the optimization passes below. The release ZIP predates these changes.
 
 | Area | Verified | Remaining |
 |---|---|---|
@@ -18,6 +18,8 @@ The latest published Windows build is [Early Alpha 2](https://github.com/pranavs
 | Optimization | Checkpoints 1 and 2 measured | Repeat after phases 5 and 6, before phase 7 |
 
 ## 2026-12-22 / Project selection
+
+**Development branch.** Alt+1 opens a local folder, Alt+2 recalls projects and Alt+3 opens GitHub. Checked 96x30 and 52x18 layouts. [Regression tests](../clients/textual/tests/test_projects.py) cover cancellation, local navigation without GitHub, bounded recents, malformed repository names and collision handling. A live GitHub CLI list found the public CDESK repository. A disposable clone to a path containing a space had both Git metadata and a README. No private repository was cloned. All 111 Python tests passed locally in 78.937 seconds. The rebuilt Windows ZIP passed local portable startup and shell reconnect checks. The new buttons were exercised in the source UI. This build is unreleased.
 
 Recorded the [front-page choices](adr/0015-project-entry.md) before implementation. Local folders and GitHub repositories are the next priority.
 

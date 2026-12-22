@@ -1,10 +1,11 @@
 from collections import Counter
 import asyncio
+import os
 import sys
 import subprocess
 from pathlib import Path
 from rich.text import Text
-from textual.widgets import Input, OptionList
+from textual.widgets import Button, Input, OptionList
 from .sessions import accounts, active_profile, recent, launch
 from textual.screen import ModalScreen
 from textual.containers import Horizontal, Vertical
@@ -96,11 +97,19 @@ class Accounts(ModalScreen):
 class Picker(ColorApp):
     TITLE = "CDESK"
     BINDINGS = [("escape", "quit", "Close"), *COMMANDS,
-                ("alt+d", "project", "Project"), ("alt+c", "codex", "Codex"), ("alt+o", "opencode", "OpenCode")]
+                ("alt+1", "folder", "Open folder"), ("alt+2", "recent", "Recent projects"),
+                ("alt+3", "github", "GitHub"), ("alt+d", "project", "Project"), ("alt+c", "codex", "Codex"), ("alt+o", "opencode", "OpenCode")]
     CSS = """
     #home { height: 1fr; background: $background; padding: 0 2; }
     #home Static { height: auto; color: $foreground; }
     #home #brand { color: $primary; text-style: bold; margin-top: 1; }
+    #home #entries { height: 5; margin-top: 1; }
+    #home #entries Button { width: 1fr; min-width: 1; height: 100%; border: none;
+        background: $primary 18%; color: $primary; text-style: bold; }
+    #home #entries #recent { margin: 0 1; background: $accent 18%; color: $accent; }
+    #home #entries #github { background: $success 15%; color: $success; }
+    #home #entries Button:hover, #home #entries Button:focus { text-style: bold reverse; }
+    #home.small #entries { height: 2; margin-top: 0; }
     #home #sources { margin: 1 0; color: $accent; }
     #home Input { height: 1; border: none; padding: 0 1; background: $surface; }
     #home Input:focus { background: $primary 15%; }
@@ -124,6 +133,10 @@ class Picker(ColorApp):
     def compose(self):
         with Vertical(id="home"):
             yield Static("CDESK    /    Workspace", id="brand")
+            with Horizontal(id="entries"):
+                yield Button("Open folder", id="folder")
+                yield Button("Recent projects", id="recent")
+                yield Button("GitHub", id="github")
             yield Static(id="sources")
             yield Input(placeholder="Search chats, projects or models")
             yield Static(markup=False, id="scope")
@@ -140,7 +153,16 @@ class Picker(ColorApp):
     def on_resize(self, event):
         if self.query("#home"):
             home = self.query_one("#home")
-            home.set_class(event.size.height < 23, "small")
+            home.set_class(event.size.height < 26, "small")
+            for number, (key, title, short) in enumerate([
+                ("folder", "Open folder", "Folder"), ("recent", "Recent projects", "Recent"),
+                ("github", "GitHub repo", "GitHub")], 1):
+                label = short if event.size.width < 72 else title
+                if event.size.height >= 26:
+                    label += f"\nAlt+{number}"
+                elif event.size.width >= 80:
+                    label = f"Alt+{number}  {label}"
+                home.query_one("#" + key, Button).label = label
             if hasattr(self, "shortcuts"):
                 self.navigation(event.size.width)
             home.set_class(event.size.width >= 108 and event.size.height >= 23, "wide")
@@ -163,6 +185,47 @@ class Picker(ColorApp):
         self.query_one("#detail-title", Static).update(name)
         self.query_one("#detail-path", Static).update(path)
         self.query_one("#detail-hint", Static).update(hint)
+
+    def action_folder(self):
+        self.choose_project("folder")
+
+    def action_recent(self):
+        self.choose_project("recent")
+
+    def action_github(self):
+        self.choose_project("github")
+
+    def on_button_pressed(self, event):
+        if event.button.id in ("folder", "recent", "github"):
+            self.choose_project(event.button.id)
+
+    def choose_project(self, mode):
+        if isinstance(self.screen, ModalScreen):
+            return
+        from .projects import Projects, remember
+
+        def opened(path):
+            if path is None:
+                self.action_search()
+                return
+            try:
+                os.chdir(path)
+            except (ValueError, OSError):
+                self.notify("Cannot open that folder. Check the path and permissions.", severity="error")
+                return
+            folder = Path.cwd()
+            try:
+                remember(folder)
+            except OSError:
+                self.notify("Folder open. Could not save recent projects.", severity="warning")
+            self.query_one("#brand", Static).update(Text("CDESK    /    " + str(folder), no_wrap=True,
+                                                        overflow="ellipsis"))
+            self.project = folder
+            self.query_one(Input).value = ""
+            self.filter_rows()
+            self.action_search()
+
+        self.push_screen(Projects(mode, self.sessions), opened)
 
     def action_project(self):
         if isinstance(self.screen, ModalScreen):
@@ -478,8 +541,8 @@ class Picker(ColorApp):
         options = self.query_one(OptionList)
         options.clear_options().add_options(labels)
         welcome = self.query_one("#welcome", Static)
-        welcome.display = not self.sessions
-        options.display = bool(self.sessions)
+        welcome.display = not self.sessions or bool(self.project and not matches and not query)
+        options.display = not welcome.display
         self.preview(self.rows[0] if self.rows else None)
         scope = f"Claude   /   {self.profile.home.name}   /   "
         if self.rows:
@@ -491,7 +554,7 @@ class Picker(ColorApp):
         else:
             status = "No chats yet"
         if self.project:
-            status = f"{self.project.name}   /   {len(matches)} matches   Ctrl+R Back"
+            status = f"{self.project.name}   /   {len(matches)} chats   Ctrl+R Back"
         self.query_one("#scope", Static).update(scope + status)
 
     def on_key(self, event):

@@ -1,5 +1,7 @@
 # Unreleased
 
+- Choose a folder, recent project or GitHub repository from three large Home buttons. Confirm a new destination before cloning.
+
 - Keep the picker open and offer Models when Ctrl+N is pressed without a Claude launcher.
 
 - Verified the redesigned picker and terminal workflows on [hosted Windows](https://github.com/pranavshantagiri/CDESK/actions/runs/50872593397).

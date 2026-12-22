@@ -6,6 +6,20 @@
 
 Extract the entire ZIP and run `cdesk-ui.exe` from a trusted project directory. Press F1 then F5 to find installed Ollama chat models. Press F1 to launch OpenCode, Codex, Claude Code or Ollama. Install only the clients you need. Use F8 then F1 to open models alongside shells. [Models and privacy](docs/MODELS.md)
 
+### Pick a project on the development branch
+
+Click a large button at the top of Home or use its shortcut.
+
+| Key | Action | What happens |
+| --- | --- | --- |
+| Alt+1 | Open folder | Enter a trusted path, or Tab to browse. Select a directory to explore it, then press Enter in the path field to open it. |
+| Alt+2 | Recent projects | Reopen one of the last 12 chosen folders or a project in the active Claude history. |
+| Alt+3 | GitHub repo | Choose from up to 40 repositories or enter `owner/repo`. Review the destination and press Enter to clone into a new folder. |
+
+Open an existing checkout with Alt+1. GitHub cloning requires Git and a signed-in GitHub CLI on PATH. Use `gh auth login` outside CDESK if needed. Local choices work offline. Check that you trust the repository before cloning or starting tools. A failed clone may leave a partial folder.
+
+The selected folder becomes the working directory for new launches in this CDESK process. Existing terminals and resumed chats keep their own locations. Ctrl+R changes the visible history, leaving the working directory intact. Recent folder paths are stored locally in `~/.cdesk/folders.json`. Delete that file to forget explicit selections.
+
 **Development branch home.** Ctrl+N opens Models if no Claude launcher is available. Start with up to six recent projects in the selected Claude profile. Enter resumes the newest chat in the highlighted project. Alt+D opens its other chats. Ctrl+R switches between projects and recent chats, or returns from one project. Search also matches recorded model names. Click the shortcut labels or use the keyboard.
 
 **Other histories.** Alt+C opens the installed [Codex resume picker](https://developers.openai.com/codex/cli/reference/) across folders. Alt+O requests up to 20 [OpenCode sessions](https://opencode.ai/docs/cli/commands) on demand. Check the folder before resuming. In F3 highlight Codex or OpenCode and press Ctrl+S for a local status check. OpenCode reports a credential count when available. ChatGPT web history and Agnes accounts remain outside CDESK. Client availability alone says nothing about sign-in.
