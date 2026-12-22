@@ -4,7 +4,7 @@
 
 ## 2026-12-23 · Current position
 
-The development branch includes [embedded agent selection](MODELS.md), [provider setup](MODELS.md#add-a-provider), compact project navigation with optional motion, a black neon Tokyo theme, four accent palettes and [Windows installation options](../README.md#install-on-windows-x64). The published preview predates that UI. Native Claude onboarding and reconnect passed locally. Authenticated handoff and live gateway validation remain open.
+The Early Alpha 3 candidate includes [embedded agent selection](MODELS.md), [provider setup](MODELS.md#add-a-provider), compact project navigation with optional motion, a black neon Tokyo theme, four accent palettes and [Windows installation options](../README.md#install-on-windows-x64). The published preview predates that UI. Native Claude onboarding and reconnect passed locally. Authenticated handoff and live gateway validation remain open.
 
 [Priority 0](adr/0014-home.md) pauses Phase 6 for the first-use redesign.
 
@@ -28,6 +28,10 @@ Ran scripts/check_ollama.py with a disposable server, cloud disabled and externa
 ## 2026-12-23 / Gateway preflight
 
 The local OpenCode CLI received streamed fixture replies for both saved preset aliases. Eleven tests passed after waiting for the palette transition in the keyboard test. Tests simulate missing credentials, refusals, invalid JSON, redirects and HTTP 401, 403, 404, 429 and 500. The optional [live check](../scripts/check_provider.py) sends a single fixed request without a project or fallback. FreeLLMAPI and Neon credentials and model choices were unavailable during this pass. [Live verification remains open](https://github.com/pranavshantagiri/CDESK/issues/7).
+
+## 2026-12-23 / Early Alpha 3 candidate
+
+Bumped the Rust and Python packages together. The Windows archive now includes Python version metadata and verifies its provider menu, Neon form and version before packaging. The Scoop generator accepts an explicit newer preview and rejects version regressions. Publication and the hosted upgrade test are pending.
 
 ## 2026-12-22 / Provider directory and installed development build
 

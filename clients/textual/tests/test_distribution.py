@@ -27,6 +27,17 @@ class DistributionTests(TestCase):
         with self.assertRaises(ValueError):
             manifest(self.release)
 
+    def test_explicit_preview_upgrade(self):
+        preview = self.release | {"tag_name": "v0.3.0-alpha.3", "prerelease": True}
+        self.assertEqual(manifest(preview, "0.3.0-alpha.2", preview=True)["version"], "0.3.0-alpha.3")
+        for current in ("0.3.0", "0.3.0-alpha.10", "1.0.0"):
+            with self.assertRaises(ValueError):
+                manifest(preview, current, preview=True)
+        with self.assertRaises(ValueError):
+            manifest(preview)
+        with self.assertRaises(ValueError):
+            manifest(preview | {"prerelease": False}, preview=True)
+
     def test_published_manifest(self):
         data = json.loads(DEST.read_text())
         arch = data["architecture"]["64bit"]

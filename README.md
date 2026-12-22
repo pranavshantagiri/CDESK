@@ -4,18 +4,18 @@
 
 Keep a coding agent running while you open a shell, review a diff or start a second agent. Split two tabs to compare their work. Detach when you leave and reconnect to the running process later.
 
-[Download Early Alpha 2](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.2)  /  [Development branch](https://github.com/pranavshantagiri/CDESK/tree/codex/early-alpha)  /  [User guide](docs/GUIDE.md)  /  [Progress](docs/PROGRESS.md)
+[Download Early Alpha 3](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.3)  /  [Development branch](https://github.com/pranavshantagiri/CDESK/tree/codex/early-alpha)  /  [User guide](docs/GUIDE.md)  /  [Progress](docs/PROGRESS.md)
 
 ![CDESK Home in Neon Tokyo with project actions and a recent project list](docs/tokyo.svg)
 
-*Development preview with example projects. The published ZIP has the earlier interface.*
+*Early Alpha 3 with sample projects. The small Home mark lights up once. Turn motion off with **F2**, **M**, **Enter**.*
 
 ## Where to start
 
 | If you want to | Choose |
 | --- | --- |
-| Try the workstation without developer tools | **Early Alpha 2** for Windows x64. Press **F8**, then **F2** for a shell or **F3** for Claude. |
-| Use the new project picker, account and model menu, Git worktrees and Flight Recorder | **[Development build](docs/GUIDE.md#development-install-with-uv)** from `codex/early-alpha`. |
+| Try the workstation without developer tools | **Early Alpha 3** for Windows x64. Press **F8**, then **F2** for a shell or **F3** for Claude. |
+| Open a project and start an agent | Use **Alt+1** for a folder, **Alt+2** for recent projects or **Alt+3** for GitHub. Then press **Alt+M**. |
 | Try CDESK without an AI account | Start with a shell. For local chat, install Ollama and use **F1**, then **F5** to scan installed models. |
 
 ## Install on Windows x64
@@ -29,11 +29,13 @@ cdesk
 
 Close CDESK and run `scoop update cdesk` when a newer version is in the [manifest](cdesk.json). The first stable upgrade is [awaiting verification](https://github.com/pranavshantagiri/CDESK/milestone/1).
 
-**Without a package manager**, download the [Windows ZIP and SHA256SUMS.txt](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.2). Compare the ZIP's SHA-256 with the checksum file. Extract the entire archive and open `cdesk-ui/cdesk-ui.exe`. The portable ZIP leaves your PATH alone.
+**Without a package manager**, download the [Windows ZIP and SHA256SUMS.txt](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.3). Compare the ZIP's SHA-256 with the checksum file. Extract the entire archive and open `cdesk-ui/cdesk-ui.exe`. The portable ZIP leaves your PATH alone.
+
+For Scoop installs, open a fresh terminal in any folder and type `cdesk`. Run `cdesk --version` to check the build. Early Alpha 3 reports `0.3.0a3`. [Build from source](docs/GUIDE.md#development-install-with-uv) to follow the development branch.
 
 ## Run two agents side by side
 
-In the **development build**, choose **Open folder**, **Recent projects** or **GitHub repo**. GitHub cloning is optional and uses the installed GitHub CLI.
+Choose **Open folder**, **Recent projects** or **GitHub repo**. GitHub cloning is optional and uses the installed GitHub CLI.
 
 1. Press **Alt+M** or click **Agent** at the bottom. Choose a Claude profile, then a model. The client opens inside CDESK.
 2. Press **Alt+M** again. Choose another profile or client. The first tab stays running.
@@ -46,13 +48,13 @@ Each Claude profile needs its own sign-in. CDESK selects the configuration folde
 
 ## Add a provider
 
-In the development build, press **Alt+P** on Home or in a terminal. Press **F5** to browse models reported by OpenCode, choose **FreeLLMAPI** or **Neon AI Gateway**, or press **A** for another OpenAI-compatible service. [Set up a provider](docs/MODELS.md#add-a-provider) with a model ID and an environment variable name. Keep actual keys out of the form.
+Press **Alt+P** on Home or in a terminal. Press **F5** to browse models reported by OpenCode, choose **FreeLLMAPI** or **Neon AI Gateway**, or press **A** for another OpenAI-compatible service. [Set up a provider](docs/MODELS.md#add-a-provider) with a model ID and an environment variable name. Keep actual keys out of the form.
 
 ![Provider picker with built-in setup options](docs/providers.svg)
 
 ## Find your way around
 
-These shortcuts describe the development build. Early Alpha 2 has a smaller set of controls.
+These shortcuts are available in Early Alpha 3.
 
 | From Home | Action |
 | --- | --- |
@@ -63,7 +65,7 @@ These shortcuts describe the development build. Early Alpha 2 has a smaller set 
 | **Alt+H** | Hide or show the project bar or workstation tabs |
 | **Alt+I** | Toggle project details on Home at 80 columns or more |
 | **Ctrl+P** | Find a command by name |
-| **Ctrl+T** | Record a foreground run and inspect its [timeline](docs/FLIGHT_RECORDER.md) in the development build |
+| **Ctrl+T** | Record a foreground run and inspect its [timeline](docs/FLIGHT_RECORDER.md) |
 
 **Local by default.** CDESK requires no account of its own. Clients run with your permissions and may send project data to their providers or incur charges. Review the [model and privacy guide](docs/MODELS.md) before opening sensitive work. Agent CLIs, subscriptions and model weights are separate.
 

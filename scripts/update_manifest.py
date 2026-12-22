@@ -12,11 +12,19 @@ DEST = Path(__file__).resolve().parents[1] / "cdesk.json"
 
 def manifest(release, current=None, preview=False):
     tag = release["tag_name"]
-    if release["draft"] or (release["prerelease"] and not preview):
-        raise ValueError("Expected a published stable release")
-    if not re.fullmatch(r"v\d+\.\d+\.\d+", tag) and not (preview and tag == "v0.3.0-alpha.2"):
-        raise ValueError("Invalid release tag")
-    if current and "-" not in current and tuple(map(int, tag[1:].split("."))) < tuple(map(int, current.split("."))):
+    def order(version):
+        match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)(?:-alpha\.([1-9]\d*))?", version)
+        if not match:
+            raise ValueError("Invalid release version")
+        major, minor, patch, alpha = match.groups()
+        return int(major), int(minor), int(patch), alpha is None, int(alpha or 0)
+
+    if release["draft"] or not tag.startswith("v"):
+        raise ValueError("Expected a published release tag")
+    candidate = order(tag[1:])
+    if release["prerelease"] != (not candidate[3]) or (release["prerelease"] and not preview):
+        raise ValueError("Unexpected release channel")
+    if current and candidate < order(current):
         raise ValueError("Refusing a version downgrade")
     asset, = [a for a in release["assets"] if a["name"] in
               ("CDESK-windows-x64.zip", "CDESK-Early-Alpha-windows-x64.zip")]

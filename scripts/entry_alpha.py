@@ -19,6 +19,7 @@ async def smoke_test():
     from cdesk import recorder
     from cdesk.flights import Flights
     from cdesk.agent_menu import AgentMenu
+    from cdesk.provider_menu import ProviderForm, ProviderMenu
     from cdesk.skins import Skins
     from cdesk.models import Models
     from cdesk.trees import Trees
@@ -36,7 +37,13 @@ async def smoke_test():
     ):
         app = Picker()
         async with app.run_test() as pilot:
-            await pilot.press("alt+m", "enter")
+            await pilot.press("alt+p")
+            if not isinstance(app.screen, ProviderMenu):
+                raise RuntimeError("Provider menu did not open")
+            await pilot.press("end", "up", "enter")
+            if not isinstance(app.screen, ProviderForm):
+                raise RuntimeError("Neon setup did not open")
+            await pilot.press("escape", "escape", "alt+m", "enter")
             if not isinstance(app.screen, AgentMenu) or app.screen.client != "claude":
                 raise RuntimeError("Embedded model menu did not open")
             await pilot.press("escape", "escape", "ctrl+t")

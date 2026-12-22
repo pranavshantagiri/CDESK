@@ -2,7 +2,7 @@
 
 [Home](../README.md) / [Models](MODELS.md) / [Flight Recorder](FLIGHT_RECORDER.md) / [Performance](PERFORMANCE.md)
 
-These instructions cover the development branch.
+These instructions cover Early Alpha 3 and the development branch.
 
 ## Development install with uv
 
@@ -22,7 +22,7 @@ Press **F2** and use the arrow keys to preview four color palettes. **Enter** sa
 
 ![Compact Home in Forest](forest.svg)
 
-### Pick a project on the development branch
+### Pick a project
 
 Choose a project action on Home or use its shortcut. The row folds away when you choose a folder.
 
@@ -36,7 +36,7 @@ Open an existing checkout with Alt+1. GitHub cloning requires Git and a signed-i
 
 The selected folder becomes the working directory for new launches in this CDESK process. Existing terminals and resumed chats keep their own locations. Ctrl+R changes the visible history, leaving the working directory intact. Recent folder paths are stored locally in `~/.cdesk/folders.json`. Delete that file to forget explicit selections.
 
-**Development branch home.** Ctrl+N opens Models if no Claude launcher is available. Start with up to six recent projects in the selected Claude profile. Enter resumes the newest chat in the highlighted project. Alt+D opens its other chats. Ctrl+R switches between projects and recent chats, or returns from one project. Search also matches recorded model names. Click the shortcut labels or use the keyboard.
+**Home.** Ctrl+N opens Models if no Claude launcher is available. Start with up to six recent projects in the selected Claude profile. Enter resumes the newest chat in the highlighted project. Alt+D opens its other chats. Ctrl+R switches between projects and recent chats, or returns from one project. Search also matches recorded model names. Click the shortcut labels or use the keyboard.
 
 **Other histories.** Alt+C opens the installed [Codex resume picker](https://developers.openai.com/codex/cli/reference/) across folders. Alt+O requests up to 20 [OpenCode sessions](https://opencode.ai/docs/cli/commands) on demand. Check the folder before resuming. In F3 highlight Codex or OpenCode and press Ctrl+S for a local status check. OpenCode reports a credential count when available. ChatGPT web history and Agnes accounts remain outside CDESK. Client availability alone says nothing about sign-in.
 

@@ -1,6 +1,6 @@
 # Find a failure with Flight Recorder
 
-Use the development branch on Windows. Early Alpha 2 predates this feature.
+Use Early Alpha 3 or later on Windows.
 
 1. Launch CDESK in a trusted project. Press **Ctrl+T**, then **N** for a model or **F2** for a shell. Ordinary launches skip recording.
 2. Work normally and exit the foreground client. For a quick test in a new recorded shell, type `exit 7`.

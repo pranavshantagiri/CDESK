@@ -12,12 +12,15 @@ try {
     New-Item -ItemType Directory $stage | Out-Null
     $env:PYTHONPATH = (Resolve-Path clients/textual).Path
     & $python -m PyInstaller --onedir --console --noupx --name cdesk-ui --log-level WARN `
-        --collect-submodules textual --collect-submodules cdesk --copy-metadata textual `
+        --collect-submodules textual --collect-submodules cdesk --copy-metadata textual --copy-metadata cdesk-client `
         --distpath $stage --workpath "$stage/work" --specpath $stage scripts/entry_alpha.py
     if ($LASTEXITCODE) { throw 'PyInstaller failed' }
     $app = "$stage/cdesk-ui"
     Copy-Item target/release/cdesk.exe,target/release/cdeskd.exe,README.md,CHANGELOG.md,ROADMAP.md,SECURITY.md -Destination $app
     Copy-Item docs -Destination "$app/docs" -Recurse
+    $version = & $python -c "import tomllib,pathlib;print(tomllib.loads(pathlib.Path('clients/textual/pyproject.toml').read_text())['project']['version'])"
+    $actual = & "$app/cdesk-ui.exe" --version
+    if ($LASTEXITCODE -or $actual -ne "CDESK $version") { throw 'Portable client version mismatch. Rerun setup.' }
     & "$app/cdesk-ui.exe" --smoke-test
     if ($LASTEXITCODE) { throw 'Portable smoke check failed' }
     & "$app/cdesk.exe" --version

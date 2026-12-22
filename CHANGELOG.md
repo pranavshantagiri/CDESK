@@ -1,5 +1,9 @@
 # Unreleased
 
+# 0.3.0-alpha.3 / Early Alpha 3
+
+- Check the portable client version and provider setup on an isolated profile. Permit explicit preview manifest upgrades and refuse downgrades.
+
 - Add an explicit one-request provider check and run both saved gateway presets against a local streaming fixture.
 
 - Add a brief Home accent with a motion switch in Skins and respect reduced Textual animations.

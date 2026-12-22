@@ -11,6 +11,7 @@
 - [x] Open embedded agent tabs from a bottom profile and model selector. Verify native Claude onboarding and reconnect in a temporary profile.
 - [x] Add black neon Tokyo and layered ASCII scenes.
 - [x] Document Scoop, portable and uv installs. Generate a checksum-pinned manifest for stable updates.
+- [ ] Publish the tested Early Alpha 3 Windows package and refresh its manifest.
 - [ ] Verify Scoop install and update on a clean machine and test the first real stable release ([GitHub milestone 1](https://github.com/pranavshantagiri/CDESK/milestone/1)).
 - [x] Give each skin original artwork, colorful actions and a mascot ([design note](docs/adr/0016-release-and-design.md)).
 - [x] Put three large choices first on Home. Open a folder, return to a project or choose a GitHub repository. See [ADR 0015](docs/adr/0015-project-entry.md).
