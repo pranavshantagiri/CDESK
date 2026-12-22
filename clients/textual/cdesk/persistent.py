@@ -11,6 +11,9 @@ from .sessions import launch_command
 def daemon_path():
     if getattr(sys, "frozen", False):
         return Path(sys.executable).with_name("cdeskd.exe")
+    bundled = Path(__file__).with_name("cdeskd.exe")
+    if bundled.is_file():
+        return bundled
     # Resolve relative to the project venv, never the user's current workspace.
     return Path(sys.prefix).parent / "target" / "debug" / "cdeskd.exe"
 

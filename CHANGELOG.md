@@ -1,5 +1,7 @@
 # Unreleased
 
+- Added a Scoop manifest for the published preview, stable-release manifest refresh and a uv installer that bundles the Windows daemon.
+
 - Refresh icon colors when changing skins and the compact path after changing folders.
 
 - Illustrated Home with Pip, four original scenes, multicolor palettes and compact project controls.

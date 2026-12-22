@@ -1,0 +1,42 @@
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+from unittest.mock import patch
+
+from cdesk.persistent import daemon_path
+from scripts.update_manifest import DEST, manifest
+
+
+class DistributionTests(TestCase):
+    def setUp(self):
+        self.asset = {"name": "CDESK-windows-x64.zip", "digest": "sha256:" + "a"*64}
+        self.release = {"tag_name": "v1.2.3", "prerelease": False, "draft": False, "assets": [self.asset]}
+
+    def test_stable_only_and_no_downgrade(self):
+        data = manifest(self.release, "0.3.0-alpha.2")
+        self.assertEqual(data["version"], "1.2.3")
+        self.assertEqual(data["bin"], [["cdesk-ui.exe", "cdesk"]])
+        self.assertEqual(data["architecture"]["64bit"]["hash"], "a"*64)
+        for bad in ({"prerelease": True}, {"draft": True}, {"tag_name": "main"}, {"assets": []}):
+            with self.assertRaises(ValueError):
+                manifest(self.release | bad)
+        with self.assertRaises(ValueError):
+            manifest(self.release, "2.0.0")
+        self.asset["digest"] = None
+        with self.assertRaises(ValueError):
+            manifest(self.release)
+
+    def test_published_manifest(self):
+        data = json.loads(DEST.read_text())
+        arch = data["architecture"]["64bit"]
+        self.assertTrue(arch["url"].startswith("https://github.com/pranavshantagiri/CDESK/releases/download/v"
+                                              + data["version"] + "/"))
+        self.assertRegex(arch["hash"], "^[a-f0-9]{64}$")
+
+    def test_installed_tool_finds_sibling_daemon(self):
+        with TemporaryDirectory() as home:
+            daemon = Path(home) / "cdeskd.exe"
+            daemon.touch()
+            with patch("cdesk.persistent.__file__", str(daemon.with_name("persistent.py"))):
+                self.assertEqual(daemon_path(), daemon)

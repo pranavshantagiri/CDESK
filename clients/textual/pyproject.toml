@@ -7,3 +7,9 @@ name = "cdesk-client"
 version = "0.3.0a2"
 requires-python = ">=3.11"
 dependencies = ["textual>=8.2,<9", "pyte>=0.8.2,<0.9"]
+
+[project.scripts]
+cdesk = "cdesk.__main__:main"
+
+[tool.setuptools.package-data]
+cdesk = ["cdeskd.exe"]

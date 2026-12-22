@@ -598,6 +598,13 @@ class Picker(ColorApp):
 
 
 def main():
+    if sys.argv[1:] in (["version"], ["--version"]):
+        from importlib.metadata import PackageNotFoundError, version
+        try:
+            print("CDESK", version("cdesk-client"))
+        except PackageNotFoundError:
+            print("CDESK portable build")
+        return
     if len(sys.argv) > 1:
         WorkspaceView("\n".join(sys.argv[1:])).run()
         return

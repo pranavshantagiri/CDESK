@@ -4,7 +4,8 @@
 
 [Hands-on design requirements and decisions](docs/adr/0014-home.md) take precedence over milestone expansion.
 
-- [ ] Simplify Windows installation and stable release updates.
+- [x] Document Scoop, portable and uv installs. Generate a checksum-pinned manifest for stable updates.
+- [ ] Verify Scoop install and update on a clean machine and test the first real stable release.
 - [x] Give each skin original artwork, colorful actions and a mascot ([design note](docs/adr/0016-release-and-design.md)).
 - [x] Put three large choices first on Home. Open a folder, return to a project or choose a GitHub repository. See [ADR 0015](docs/adr/0015-project-entry.md).
 - [x] Offer model selection for New on machines without a Claude launcher

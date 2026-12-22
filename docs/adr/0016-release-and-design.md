@@ -16,3 +16,9 @@ The old Home used three filled rectangles and derived most contrast from one Tex
 ## Alternatives and consequences
 
 Avoid an always-running updater and silent alpha enrollment. Prefer a documented user-level install, versioned files and an optional periodic stable check. Avoid decorative animation loops or extra font dependencies. Preserve keyboard use, narrow windows and monochrome support.
+
+## Distribution decision
+
+A prototype installer downloaded and smoke-tested a ZIP but its updater and launcher subsequently disappeared. Restoration was denied. The cause was not established. Retire that approach. Keep installation and replacement in standard package managers. [Scoop manifests](https://github.com/ScoopInstaller/Scoop/wiki/App-Manifests) support a binary alias so the UI can be launched as cdesk. [Scoop update](https://github.com/ScoopInstaller/Scoop/blob/master/libexec/scoop-update.ps1) retains the original manifest URL. Development installs use [uv tools](https://docs.astral.sh/uv/guides/tools/) with a bundled daemon. No per-launch network request or updater process.
+
+Run `python scripts/update_manifest.py` after publishing a stable release. The [GitHub latest endpoint](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) excludes drafts and prereleases. Check the asset layout, version and hash before committing cdesk.json. Hashes verify the download against GitHub metadata and do not independently authenticate the publisher. Preview selection was explicit for the first manifest. A device-specific maintenance schedule is separate from the app. Public installs update when the user runs their package manager.

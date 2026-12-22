@@ -2,21 +2,38 @@
 
 [Progress log](docs/PROGRESS.md) · [Optimization reports](docs/PERFORMANCE.md) · [Roadmap](ROADMAP.md)
 
-**Early Alpha for Windows x64** | [Download on GitHub](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.2)
+## Install on Windows x64
 
-Extract the entire ZIP and run `cdesk-ui.exe` from a trusted project directory. Press F1 then F5 to find installed Ollama chat models. Press F1 to launch OpenCode, Codex, Claude Code or Ollama. Install only the clients you need. Use F8 then F1 to open models alongside shells. [Models and privacy](docs/MODELS.md)
+**Already installed?** Open PowerShell in any trusted project folder and type `cdesk`. Check the launcher with `where.exe cdesk`. Pick one installation method to avoid conflicting commands.
 
-### Launch from any Windows folder
+### Install from GitHub with Scoop
 
-For a one-time command setup, extract the Windows ZIP into `%LOCALAPPDATA%\Programs\CDESK`. Confirm that `cdesk-ui\cdesk-ui.exe` is inside it. Save the following as `cdesk.cmd` in a personal folder on PATH, such as `%USERPROFILE%\bin`. If needed, add that folder to your user Path in Windows Environment Variables and reopen Terminal.
+If you use [Scoop](https://scoop.sh/), run these commands in PowerShell. This installs **Early Alpha 2**, the published preview. The illustrated Home below is still in development.
 
-```bat
-@echo off
-setlocal
-"%LOCALAPPDATA%\Programs\CDESK\cdesk-ui\cdesk-ui.exe"
+```powershell
+scoop install https://raw.githubusercontent.com/pranavshantagiri/CDESK/codex/early-alpha/cdesk.json
+cdesk
 ```
 
-Type `cdesk` in PowerShell or Command Prompt. The launcher uses your current directory. Run `where.exe cdesk` to check which launcher Windows finds. To update, close the UI and replace the extracted build in the same location.
+Close CDESK before upgrading. Run `scoop update cdesk` to get the version listed in [the manifest](cdesk.json). Uninstall with `scoop uninstall cdesk`. Scoop handles the command, checksum and package folder. The manifest tracks published stable versions after this initial preview. New development commits do not update installed copies.
+
+### Download without a package manager
+
+1. Open [Early Alpha 2](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.2) and download **CDESK-Early-Alpha-windows-x64.zip** and **SHA256SUMS.txt**.
+2. In Downloads, run `Get-FileHash .\CDESK-Early-Alpha-windows-x64.zip` and compare the hash with the text file.
+3. Extract the **entire ZIP** into a new folder. Open **cdesk-ui** and double-click **cdesk-ui.exe**. This portable option requires no PATH changes. To update, download a newer [release](https://github.com/pranavshantagiri/CDESK/releases) into a separate folder.
+
+### Development install with uv
+
+After [source setup](#try-it-on-windows), close CDESK and run the following in the checkout. This installs the Python client with its local Rust daemon through [uv tools](https://docs.astral.sh/uv/guides/tools/). It replaces the existing uv-managed cdesk-client. Repeat from a newer trusted checkout to update. Use `uv tool uninstall cdesk-client` to remove this installation.
+
+```powershell
+cargo build --release --locked -p cdesk-daemon
+.\.venv\Scripts\python.exe scripts/install_dev.py
+uv tool update-shell
+```
+
+Open a new terminal and type `cdesk`. **F1** opens Models. **F5** there finds installed Ollama models. **F8** opens the workstation. [Models and privacy](docs/MODELS.md)
 
 ### Meet Pip
 
