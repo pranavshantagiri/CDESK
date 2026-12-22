@@ -68,7 +68,7 @@ class ColorTests(IsolatedAsyncioTestCase):
 
 class SceneTests(IsolatedAsyncioTestCase):
     def test_identity_and_contrast(self):
-        from cdesk.scenery import artwork, banner
+        from cdesk.scenery import artwork, signature
         from cdesk.skins import SKINS
 
         def luminance(color):
@@ -77,42 +77,30 @@ class SceneTests(IsolatedAsyncioTestCase):
                 return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055)**2.4
             return sum(linear(i)*weight for i, weight in zip((1, 3, 5), (.2126, .7152, .0722)))
 
-        self.assertEqual(len({banner(s.name, 90).plain for s in SKINS}), len(SKINS))
+        self.assertEqual(len({signature(s.name).plain for s in SKINS}), len(SKINS))
         for skin in SKINS:
             for tone in artwork(skin.name)[1]:
                 for base in (skin.background, skin.surface):
                     lo, hi = sorted((luminance(tone), luminance(base)))
                     self.assertGreaterEqual((hi + .05)/(lo + .05), 4.5, (skin.name, tone, base))
 
-    async def test_wildflowers_resize_and_navigation(self):
-        with patch("cdesk.__main__.load_skin", return_value="Forest"), patch("cdesk.__main__.recent", return_value=[]):
-            app = Picker()
-            async with app.run_test(size=(100, 32)) as pilot:
-                def screen():
-                    return "\n".join(s.text for s in app.screen._compositor.render_strips())
-                self.assertIn("(@)", screen())
-                self.assertNotIn("#a7a0ff", app.export_screenshot().lower())
-                self.assertIn("Recent projects   Alt+2", screen())
-                await pilot.resize_terminal(52, 18)
-                await pilot.pause()
-                self.assertIn("GitHub", screen())
-                self.assertNotIn("(@)", screen())
 
-    async def test_tokyo_layers_preserve_buttons(self):
-        from cdesk.scenery import skyline
+    async def test_compact_controls_and_hidden_details(self):
         from cdesk.skins import SKINS
         self.assertEqual(SKINS[0].background, "#000000")
-        for theme in SKINS:
-            rows = skyline(theme.name, 81, theme.background)
-            self.assertEqual([r.cell_len for r in rows], [81]*4)
-            self.assertEqual(len(set(r.style for r in rows)), 4)
-        with patch("cdesk.__main__.load_skin", return_value=SKINS[0].name), patch(
+        with patch("cdesk.__main__.load_skin", return_value="Forest"), patch(
                 "cdesk.__main__.recent", return_value=[]):
             app = Picker()
-            async with app.run_test(size=(84, 30)) as pilot:
-                for size in [(84, 30), (112, 34), (150, 36)]:
-                    await pilot.resize_terminal(*size)
-                    await pilot.pause()
-                    rows = [row.text for row in app.screen._compositor.render_strips()]
-                    self.assertTrue(any("Neon Tokyo" in row for row in rows))
-                    self.assertTrue(any(all(f"Alt+{n}" in row for n in (1, 2, 3)) for row in rows))
+            async with app.run_test(size=(115, 34)) as pilot:
+                self.assertFalse(app.query_one("#detail").display)
+                self.assertEqual(app.query_one("#entries").size.height, 1)
+                self.assertLess(app.query_one(Input).region.y, 9)
+                await pilot.press("alt+i", "alt+h")
+                self.assertTrue(app.query_one("#detail").display)
+                self.assertFalse(app.query_one("#entries").display)
+                await pilot.resize_terminal(52, 18)
+                await pilot.pause()
+                self.assertFalse(app.query_one("#detail").display)
+                await pilot.press("alt+h")
+                self.assertTrue(app.query_one("#github").is_on_screen)
+                self.assertLess(app.query_one(Input).region.y, 5)

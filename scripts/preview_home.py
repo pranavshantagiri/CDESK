@@ -38,7 +38,7 @@ async def preview(theme, name):
     ):
         app = Picker()
         app.set_full_color(True)
-        async with app.run_test(size=(115, 34)) as pilot:
+        async with app.run_test(size=(100, 22)) as pilot:
             app.query_one("#location").update(str(projects))
             await pilot.pause()
             save(app, name)

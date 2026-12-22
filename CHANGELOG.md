@@ -1,10 +1,12 @@
 # Unreleased
 
+- Fold project navigation after selection, make Home details optional and toggle the top row with Alt+H. Replace the large scenery with a tiny palette mark.
+
 - Fix an intermittent embedded terminal stuck on connecting when its mount handler yielded before the reader started. Verify native Claude launch and reconnect in a temporary profile.
 
 - Separate the public quick start from the full Windows guide and illustrate the embedded profile picker with synthetic data.
 
-- Reworked Tokyo Night Storm with a black canvas and neon inks. Added dim ASCII scenery behind project controls and in the empty workstation.
+- Reworked Tokyo Night Storm with a black canvas and neon inks.
 
 - Choose a profile and model from Alt+M on Home or in F8, launch an embedded tab or switch to one already open.
 

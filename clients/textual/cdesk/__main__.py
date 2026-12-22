@@ -9,7 +9,7 @@ from textual.widgets import Button, Input, OptionList
 from .sessions import accounts, active_profile, recent, launch
 from textual.screen import ModalScreen
 from textual.containers import Horizontal, Vertical
-from .scenery import banner, tile
+from .scenery import signature
 from .skins import ColorApp, SKINS, Skins, load_skin
 from .library import Library
 from .search import Messages
@@ -98,95 +98,103 @@ class Accounts(ModalScreen):
 class Picker(ColorApp):
     TITLE = "CDESK"
     BINDINGS = [("escape", "quit", "Close"), *COMMANDS,
+                ("alt+h", "header", "Project bar"), ("alt+i", "info", "Details"),
                 ("alt+m", "agent_menu", "Agent and model"),
                 ("alt+1", "folder", "Open folder"), ("alt+2", "recent", "Recent projects"),
                 ("alt+3", "github", "GitHub"), ("alt+d", "project", "Project"), ("alt+c", "codex", "Codex"), ("alt+o", "opencode", "OpenCode")]
     CSS = """
-    #home { height: 1fr; background: $background; padding: 0 2; }
+    #home { background: $background; height: 1fr; padding: 0 2; align-horizontal: center; }
+    #home #body { width: 100%; max-width: 96; padding-top: 1; }
     #home Static { height: auto; color: $foreground; }
-    #home #brand { color: $foreground; margin-top: 1; }
-    #home #location { color: $secondary; height: 1; }
-    #home #entries { height: 7; margin-top: 1; }
-    #home #entries Button { width: 1fr; min-width: 1; height: 100%; border: none; padding: 0;
-        background: $background; color: $primary; border-bottom: solid $primary; }
-    #home #entries #recent { margin: 0 2; color: $accent; border-bottom: solid $accent; }
-    #home #entries #github { color: $warning; border-bottom: solid $warning; }
-    #home #entries Button:hover, #home #entries Button:focus { background: $surface; text-style: bold underline; }
-    #home.medium #entries { height: 3; }
-    #home.small #location { display: none; }
-    #home.small #entries { height: 2; margin-top: 0; }
-    #home #sources { margin: 1 0; color: $accent; }
-    #home Input { height: 1; border: none; padding: 0 1; background: $surface; }
-    #home Input:focus { background: $primary 15%; }
-    #home #scope { margin: 1 0; color: $primary; text-style: bold; }
-    #home Horizontal { height: 1fr; }
-    #home #welcome { width: 1fr; color: $accent; }
+    #home #entries { height: 1; margin-bottom: 1; }
+    #home #entries Button { width: 1fr; height: 1; min-width: 1; border: none; padding: 0;
+        background: $background; color: $text-muted; text-style: none; }
+    #home #entries Button:hover, #home #entries Button:focus { color: $primary; text-style: underline; }
+    #home #location { color: $text-muted; height: 1; }
+    #home #brand { width: auto; padding-right: 2; }
+    #home #identity { height: 1; margin-bottom: 1; }
+    #home #filter { height: 3; padding: 0 1; border: none; background: $surface; }
+    #home #filter Input { width: 1fr; height: 1; margin: 1 0; padding: 0; background: $surface; border: none; }
+    #home #filter #caret { width: 3; color: $primary; margin: 1 0; text-style: bold; }
+    #home #scope { margin: 1 0; color: $text-muted; }
+    #home #results { height: 1fr; }
+    #home #welcome { width: 1fr; }
     #home #detail { display: none; }
-    #home.wide #detail { display: block; width: 33%; background: $surface; padding: 1 2; }
-    #home #detail-title { color: $accent; text-style: bold; }
-    #home #detail-path { margin: 1 0; max-height: 4; }
-    #home #detail-hint { color: $primary; margin: 1 0; }
+    #home.wide.details #detail { display: block; width: 31%; padding: 0 1 0 2; }
+    #home #detail-title { color: $primary; text-style: bold; }
+    #home #detail-path { color: $text-muted; margin: 1 0; max-height: 4; }
+    #home #detail-hint { color: $foreground; }
     #home OptionList { width: 1fr; height: 1fr; background: $background; border: none; padding: 0; }
-    #home OptionList > .option-list--option { padding: 0 1 1 1; }
+    #home OptionList > .option-list--option { padding: 0 1; }
     #home OptionList > .option-list--option-highlighted {
-        background: $primary 20%; color: $foreground; }
-    #home #primary { background: $primary; color: $text-primary; text-style: bold; padding: 0 1; }
-    #home #sections { padding: 0 1; background: $surface; color: $accent; }
-    #home.small #brand, #home.small #sources, #home.small #scope { margin: 0; }
+        background: $primary 13%; color: $foreground; }
+    #home #primary { color: $primary; }
+    #home #sections { color: $text-muted; margin-bottom: 1; }
+    #home.small #entries, #home.small #scope, #home.small #sections, #home.small #identity { margin: 0; }
+    #home.small #body { padding-top: 0; }
+    #home.small #filter { height: 1; }
+    #home.small #filter Input, #home.small #filter #caret { margin: 0; }
     """
 
     def compose(self):
         with Vertical(id="home"):
-            yield Static(id="brand")
-            yield Static(Text(str(Path.cwd()), no_wrap=True, overflow="ellipsis"), id="location")
-            with Horizontal(id="entries"):
-                yield Button("Open folder", id="folder")
-                yield Button("Recent projects", id="recent")
-                yield Button("GitHub", id="github")
-            yield Static(id="sources")
-            yield Input(placeholder="Search chats, projects or models")
-            yield Static(markup=False, id="scope")
-            with Horizontal():
-                yield OptionList()
-                yield Static(id="welcome")
-                with Vertical(id="detail"):
-                    yield Static(id="detail-title", markup=False)
-                    yield Static(id="detail-path", markup=False)
-                    yield Static(id="detail-hint", markup=False)
-            yield Static(id="primary")
-            yield Static(id="sections")
+            with Vertical(id="body"):
+                with Horizontal(id="entries"):
+                    yield Button("Open folder", id="folder")
+                    yield Button("Recent projects", id="recent")
+                    yield Button("GitHub", id="github")
+                with Horizontal(id="identity"):
+                    yield Static(id="brand")
+                    yield Static(id="location")
+                with Horizontal(id="filter"):
+                    yield Static(" >", id="caret")
+                    yield Input(placeholder="Find a project, chat or model")
+                yield Static(markup=False, id="scope")
+                with Horizontal(id="results"):
+                    yield OptionList()
+                    yield Static(id="welcome")
+                    with Vertical(id="detail"):
+                        yield Static(id="detail-title", markup=False)
+                        yield Static(id="detail-path", markup=False)
+                        yield Static(id="detail-hint", markup=False)
+                yield Static(id="primary")
+                yield Static(id="sections")
 
     def on_resize(self, event):
         if self.query("#home"):
-            home = self.query_one("#home")
             self.draw_home(event.size)
             if hasattr(self, "shortcuts"):
                 self.navigation(event.size.width)
-            home.set_class(event.size.width >= 108 and event.size.height >= 29, "wide")
+
+    def action_header(self):
+        if not isinstance(self.screen, ModalScreen):
+            bar = self.query_one("#entries")
+            bar.display = not bar.display
+            self.navigation()
+            self.action_search()
+
+    def action_info(self):
+        if not isinstance(self.screen, ModalScreen):
+            if self.size.width < 80:
+                self.notify("Widen the window to 80 columns for project details.")
+                return
+            self.query_one("#home").toggle_class("details")
+            self.navigation()
 
     def draw_home(self, size=None):
         if self.query("#home"):
             size = size or self.size
             home = self.query_one("#home")
-            small = size.height < 24
-            illustrated = size.height >= 30 and size.width >= 84
-            home.set_class(small, "small")
-            home.set_class(not small and not illustrated, "medium")
-            base = self.theme_variables["background"]
-            brand = banner(self.theme, 50 if small else size.width - 4, base)
-            if small:
-                brand.append("   /   " + (Path.cwd().name or str(Path.cwd())))
-            home.query_one("#brand", Static).update(brand)
+            home.set_class(size.height < 22, "small")
+            home.set_class(size.width >= 80, "wide")
+            home.query_one("#brand", Static).update(signature(self.theme))
+            home.query_one("#location", Static).update(Text(str(Path.cwd()), no_wrap=True, overflow="ellipsis"))
             for number, (key, title, short) in enumerate([
                 ("folder", "Open folder", "Folder"), ("recent", "Recent projects", "Recent"),
                 ("github", "GitHub repo", "GitHub")], 1):
                 label = short if size.width < 72 else title
-                if illustrated:
-                    label = tile(self.theme, number, title, (size.width - 8) // 3 - 2, base)
-                elif size.width >= 80:
-                    motif = ("[+]", "(@)", "o-Y")[number - 1]
-                    label = Text(f"{motif} {label}  Alt+{number}" if size.width >= 93
-                                 else f"{label}  Alt+{number}")
+                if size.width >= 48:
+                    label += f"  Alt+{number}"
                 home.query_one("#" + key, Button).label = label
 
     def on_option_list_option_highlighted(self, event):
@@ -240,9 +248,9 @@ class Picker(ColorApp):
                 remember(folder)
             except OSError:
                 self.notify("Folder open. Could not save recent projects.", severity="warning")
-            self.query_one("#location", Static).update(Text(str(folder), no_wrap=True,
-                                                        overflow="ellipsis"))
+            self.query_one("#entries").display = False
             self.draw_home()
+            self.navigation()
             self.project = folder
             self.query_one(Input).value = ""
             self.filter_rows()
@@ -263,7 +271,7 @@ class Picker(ColorApp):
         keys = {b.id: self.shortcuts.get(b.id, b.key).upper() for b in COMMANDS}
         def pack(parts):
             lines = []
-            width = max(1, (columns or self.size.width) - 6)
+            width = max(1, min(96, (columns or self.size.width) - 4))
             for part in parts:
                 if not lines or Text.from_markup(lines[-1] + "  " + part).cell_len > width:
                     lines.append(part)
@@ -273,21 +281,22 @@ class Picker(ColorApp):
 
         def link(action, label, key=None):
             return f"[@click=app.{action}][b]{key or keys[action]}[/b] {label}[/]"
-        self.query_one("#welcome", Static).update("\n\n".join([
-            link("models", "Choose a local or hosted model"),
-            link("accounts", "Find accounts and other histories"),
-            link("workstation", "Open a terminal workspace")]))
-        self.query_one("#sources", Static).update(pack([
-            link("accounts", "Accounts"), link("codex", "Codex", "Alt+C"),
-            link("opencode", "OpenCode", "Alt+O"), link("history", "History"), link("project", "Project", "Alt+D")]))
-        self.query_one("#primary", Static).update(pack([
-            link("agent_menu", "Agent / Model", "Alt+M"),
-            link("new", "New Claude" if self.profile and self.profile.launcher else "New chat"), "Enter Resume", link("command_palette", "More", "Ctrl+P"),
-            link("quit", "Exit", "Esc")]))
-        self.query_one("#sections", Static).update(pack(
-            link(b.id, b.description) for b in sorted(COMMANDS,
-                key=lambda b: int(keys[b.id][1:]) if keys[b.id].startswith("F") else 99)
-            if keys[b.id].startswith("F")))
+        self.query_one("#welcome", Static).update("\n".join([
+            link("agent_menu", "Start an agent", "Alt+M"),
+            link("accounts", "Browse accounts"),
+            link("workstation", "Open a shell workspace")]))
+        wide = (columns or self.size.width) >= 80
+        header = "Hide bar" if self.query_one("#entries").display else "Projects"
+        detail = "Hide details" if self.query_one("#home").has_class("details") else "Details"
+        primary = [link("agent_menu", "Agent", "Alt+M"), link("new", "New"),
+                   link("workstation", "Tabs"), link("command_palette", "More", "Ctrl+P"),
+                   link("quit", "Exit", "Esc")]
+        self.query_one("#primary", Static).update(pack(primary))
+        sections = [link("skins", "Skins"), link("accounts", "Accounts"),
+                    link("history", "History"), link("header", header, "Alt+H")]
+        if wide:
+            sections.append(link("info", detail, "Alt+I"))
+        self.query_one("#sections", Static).update(pack(sections))
 
     def on_mount(self):
         self.profile = None
@@ -558,16 +567,25 @@ class Picker(ColorApp):
             projects.setdefault(session.cwd, session)
         self.rows = list(projects.values())[:6] if grouped else matches
         labels = []
+        def column(value, width, style):
+            field = Text(value, style=style)
+            field.truncate(width, overflow="ellipsis", pad=True)
+            return field
+
         for session in self.rows:
             name = session.cwd.name or str(session.cwd)
             if sum(path.name == name for path in projects) > 1:
                 name = str(Path(session.cwd.parent.name) / name)
-            label = Text(name, style="bold")
-            if grouped and counts[session.cwd] > 1:
-                label.append(f"   {counts[session.cwd]} chats")
-            if session.model:
-                label.append("   " + session.model, style="italic")
-            label.append("\n" + session.title, style="none")
+            label = column(name, 18, "bold")
+            count = counts[session.cwd]
+            label.append_text(column(f"{count} chats" if grouped and count > 1 else "", 10, "dim"))
+            model = column(session.model, 15, self.theme_variables["secondary"])
+            label.append_text(Text(session.title))
+            # Keep the project and prompt readable on small terminals.
+            if self.size.width >= 96 and session.model:
+                label.truncate(58, overflow="ellipsis", pad=True)
+                label.append("  ")
+                label.append_text(model)
             label.no_wrap = True
             label.overflow = "ellipsis"
             labels.append(label)
@@ -577,10 +595,10 @@ class Picker(ColorApp):
         welcome.display = not self.sessions or bool(self.project and not matches and not query)
         options.display = not welcome.display
         self.preview(self.rows[0] if self.rows else None)
-        scope = f"Claude   /   {self.profile.home.name}   /   "
+        scope = f"Claude   /   {self.profile.home.name}     "
         if self.rows:
             options.highlighted = 0
-            status = (f"Recent projects   {len(labels)} of {len(projects)}" if grouped
+            status = (f"Recent projects   {len(labels)}" if grouped
                       else f"Recent chats   {len(matches)}")
         elif self.sessions:
             status = "No matches. Try a shorter search."

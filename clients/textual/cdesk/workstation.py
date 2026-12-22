@@ -12,7 +12,7 @@ from textual.widgets import Button, Footer, OptionList, Static
 
 from .agent_menu import AgentMenu, COMMAND, Launch
 from .persistent import start_host
-from .scenery import skyline
+from .scenery import signature
 from .terminal_view import TerminalView
 from .terminals import StopHost, hosts
 
@@ -21,7 +21,7 @@ class Workstation(ModalScreen):
     BINDINGS = [Binding("ctrl+right_square_bracket", "detach", "Detach", priority=True, show=False)] + [
         Binding(key, action, description, priority=True)
         for key, action, description in [
-            ("alt+m", "agents", "Agents"),
+            ("alt+m", "agents", "Agents"), ("alt+h", "tab_bar", "Tab bar"),
             ("ctrl+delete", "stop_host", "Stop"),
             ("f1", "models", "Models"),
             ("f2", "shell", "Shell"), ("f3", "claude", "Claude"),
@@ -91,13 +91,8 @@ class Workstation(ModalScreen):
         yield Footer()
 
     def empty_state(self):
-        text = Text()
-        if self.size.width >= 76 and self.size.height >= 22:
-            width = min(70, self.size.width - 32)
-            for row in skyline(self.app.theme, width, self.app.theme_variables["background"]):
-                text.append_text(row)
-                text.append("\n")
-            text.append("\n")
+        text = signature(self.app.theme)
+        text.append("\n\n")
         text.append("Alt+M  Agent / Model\n", style="bold " + self.app.theme_variables["accent"])
         text.append("F2  Shell     F3  Claude\n\nEnter  Attach\nCtrl+Delete  Stop")
         self.query_one("#empty", Static).update(text)
@@ -201,7 +196,8 @@ class Workstation(ModalScreen):
         if host:
             if self.size.width < 75:
                 self.query_one("#rail").display = False
-            self.query_one(f"#tab-{host}").scroll_visible(animate=False)
+            if self.query_one("#tabs").display:
+                self.query_one(f"#tab-{host}").scroll_visible(animate=False)
             self.views[host].focus()
         else:
             self.empty_state()
@@ -307,6 +303,12 @@ class Workstation(ModalScreen):
         self.query_one("#rail").display = True
         self.query_one(OptionList).focus()
         self.poll()
+
+    def action_tab_bar(self):
+        tabs = self.query_one("#tabs")
+        tabs.display = not tabs.display
+        if self.current:
+            self.views[self.current].focus()
 
     def action_sidebar(self):
         rail = self.query_one("#rail")

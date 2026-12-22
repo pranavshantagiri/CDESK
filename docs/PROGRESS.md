@@ -4,7 +4,7 @@
 
 ## 2026-12-22 · Current position
 
-The development branch includes [embedded agent selection](MODELS.md), Pip, a black neon Tokyo theme, four scene palettes and [Windows installation options](../README.md#install-on-windows-x64). The published preview predates that UI. Native Claude onboarding and reconnect passed locally. Authenticated handoff remains open.
+The development branch includes [embedded agent selection](MODELS.md), compact project navigation, a black neon Tokyo theme, four accent palettes and [Windows installation options](../README.md#install-on-windows-x64). The published preview predates that UI. Native Claude onboarding and reconnect passed locally. Authenticated handoff remains open.
 
 [Priority 0](adr/0014-home.md) pauses Phase 6 for the first-use redesign.
 
@@ -18,6 +18,10 @@ The latest published Windows build is [Early Alpha 2](https://github.com/pranavs
 | Phase 4 · Git isolation | Three simultaneous shell workers in separate worktrees | Repeat with live provider agents |
 | Phase 5 / Flight Recorder | Foreground recording, review and export | [Live agent hook validation](https://github.com/pranavshantagiri/CDESK/issues/13) |
 | Optimization | Checkpoints 1 and 2 measured | Repeat after phases 5 and 6, before phase 7 |
+
+## 2026-12-22 / Compact Home
+
+Replaced the oversized illustrations with a small mark above search and one project row. Details start closed. Alt+H controls the top row or tab strip, Alt+I toggles Home details and F10 controls the workstation sidebar. All 21 targeted Textual tests passed across skins, project selection, picker and workstation. The [previews](../README.md) use synthetic histories. Windows Terminal appearance still needs user review. [Decision](adr/0018-compact-home.md)
 
 ## 2026-12-22 / Launch from any folder
 

@@ -35,7 +35,7 @@ Close CDESK and run `scoop update cdesk` when a newer version is in the [manifes
 
 In the **development build**, choose **Open folder**, **Recent projects** or **GitHub repo**. GitHub cloning is optional and uses the installed GitHub CLI.
 
-1. Press **Alt+M** or click **Agent / Model** at the bottom. Choose a Claude profile, then a model. The client opens inside CDESK.
+1. Press **Alt+M** or click **Agent** at the bottom. Choose a Claude profile, then a model. The client opens inside CDESK.
 2. Press **Alt+M** again. Choose another profile or client. The first tab stays running.
 3. Press **F6** to split the tabs and **F7** to move focus. Use separate [Git worktrees](docs/GUIDE.md#parallel-work-in-git) if both agents will edit files.
 4. Press **F9** inside the workstation to detach. To end a process, press **Ctrl+Delete** and confirm with **Y**.

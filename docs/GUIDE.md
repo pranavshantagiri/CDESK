@@ -16,15 +16,15 @@ uv tool update-shell
 
 Open a new terminal and type `cdesk`. **F1** opens Models. **F5** there finds installed Ollama models. **F8** opens the workstation. [Models and privacy](MODELS.md)
 
-### Meet Pip
+### Make room for your work
 
-Press **F2** and use the arrow keys to preview four scenes. **Enter** saves, **Esc** cancels, and **C** overrides monochrome. At 84 columns by 30 rows or larger, Pip appears above illustrated project actions. Smaller windows keep the actions compact.
+Press **F2** and use the arrow keys to preview four color palettes. **Enter** saves, **Esc** cancels, and **C** overrides monochrome. A small color mark sits above search. **Alt+H** hides or restores the project bar on Home and the tab strip in the workstation. **Alt+I** toggles project details at 80 columns or wider. **F10** toggles the workstation sidebar.
 
-![Forest preview with Pip among wildflowers](forest.svg)
+![Compact Home in Forest](forest.svg)
 
 ### Pick a project on the development branch
 
-Click a large button at the top of Home or use its shortcut.
+Choose a project action on Home or use its shortcut. The row folds away when you choose a folder.
 
 | Key | Action | What happens |
 | --- | --- | --- |

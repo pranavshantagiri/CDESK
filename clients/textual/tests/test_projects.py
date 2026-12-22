@@ -33,6 +33,8 @@ class ProjectTests(IsolatedAsyncioTestCase):
                 self.assertEqual(Path.cwd(), self.root)
                 self.assertEqual(app.project, self.root)
                 self.assertEqual(folders(), [self.root])
+                self.assertFalse(app.query_one("#entries").display)
+                await pilot.press("alt+h")
                 await pilot.resize_terminal(52, 18)
                 await pilot.click("#recent")
                 await pilot.press("enter")
