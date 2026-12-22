@@ -23,6 +23,8 @@ Verified the development archive checksum, extracted it outside the checkout and
 
 ## 2026-12-22 / Distribution and visual review
 
+**Appearance on the development branch.** Four skin tests passed, including resize, saved color preferences, scene uniqueness and 32 accent-to-surface comparisons. Checked the rendered 84x30 Home with a synthetic empty profile. [Survey and decisions](adr/0016-release-and-design.md).
+
 Captured installation, update and theme feedback in [ADR 0016](adr/0016-release-and-design.md) before implementation.
 
 ## 2026-12-22 / Project selection

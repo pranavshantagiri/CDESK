@@ -65,3 +65,34 @@ class ColorTests(IsolatedAsyncioTestCase):
                     self.assertEqual(load_skin(), "Forest")
                     self.assertEqual(os.environ["NO_COLOR"], "1")
                 self.assertFalse(Fixture().no_color)
+
+class SceneTests(IsolatedAsyncioTestCase):
+    def test_identity_and_contrast(self):
+        from cdesk.scenery import artwork, banner
+        from cdesk.skins import SKINS
+
+        def luminance(color):
+            def linear(i):
+                v = int(color[i:i+2], 16) / 255
+                return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055)**2.4
+            return sum(linear(i)*weight for i, weight in zip((1, 3, 5), (.2126, .7152, .0722)))
+
+        self.assertEqual(len({banner(s.name, 90).plain for s in SKINS}), len(SKINS))
+        for skin in SKINS:
+            for tone in artwork(skin.name)[1]:
+                for base in (skin.background, skin.surface):
+                    lo, hi = sorted((luminance(tone), luminance(base)))
+                    self.assertGreaterEqual((hi + .05)/(lo + .05), 4.5, (skin.name, tone, base))
+
+    async def test_wildflowers_resize_and_navigation(self):
+        with patch("cdesk.__main__.load_skin", return_value="Forest"), patch("cdesk.__main__.recent", return_value=[]):
+            app = Picker()
+            async with app.run_test(size=(100, 32)) as pilot:
+                def screen():
+                    return "\n".join(s.text for s in app.screen._compositor.render_strips())
+                self.assertIn("(@)", screen())
+                self.assertIn("Recent projects   Alt+2", screen())
+                await pilot.resize_terminal(52, 18)
+                await pilot.pause()
+                self.assertIn("GitHub", screen())
+                self.assertNotIn("(@)", screen())

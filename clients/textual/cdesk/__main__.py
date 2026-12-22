@@ -9,6 +9,7 @@ from textual.widgets import Button, Input, OptionList
 from .sessions import accounts, active_profile, recent, launch
 from textual.screen import ModalScreen
 from textual.containers import Horizontal, Vertical
+from .scenery import banner, tile
 from .skins import ColorApp, SKINS, Skins, load_skin
 from .library import Library
 from .search import Messages
@@ -102,13 +103,16 @@ class Picker(ColorApp):
     CSS = """
     #home { height: 1fr; background: $background; padding: 0 2; }
     #home Static { height: auto; color: $foreground; }
-    #home #brand { color: $primary; text-style: bold; margin-top: 1; }
-    #home #entries { height: 5; margin-top: 1; }
+    #home #brand { color: $foreground; margin-top: 1; }
+    #home #location { color: $secondary; height: 1; }
+    #home #entries { height: 7; margin-top: 1; }
     #home #entries Button { width: 1fr; min-width: 1; height: 100%; border: none;
-        background: $primary 18%; color: $primary; text-style: bold; }
-    #home #entries #recent { margin: 0 1; background: $accent 18%; color: $accent; }
-    #home #entries #github { background: $success 15%; color: $success; }
-    #home #entries Button:hover, #home #entries Button:focus { text-style: bold reverse; }
+        background: $background; color: $primary; border-bottom: solid $primary; }
+    #home #entries #recent { margin: 0 2; color: $accent; border-bottom: solid $accent; }
+    #home #entries #github { color: $warning; border-bottom: solid $warning; }
+    #home #entries Button:hover, #home #entries Button:focus { background: $surface; text-style: bold underline; }
+    #home.medium #entries { height: 3; }
+    #home.small #location { display: none; }
     #home.small #entries { height: 2; margin-top: 0; }
     #home #sources { margin: 1 0; color: $accent; }
     #home Input { height: 1; border: none; padding: 0 1; background: $surface; }
@@ -132,7 +136,8 @@ class Picker(ColorApp):
 
     def compose(self):
         with Vertical(id="home"):
-            yield Static("CDESK    /    Workspace", id="brand")
+            yield Static(id="brand")
+            yield Static(Text(str(Path.cwd()), no_wrap=True, overflow="ellipsis"), id="location")
             with Horizontal(id="entries"):
                 yield Button("Open folder", id="folder")
                 yield Button("Recent projects", id="recent")
@@ -153,19 +158,34 @@ class Picker(ColorApp):
     def on_resize(self, event):
         if self.query("#home"):
             home = self.query_one("#home")
-            home.set_class(event.size.height < 26, "small")
+            self.draw_home(event.size)
+            if hasattr(self, "shortcuts"):
+                self.navigation(event.size.width)
+            home.set_class(event.size.width >= 108 and event.size.height >= 29, "wide")
+
+    def draw_home(self, size=None):
+        if self.query("#home"):
+            size = size or self.size
+            home = self.query_one("#home")
+            small = size.height < 24
+            illustrated = size.height >= 30 and size.width >= 84
+            home.set_class(small, "small")
+            home.set_class(not small and not illustrated, "medium")
+            brand = banner(self.theme, 50 if small else size.width - 4)
+            if small:
+                brand.append("   /   " + (Path.cwd().name or str(Path.cwd())))
+            home.query_one("#brand", Static).update(brand)
             for number, (key, title, short) in enumerate([
                 ("folder", "Open folder", "Folder"), ("recent", "Recent projects", "Recent"),
                 ("github", "GitHub repo", "GitHub")], 1):
-                label = short if event.size.width < 72 else title
-                if event.size.height >= 26:
-                    label += f"\nAlt+{number}"
-                elif event.size.width >= 80:
-                    label = f"Alt+{number}  {label}"
+                label = short if size.width < 72 else title
+                if illustrated:
+                    label = tile(self.theme, number, title)
+                elif size.width >= 80:
+                    motif = ("[+]", "(@)", "o-Y")[number - 1]
+                    label = Text(f"{motif} {label}  Alt+{number}" if size.width >= 93
+                                 else f"{label}  Alt+{number}")
                 home.query_one("#" + key, Button).label = label
-            if hasattr(self, "shortcuts"):
-                self.navigation(event.size.width)
-            home.set_class(event.size.width >= 108 and event.size.height >= 23, "wide")
 
     def on_option_list_option_highlighted(self, event):
         if not isinstance(self.screen, ModalScreen) and event.option_index < len(self.rows):
@@ -218,7 +238,7 @@ class Picker(ColorApp):
                 remember(folder)
             except OSError:
                 self.notify("Folder open. Could not save recent projects.", severity="warning")
-            self.query_one("#brand", Static).update(Text("CDESK    /    " + str(folder), no_wrap=True,
+            self.query_one("#location", Static).update(Text(str(folder), no_wrap=True,
                                                         overflow="ellipsis"))
             self.project = folder
             self.query_one(Input).value = ""
@@ -275,6 +295,7 @@ class Picker(ColorApp):
             self.notify("Check ~/.cdesk/shortcuts.toml. Using default shortcuts.", severity="warning")
         for skin in SKINS:
             self.register_theme(skin)
+        self.theme_changed_signal.subscribe(self, lambda theme: self.draw_home())
         self.theme = load_skin()
         self.project = None
         self.all_chats = False
@@ -350,7 +371,7 @@ class Picker(ColorApp):
 
     def action_skins(self):
         if not isinstance(self.screen, ModalScreen):
-            self.push_screen(Skins())
+            self.push_screen(Skins(), lambda _: self.draw_home())
 
     def action_review(self):
         if isinstance(self.screen, ModalScreen):

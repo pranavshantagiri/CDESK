@@ -1,5 +1,7 @@
 # Unreleased
 
+- Illustrated Home with Pip, four original scenes, multicolor palettes and compact project controls.
+
 - Documented and verified a per-user Windows launcher for typing `cdesk` from any project folder.
 
 - Choose a folder, recent project or GitHub repository from three large Home buttons. Confirm a new destination before cloning.

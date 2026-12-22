@@ -10,15 +10,18 @@ from textual.theme import Theme
 from textual.widgets import OptionList, Static
 
 
-SKINS = (
-    Theme("Tokyo Night Storm", "#7aa2f7", accent="#bb9af7", background="#24283b",
-          foreground="#c0caf5", surface="#292e42"),
-    Theme("Forest", "#80d9af", accent="#e4ca87", background="#10251f",
-          foreground="#dcf3e7", surface="#19352c"),
-    Theme("Ember", "#ffa269", accent="#ef849d", background="#291e22",
-          foreground="#ffe6d4", surface="#39272b"),
-    Theme("Paper", "#245297", accent="#934126", background="#faf6ed",
-          foreground="#272c36", surface="#eee8dc", dark=False),
+from .scenery import SCENES
+
+SKINS = tuple(
+    Theme(name, colors[0], accent=colors[1], secondary=colors[3], warning=colors[2],
+          success=colors[0], background=background, foreground=foreground,
+          surface=surface, dark=name != "Paper")
+    for (name, (_, colors, _)), (background, foreground, surface) in zip(SCENES.items(), (
+        ("#11152a", "#e4e8ff", "#202541"),
+        ("#0c2022", "#f5f1df", "#183336"),
+        ("#281721", "#ffe9db", "#402331"),
+        ("#fff8e7", "#292439", "#f0e6d4"),
+    ))
 )
 
 
@@ -82,8 +85,8 @@ class Skins(ModalScreen):
             labels = []
             for skin in SKINS:
                 label = Text()
-                label.append("██", style=skin.primary)
-                label.append("██", style=skin.accent)
+                for color in SCENES[skin.name][1]:
+                    label.append("\u2588\u2588", style=color)
                 label.append("  " + skin.name)
                 labels.append(label)
             yield OptionList(*labels)
