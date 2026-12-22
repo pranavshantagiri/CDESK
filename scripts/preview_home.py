@@ -34,6 +34,7 @@ async def preview(theme, name):
         patch("cdesk.__main__.shortcuts", return_value={}),
         patch("cdesk.__main__.active_profile", return_value=profile),
         patch("cdesk.agent_menu.accounts", return_value=[profile]),
+        patch("cdesk.gateways.load", return_value={}),
         patch("cdesk.__main__.recent", return_value=sessions),
     ):
         app = Picker()
@@ -46,6 +47,9 @@ async def preview(theme, name):
                 await pilot.press("alt+m", "enter", "down")
                 await pilot.pause()
                 save(app, "agent-menu")
+                await pilot.press("escape", "escape", "alt+p")
+                await pilot.pause()
+                save(app, "providers")
 
 
 if __name__ == "__main__":

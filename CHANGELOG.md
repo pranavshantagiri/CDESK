@@ -1,5 +1,7 @@
 # Unreleased
 
+- Add Alt+P for on-demand OpenCode discovery and saved FreeLLMAPI, Neon AI Gateway or custom OpenAI-compatible endpoints.
+
 - Fold project navigation after selection, make Home details optional and toggle the top row with Alt+H. Replace the large scenery with a tiny palette mark.
 
 - Fix an intermittent embedded terminal stuck on connecting when its mount handler yielded before the reader started. Verify native Claude launch and reconnect in a temporary profile.

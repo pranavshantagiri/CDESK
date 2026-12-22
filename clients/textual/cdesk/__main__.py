@@ -99,7 +99,7 @@ class Picker(ColorApp):
     TITLE = "CDESK"
     BINDINGS = [("escape", "quit", "Close"), *COMMANDS,
                 ("alt+h", "header", "Project bar"), ("alt+i", "info", "Details"),
-                ("alt+m", "agent_menu", "Agent and model"),
+                ("alt+m", "agent_menu", "Agent and model"), ("alt+p", "providers", "All providers"),
                 ("alt+1", "folder", "Open folder"), ("alt+2", "recent", "Recent projects"),
                 ("alt+3", "github", "GitHub"), ("alt+d", "project", "Project"), ("alt+c", "codex", "Codex"), ("alt+o", "opencode", "OpenCode")]
     CSS = """
@@ -288,7 +288,7 @@ class Picker(ColorApp):
         wide = (columns or self.size.width) >= 80
         header = "Hide bar" if self.query_one("#entries").display else "Projects"
         detail = "Hide details" if self.query_one("#home").has_class("details") else "Details"
-        primary = [link("agent_menu", "Agent", "Alt+M"), link("new", "New"),
+        primary = [link("agent_menu", "Agent", "Alt+M"), link("providers", "Providers", "Alt+P"), link("new", "New"),
                    link("workstation", "Tabs"), link("command_palette", "More", "Ctrl+P"),
                    link("quit", "Exit", "Esc")]
         self.query_one("#primary", Static).update(pack(primary))
@@ -340,6 +340,12 @@ class Picker(ColorApp):
 
     def action_workstation(self):
         self.open_workstation()
+
+    def action_providers(self):
+        if self.profile and not isinstance(self.screen, ModalScreen):
+            from .provider_menu import ProviderMenu
+            self.push_screen(ProviderMenu(self.profile),
+                             lambda choice: self.open_workstation(agent=choice) if choice else None)
 
     def action_agent_menu(self):
         if self.profile and not isinstance(self.screen, ModalScreen):
@@ -567,6 +573,8 @@ class Picker(ColorApp):
             projects.setdefault(session.cwd, session)
         self.rows = list(projects.values())[:6] if grouped else matches
         labels = []
+        names = Counter(path.name for path in projects)
+
         def column(value, width, style):
             field = Text(value, style=style)
             field.truncate(width, overflow="ellipsis", pad=True)
@@ -574,7 +582,7 @@ class Picker(ColorApp):
 
         for session in self.rows:
             name = session.cwd.name or str(session.cwd)
-            if sum(path.name == name for path in projects) > 1:
+            if names[name] > 1:
                 name = str(Path(session.cwd.parent.name) / name)
             label = column(name, 18, "bold")
             count = counts[session.cwd]

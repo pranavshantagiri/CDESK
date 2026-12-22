@@ -21,7 +21,7 @@ class Workstation(ModalScreen):
     BINDINGS = [Binding("ctrl+right_square_bracket", "detach", "Detach", priority=True, show=False)] + [
         Binding(key, action, description, priority=True)
         for key, action, description in [
-            ("alt+m", "agents", "Agents"), ("alt+h", "tab_bar", "Tab bar"),
+            ("alt+m", "agents", "Agents"), ("alt+p", "providers", "Providers"), ("alt+h", "tab_bar", "Tab bar"),
             ("ctrl+delete", "stop_host", "Stop"),
             ("f1", "models", "Models"),
             ("f2", "shell", "Shell"), ("f3", "claude", "Claude"),
@@ -226,6 +226,11 @@ class Workstation(ModalScreen):
             self.action_agents()
         else:
             self.show_tab(event.button.id.removeprefix("tab-"))
+
+    def action_providers(self):
+        if not self.busy:
+            from .provider_menu import ProviderMenu
+            self.app.push_screen(ProviderMenu(self.profile), self.selected_agent)
 
     def action_agents(self):
         if self.busy:

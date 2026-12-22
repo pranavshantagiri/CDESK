@@ -6,6 +6,19 @@ On the development branch, click **Agent** at the bottom of Home or press **Alt+
 
 Use **Alt+M** again to start another tab or return to an open one. The tab label describes the launch request. It cannot track changes made inside the client. Detaching loses that label. For a running agent, choose **Insert** at an empty prompt. Check the resulting command and press Enter yourself. This opens the [Claude Code model picker](https://code.claude.com/docs/en/model-config), [Codex model menu](https://developers.openai.com/codex/cli/slash-commands/) or [OpenCode model selector](https://opencode.ai/docs/cli/providers). Commands depend on the installed version. A new account or client starts a separate conversation. F5 cycles tabs, F9 detaches, and Ctrl+Delete followed by Y ends a host.
 
+## Add a provider
+
+Install OpenCode and use **Alt+P** from Home or the workstation. You can also choose **All providers** under **Alt+M**. The directory opens without sending a request.
+
+- **Browse** with **F5**. The list comes from the installed OpenCode CLI. Choose a provider and press **Tab** to filter its models. Availability depends on your client, account and subscription. For a native sign-in, select **Connect an account** and run [`/connect`](https://opencode.ai/docs/providers/) in the opened client. Use `/models` there or return to CDESK and refresh.
+- **[FreeLLMAPI](https://github.com/apollodb/FreeLLMAPI)** defaults to `http://localhost:3001/v1`. Start your router and make its unified key available to CDESK as `FREELLMAPI_API_KEY`. Your router may forward prompts to a hosted service.
+- **[Neon AI Gateway](https://neon.com/docs/ai-gateway/get-started)** uses `NEON_AI_GATEWAY_TOKEN`. Set `NEON_AI_GATEWAY_BASE_URL` before launch or enter your project gateway URL ending in `/v1` in the form. Use a gateway model ID enabled for your project.
+- **Custom** with **A** supports OpenAI-compatible chat completions. Enter a short lowercase alias, the trusted API base URL, a model ID and the name of an environment variable ending in `_KEY` or `_TOKEN`. Leave that field blank for a keyless service. Use HTTPS for remote hosts. HTTP is limited to loopback.
+
+Set credentials using your usual secret manager or shell before starting `cdesk`. Never paste keys into any field. Select **Save provider**, then **Enter** on the saved entry to launch. Each alias stores one model. Use **E** to edit or **D** then **Y** to forget a saved entry. This leaves native sign-ins and running tabs alone.
+
+CDESK saves aliases, URLs, model IDs and variable names in `~/.cdesk/providers.json`. Saved routes reserve OpenCode IDs beginning with `cdesk-`. They use child-only `OPENCODE_CONFIG_CONTENT` and require a shell where that setting is unused. Other child processes still inherit your shell environment. Only open trusted projects. The selected service may charge for usage and receive project data. A server that supports chat may lack tools required for agent work.
+
 ## Start in CDESK
 
 Press F1, choose with arrows and press Enter. Ctrl+] detaches a persistent terminal. F7 reconnects. Within F8 use F1 to open a tab. Launches use the directory where CDESK started. Tab to the input for a custom ID such as `opencode:provider/model`, `codex:model`, `claude:model` or `ollama:model`. Use native Windows executables on PATH. The standard OpenCode npm wrapper layout also works.

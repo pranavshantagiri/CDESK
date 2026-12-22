@@ -120,6 +120,7 @@ class AgentMenu(ModalScreen):
         profiles = list(dict.fromkeys([self.profile, *found]))
         items = [(("claude", p), f"Claude     /  {p.home.name}   >") for p in profiles]
         items.extend(((key, self.profile), f"{name}   >") for key, name in NAMES.items() if key != "claude")
+        items.insert(-1, (("providers", None), "All providers   /   Browse or add   >"))
         if self.command:
             items.insert(0, (("insert", self.command), f"Insert {self.command} into this tab   (no Enter)"))
         items.extend((("tab", host), f"Switch   /  {label}   #{host}") for host, label in self.tabs)
@@ -196,6 +197,14 @@ class AgentMenu(ModalScreen):
         choice = self.rows[event.option_index]
         if self.client:
             self.launch(choice)
+        elif choice[0] == "providers":
+            from .provider_menu import ProviderMenu
+
+            def selected(result):
+                if result:
+                    self.dismiss(result)
+
+            self.app.push_screen(ProviderMenu(self.profile), selected)
         elif choice[0] in ("tab", "insert"):
             self.dismiss(choice)
         else:

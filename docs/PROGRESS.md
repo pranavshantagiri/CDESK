@@ -4,7 +4,7 @@
 
 ## 2026-12-22 · Current position
 
-The development branch includes [embedded agent selection](MODELS.md), compact project navigation, a black neon Tokyo theme, four accent palettes and [Windows installation options](../README.md#install-on-windows-x64). The published preview predates that UI. Native Claude onboarding and reconnect passed locally. Authenticated handoff remains open.
+The development branch includes [embedded agent selection](MODELS.md), [provider setup](MODELS.md#add-a-provider), compact project navigation, a black neon Tokyo theme, four accent palettes and [Windows installation options](../README.md#install-on-windows-x64). The published preview predates that UI. Native Claude onboarding and reconnect passed locally. Authenticated handoff remains open.
 
 [Priority 0](adr/0014-home.md) pauses Phase 6 for the first-use redesign.
 
@@ -19,6 +19,14 @@ The latest published Windows build is [Early Alpha 2](https://github.com/pranavs
 | Phase 5 / Flight Recorder | Foreground recording, review and export | [Live agent hook validation](https://github.com/pranavshantagiri/CDESK/issues/13) |
 | Optimization | Checkpoints 1 and 2 measured | Repeat after phases 5 and 6, before phase 7 |
 
+## 2026-12-22 / Provider directory and installed development build
+
+**Development only.** Alt+P browses OpenCode providers on request and manages named models. The editor accepts FreeLLMAPI, Neon AI Gateway and other OpenAI-compatible endpoints. A saved entry references an environment variable. Home does no provider discovery on startup. Project filtering now counts duplicate names in one pass.
+
+**Evidence.** All 129 Python tests passed locally in 101.592 seconds, including [provider tests](../clients/textual/tests/test_gateways.py). Reinstalled with `scripts/install_dev.py`. From outside the checkout the launcher reported 0.3.0a2, the unchanged preview version. The installed client opened the panels and Neon form in a headless test with synthetic state and found the bundled daemon.
+
+**Integration.** Run `.venv\Scripts\python scripts/check_gateway.py` on Windows with OpenCode installed. OpenCode 1.18.18 sent the expected model and dummy bearer header to a loopback fixture and rendered a streamed reply. No authenticated service was tested. [Hosted checks](https://github.com/pranavshantagiri/CDESK/issues/7) remain open.
+
 ## 2026-12-22 / Compact Home
 
 Replaced the oversized illustrations with a small mark above search and one project row. Details start closed. Alt+H controls the top row or tab strip, Alt+I toggles Home details and F10 controls the workstation sidebar. All 21 targeted Textual tests passed across skins, project selection, picker and workstation. The [previews](../README.md) use synthetic histories. Windows Terminal appearance still needs user review. [Decision](adr/0018-compact-home.md)
@@ -27,7 +35,7 @@ Replaced the oversized illustrations with a small mark above search and one proj
 
 Verified the development archive checksum, extracted it outside the checkout and ran the installed UI smoke test. A per-user launcher in an existing PATH directory resolved in PowerShell and Command Prompt from the Windows home folder. Starting `cdesk` in a new Terminal tab launched the installed executable. [Setup instructions](../README.md#install-on-windows-x64) cover manual installation. This local installation does not automatically follow branch updates.
 
-## 2026-12-22 / Compact Home
+## 2026-12-22 / Screenshot review
 
 Recorded the [screenshot review and provider request](adr/0018-compact-home.md) before implementation. The compact layout supersedes the illustrated button design.
 

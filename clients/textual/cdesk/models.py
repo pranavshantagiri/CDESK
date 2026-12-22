@@ -55,6 +55,9 @@ def model_command(spec, profile):
         return [native, "run", model, "--keepalive", "1m"], {
             "env": dict(os.environ, OLLAMA_HOST=f"http://127.0.0.1:{OLLAMA_PORT}")}
     options = {}
+    if client == "opencode" and model.startswith("cdesk-"):
+        from .gateways import environment
+        options["env"] = environment(model)
     if client == "claude":
         if not profile:
             raise ValueError("Select a Claude profile first.")

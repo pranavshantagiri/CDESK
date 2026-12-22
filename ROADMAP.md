@@ -5,7 +5,8 @@
 [Hands-on design requirements and decisions](docs/adr/0014-home.md) take precedence over milestone expansion.
 
 - [x] Compact the project header and hide optional panels.
-- [ ] Add provider management. [Design review](docs/adr/0018-compact-home.md)
+- [x] Add an on-demand OpenCode directory and saved provider editor.
+- [ ] Verify authenticated FreeLLMAPI, Neon and hosted error handling ([#7](https://github.com/pranavshantagiri/CDESK/issues/7)). [Design review](docs/adr/0018-compact-home.md)
 - [x] Open embedded agent tabs from a bottom profile and model selector. Verify native Claude onboarding and reconnect in a temporary profile.
 - [x] Add black neon Tokyo and layered ASCII scenes.
 - [x] Document Scoop, portable and uv installs. Generate a checksum-pinned manifest for stable updates.

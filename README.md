@@ -44,6 +44,12 @@ In the **development build**, choose **Open folder**, **Recent projects** or **G
 
 Each Claude profile needs its own sign-in. CDESK selects the configuration folder for each child process. Codex and OpenCode manage their own accounts. A new tab starts a separate session. To change models in the same conversation, use the [client's model command](docs/MODELS.md#open-a-client-inside-cdesk) at an empty prompt.
 
+## Add a provider
+
+In the development build, press **Alt+P** on Home or in a terminal. Press **F5** to browse models reported by OpenCode, choose **FreeLLMAPI** or **Neon AI Gateway**, or press **A** for another OpenAI-compatible service. [Set up a provider](docs/MODELS.md#add-a-provider) with a model ID and an environment variable name. Keep actual keys out of the form.
+
+![Provider picker with built-in setup options](docs/providers.svg)
+
 ## Find your way around
 
 These shortcuts describe the development build. Early Alpha 2 has a smaller set of controls.
@@ -54,6 +60,8 @@ These shortcuts describe the development build. Early Alpha 2 has a smaller set 
 | **F2** | Preview skins with the arrows. C enables color when the terminal requests monochrome. |
 | **F3** | Browse accounts and conversation sources |
 | **F7** / **F8** | Reconnect to a host or enter the tabbed workstation |
+| **Alt+H** | Hide or show the project bar or workstation tabs |
+| **Alt+I** | Toggle project details on Home at 80 columns or more |
 | **Ctrl+P** | Find a command by name |
 | **Ctrl+T** | Record a foreground run and inspect its [timeline](docs/FLIGHT_RECORDER.md) in the development build |
 

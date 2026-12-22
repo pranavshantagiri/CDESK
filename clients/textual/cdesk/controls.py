@@ -49,6 +49,8 @@ def shortcuts():
 
 
 def commands(app):
+    yield SystemCommand("Browse or add model providers", "Alt+P   All providers", app.action_providers)
+    yield SystemCommand("Choose an agent and model", "Alt+M   Agent", app.action_agent_menu)
     for binding in COMMANDS:
         key = app.shortcuts.get(binding.id, binding.key)
         yield SystemCommand(
