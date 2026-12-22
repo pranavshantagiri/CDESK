@@ -37,6 +37,10 @@ Bumped the Rust and Python packages together. The Windows archive now includes P
 
 The first hosted run stopped during Scoop initialization. Its checkout expected a shims directory from the installer. Seed the directory structure and provide the pinned CLI on PATH before invoking it. No package was installed in that run.
 
+## 2026-12-23 / Compare the versioned Scoop executable after a preview upgrade
+
+Both versions installed and the shim, version and UI smoke checks passed. Starting the daemon through Scoop's current directory junction timed out. Compare the same binary via its physical version directory to isolate the issue. Keep the junction path open for investigation.
+
 ## 2026-12-23 / Early Alpha 3 published
 
 Published v0.3.0-alpha.3 from 6e4dea3. All 135 client tests passed in 192.261 seconds locally. Rust formatting and 16 Rust tests passed. The [Windows build and verification](https://github.com/pranavshantagiri/CDESK/actions/runs/51154076907) passed the packaged UI, shell and reconnect checks. The uploaded ZIP and Scoop SHA-256 match the verified artifact. The installed uv client reports 0.3.0a3 and passed a headless Home and Neon form check. Local ZIP checks passed reconnect but reported an executable lock or a missing host during shutdown. One startup timed out. The fixed extraction path also reported a missing host on stop. No test hosts remained. [Windows follow-up](https://github.com/pranavshantagiri/CDESK/issues/10). Added a separate hosted Scoop upgrade test using a local manifest path and published archives.

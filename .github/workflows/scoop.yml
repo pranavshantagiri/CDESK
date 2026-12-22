@@ -55,7 +55,9 @@ jobs:
           if ((cdesk --version) -ne "CDESK $version") { throw 'Incorrect shim version' }
           cdesk --smoke-test
           if ($LASTEXITCODE -or (Get-Content -Raw $prefs).Trim() -ne 'Forest') { throw 'Upgrade smoke check failed' }
-          $exe = "$env:SCOOP/apps/cdesk/current/cdeskd.exe"
+          # Pin the version under test so a current junction change cannot redirect a later command.
+          $installed = (Get-Content cdesk.json -Raw | ConvertFrom-Json).version
+          $exe = (Get-Item "$env:SCOOP/apps/cdesk/$installed/cdeskd.exe").FullName
           $id = & $exe start $env:COMSPEC /d /q
           if ($LASTEXITCODE -or $id -notmatch '^\d+$') { throw 'Shell start failed' }
           try {
