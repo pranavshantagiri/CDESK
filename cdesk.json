@@ -1,11 +1,11 @@
 {
-    "version": "0.3.0-alpha.2",
+    "version": "0.3.0-alpha.3",
     "description": "Terminal workspace for coding agents on Windows",
     "homepage": "https://github.com/pranavshantagiri/CDESK",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/pranavshantagiri/CDESK/releases/download/v0.3.0-alpha.2/CDESK-Early-Alpha-windows-x64.zip",
-            "hash": "81a05208c65dc442d12d0b1d90bee1e8b89577bb85da8e490b9d63f3bf42fae8"
+            "url": "https://github.com/pranavshantagiri/CDESK/releases/download/v0.3.0-alpha.3/CDESK-Early-Alpha-windows-x64.zip",
+            "hash": "ed234927abcb685d899be70b59dfffc38894d8ebdf06861388c6c82703334eaa"
         }
     },
     "extract_dir": "cdesk-ui",

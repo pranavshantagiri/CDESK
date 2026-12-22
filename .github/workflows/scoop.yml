@@ -1,0 +1,65 @@
+name: Windows Scoop upgrade
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/early-alpha]
+    paths:
+      - cdesk.json
+      - .github/workflows/scoop.yml
+
+permissions:
+  contents: read
+
+jobs:
+  upgrade:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ScoopInstaller/Scoop
+          ref: e6aa3b366bdee8ed138c1e0f7b85192ebdd35d0f
+          path: tools/apps/scoop/current
+          persist-credentials: false
+      - name: Install a previous preview and upgrade from the same manifest path
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:SCOOP = Join-Path $PWD 'tools'
+          $env:XDG_CONFIG_HOME = Join-Path $env:RUNNER_TEMP 'settings'
+          $settings = Join-Path $env:XDG_CONFIG_HOME 'scoop'
+          New-Item -ItemType Directory -Force $settings | Out-Null
+          @{ last_update = [DateTime]::Now.ToString('o'); aria2_enabled = $false; use_external_7zip = $true } |
+              ConvertTo-Json | Set-Content (Join-Path $settings 'config.json')
+          $env:PATH = "$env:SCOOP\shims;C:\Program Files\7-Zip;$env:PATH"
+          $scoop = Join-Path $env:SCOOP 'apps/scoop/current/bin/scoop.ps1'
+          $manifest = Join-Path $env:RUNNER_TEMP 'cdesk.json'
+          Invoke-WebRequest 'https://raw.githubusercontent.com/pranavshantagiri/CDESK/cb05954a9ed83db6ea90400ff15c6e507679810d/cdesk.json' -OutFile $manifest
+          & $scoop install $manifest
+          if ($LASTEXITCODE -or !(Test-Path "$env:SCOOP/apps/cdesk/0.3.0-alpha.2/cdesk-ui.exe")) { throw 'Previous install failed' }
+          $prefs = Join-Path $HOME '.cdesk/skin.txt'
+          New-Item -ItemType Directory -Force (Split-Path $prefs) | Out-Null
+          Set-Content $prefs 'Forest'
+          Copy-Item cdesk.json $manifest -Force
+          & $scoop update cdesk
+          if ($LASTEXITCODE) { throw 'Upgrade failed' }
+          $version = (Get-Content cdesk.json -Raw | ConvertFrom-Json).version -replace '-alpha\.', 'a'
+          if ((cdesk --version) -ne "CDESK $version") { throw 'Incorrect shim version' }
+          cdesk --smoke-test
+          if ($LASTEXITCODE -or (Get-Content -Raw $prefs).Trim() -ne 'Forest') { throw 'Upgrade smoke check failed' }
+          $exe = "$env:SCOOP/apps/cdesk/current/cdeskd.exe"
+          $id = & $exe start $env:COMSPEC /d /q
+          if ($LASTEXITCODE -or $id -notmatch '^\d+$') { throw 'Shell start failed' }
+          try {
+            & $exe resize $id 25 80
+            if ($LASTEXITCODE) { throw 'Resize failed' }
+            & $exe read $id | Out-Null
+            if ($LASTEXITCODE) { throw 'Reconnect failed' }
+          } finally {
+            & $exe stop $id
+            if ($LASTEXITCODE) { throw 'Shutdown failed' }
+          }

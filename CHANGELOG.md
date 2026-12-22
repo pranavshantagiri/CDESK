@@ -1,5 +1,7 @@
 # Unreleased
 
+- Pin the published Early Alpha 3 ZIP in Scoop and add an isolated Windows upgrade workflow.
+
 # 0.3.0-alpha.3 / Early Alpha 3
 
 - Check the portable client version and provider setup on an isolated profile. Permit explicit preview manifest upgrades and refuse downgrades.

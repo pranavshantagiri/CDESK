@@ -4,11 +4,11 @@
 
 ## 2026-12-23 · Current position
 
-The Early Alpha 3 candidate includes [embedded agent selection](MODELS.md), [provider setup](MODELS.md#add-a-provider), compact project navigation with optional motion, a black neon Tokyo theme, four accent palettes and [Windows installation options](../README.md#install-on-windows-x64). The published preview predates that UI. Native Claude onboarding and reconnect passed locally. Authenticated handoff and live gateway validation remain open.
+[Early Alpha 3](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.3) includes [embedded agent selection](MODELS.md), [provider setup](MODELS.md#add-a-provider), compact project navigation with optional motion, a black neon Tokyo theme, four accent palettes and [Windows installation options](../README.md#install-on-windows-x64). Native Claude onboarding and reconnect passed locally. Authenticated handoff and live gateway validation remain open.
 
 [Priority 0](adr/0014-home.md) pauses Phase 6 for the first-use redesign.
 
-The latest published Windows build is [Early Alpha 2](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.2). The [development branch](https://github.com/pranavshantagiri/CDESK/tree/codex/early-alpha) supports [launching from any folder](../README.md#install-on-windows-x64) with a user launcher and adds folder selection and on-demand GitHub cloning, Ctrl+T Flight Recorder, Ctrl+O Git worktrees, F12 status controls and the optimization passes below. The release ZIP predates these changes.
+The published Windows ZIP includes optional GitHub cloning, Ctrl+T Flight Recorder, Ctrl+O Git worktrees, F12 status controls and the optimization passes below. Scoop points to the checksum-pinned preview. The first stable upgrade remains open.
 
 | Area | Verified | Remaining |
 |---|---|---|
@@ -32,6 +32,10 @@ The local OpenCode CLI received streamed fixture replies for both saved preset a
 ## 2026-12-23 / Early Alpha 3 candidate
 
 Bumped the Rust and Python packages together. The Windows archive now includes Python version metadata and verifies its provider menu, Neon form and version before packaging. The Scoop generator accepts an explicit newer preview and rejects version regressions. Publication and the hosted upgrade test are pending.
+
+## 2026-12-23 / Early Alpha 3 published
+
+Published v0.3.0-alpha.3 from 6e4dea3. All 135 client tests passed in 192.261 seconds locally. Rust formatting and 16 Rust tests passed. The [Windows build and verification](https://github.com/pranavshantagiri/CDESK/actions/runs/51154076907) passed the packaged UI, shell and reconnect checks. The uploaded ZIP and Scoop SHA-256 match the verified artifact. The installed uv client reports 0.3.0a3 and passed a headless Home and Neon form check. Local ZIP checks passed reconnect but reported an executable lock or a missing host during shutdown. One startup timed out. The fixed extraction path also reported a missing host on stop. No test hosts remained. [Windows follow-up](https://github.com/pranavshantagiri/CDESK/issues/10). Added a separate hosted Scoop upgrade test using a local manifest path and published archives.
 
 ## 2026-12-22 / Provider directory and installed development build
 
