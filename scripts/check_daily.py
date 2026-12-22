@@ -66,6 +66,34 @@ async def reopen(host, profile, token):
             raise RuntimeError("Detach left the pane open")
 
 
+async def embedded(created):
+    from cdesk.models import model_command
+
+    def simulated_client(spec, profile):
+        # Keep the real CLI argument and per-child environment construction.
+        argv, options = model_command(spec, profile)
+        program = ("import os,sys;from pathlib import Path;"
+                   "print(Path(os.environ['CLAUDE_CONFIG_DIR']).name,*sys.argv[1:]);input()")
+        return [argv[0], "-I", "-u", "-c", program, *argv[1:]], options
+
+    app = Picker()
+    with patch("cdesk.models.model_command", side_effect=simulated_client):
+        async with app.run_test(size=(112, 32)) as pilot:
+            for keys, expected in [
+                (("alt+m", "down", "enter", "down", "enter"), ".claude-work --model sonnet"),
+                (("alt+m", "down", "enter", "down", "down", "enter"), ".claude --model opus"),
+            ]:
+                await pilot.press(*keys)
+                desk = app.screen
+                await wait_for(lambda: desk.current and desk.current not in created, "New embedded client")
+                created.append(desk.current)
+                view = desk.views[desk.current]
+                await wait_for(lambda: any(expected in row for row in view.vt.display), expected)
+            await pilot.press("alt+m", "end", "enter")
+            if desk.current != created[-2] or len(desk.views) != 2:
+                raise RuntimeError("Switching profiles lost the first tab")
+
+
 async def exercise(home):
     exe = daemon_path().parents[1] / "release/cdeskd.exe"
     if not exe.is_file():
@@ -80,6 +108,7 @@ async def exercise(home):
         for token in ("first", "again"):
             for host, profile in zip(hosts, profiles):
                 await reopen(host, profile, token)
+        await embedded(hosts)
         if [path.read_bytes() for path in histories] != before:
             raise RuntimeError("History changed")
     finally:

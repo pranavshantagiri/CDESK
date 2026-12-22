@@ -1,5 +1,11 @@
 # Models in the terminal
 
+## Open a client inside CDESK
+
+On the development branch, click **Agent / Model** at the bottom of Home or press **Alt+M**. Choose a Claude profile, OpenCode, Codex or Ollama. Use Enter or Right to see model choices, Tab for a custom ID and Esc to go back. Enter on a model opens a workstation tab in the current folder. Profiles come from existing Claude configuration directories. OpenCode and Codex use their own client sign-ins. Codex suggestions come from a local model cache and may be stale. Ollama discovery runs only when you press F5 on its model page.
+
+Use **Alt+M** again to start another tab or return to an open one. The tab label describes the launch request. It cannot track changes made inside the client. Detaching loses that label. For a running agent, choose **Insert** at an empty prompt. Check the resulting command and press Enter yourself. This opens the [Claude Code model picker](https://code.claude.com/docs/en/model-config), [Codex model menu](https://developers.openai.com/codex/cli/slash-commands/) or [OpenCode model selector](https://opencode.ai/docs/cli/providers). Commands depend on the installed version. A new account or client starts a separate conversation. F5 cycles tabs, F9 detaches, and Ctrl+Delete followed by Y ends a host.
+
 ## Start in CDESK
 
 Press F1, choose with arrows and press Enter. Ctrl+] detaches a persistent terminal. F7 reconnects. Within F8 use F1 to open a tab. Launches use the directory where CDESK started. Tab to the input for a custom ID such as `opencode:provider/model`, `codex:model`, `claude:model` or `ollama:model`. Use native Windows executables on PATH. The standard OpenCode npm wrapper layout also works.

@@ -98,6 +98,7 @@ class Accounts(ModalScreen):
 class Picker(ColorApp):
     TITLE = "CDESK"
     BINDINGS = [("escape", "quit", "Close"), *COMMANDS,
+                ("alt+m", "agent_menu", "Agent and model"),
                 ("alt+1", "folder", "Open folder"), ("alt+2", "recent", "Recent projects"),
                 ("alt+3", "github", "GitHub"), ("alt+d", "project", "Project"), ("alt+c", "codex", "Codex"), ("alt+o", "opencode", "OpenCode")]
     CSS = """
@@ -279,6 +280,7 @@ class Picker(ColorApp):
             link("accounts", "Accounts"), link("codex", "Codex", "Alt+C"),
             link("opencode", "OpenCode", "Alt+O"), link("history", "History"), link("project", "Project", "Alt+D")]))
         self.query_one("#primary", Static).update(pack([
+            link("agent_menu", "Agent / Model", "Alt+M"),
             link("new", "New Claude" if self.profile and self.profile.launcher else "New chat"), "Enter Resume", link("command_palette", "More", "Ctrl+P"),
             link("quit", "Exit", "Esc")]))
         self.query_one("#sections", Static).update(pack(
@@ -329,7 +331,13 @@ class Picker(ColorApp):
     def action_workstation(self):
         self.open_workstation()
 
-    def open_workstation(self, launch=None):
+    def action_agent_menu(self):
+        if self.profile and not isinstance(self.screen, ModalScreen):
+            from .agent_menu import AgentMenu
+            self.push_screen(AgentMenu(self.profile),
+                             lambda choice: self.open_workstation(agent=choice) if choice else None)
+
+    def open_workstation(self, launch=None, agent=None):
         if not self.profile or isinstance(self.screen, ModalScreen):
             return
         exe = daemon_path()
@@ -345,6 +353,8 @@ class Picker(ColorApp):
                         severity="error", timeout=8)
             return
         screen = Workstation(exe, self.profile)
+        if agent:
+            screen.initial_agent = agent
         if launch:
             screen.initial_tree = launch
         self.push_screen(screen)

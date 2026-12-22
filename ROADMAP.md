@@ -4,7 +4,8 @@
 
 [Hands-on design requirements and decisions](docs/adr/0014-home.md) take precedence over milestone expansion.
 
-- [ ] Open embedded agent tabs from a bottom profile and model selector. Add black neon Tokyo and layered ASCII scenes.
+- [x] Open embedded agent tabs from a bottom profile and model selector.
+- [ ] Add black neon Tokyo and layered ASCII scenes.
 - [x] Document Scoop, portable and uv installs. Generate a checksum-pinned manifest for stable updates.
 - [ ] Verify Scoop install and update on a clean machine and test the first real stable release ([GitHub milestone 1](https://github.com/pranavshantagiri/CDESK/milestone/1)).
 - [x] Give each skin original artwork, colorful actions and a mascot ([design note](docs/adr/0016-release-and-design.md)).

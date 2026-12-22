@@ -4,7 +4,7 @@
 
 ## 2026-12-22 · Current position
 
-The development branch includes Pip, four scene palettes and [Windows installation options](../README.md#install-on-windows-x64). The published preview predates that UI.
+The development branch includes [embedded agent selection](MODELS.md), Pip, four scene palettes and [Windows installation options](../README.md#install-on-windows-x64). The published preview predates that UI.
 
 [Priority 0](adr/0014-home.md) pauses Phase 6 for the first-use redesign.
 
@@ -24,6 +24,8 @@ The latest published Windows build is [Early Alpha 2](https://github.com/pranavs
 Verified the development archive checksum, extracted it outside the checkout and ran the installed UI smoke test. A per-user launcher in an existing PATH directory resolved in PowerShell and Command Prompt from the Windows home folder. Starting `cdesk` in a new Terminal tab launched the installed executable. [Setup instructions](../README.md#launch-from-any-windows-folder) cover manual installation. This local installation does not automatically follow branch updates.
 
 ## 2026-12-22 / Embedded agent review
+
+**Alt+M on the development branch.** Four selector tests passed. [Daily integration](../scripts/check_daily.py) ran two real Windows terminal hosts with offline Python stand-ins. The second profile received the Sonnet argument, the first received Opus and both tabs remained open when switching back. A separate test verified insertion without Enter. Neither test authenticates a client or verifies model access.
 
 Recorded [the selector and scene requirements](adr/0017-agent-switcher.md). [GitHub milestone 1](https://github.com/pranavshantagiri/CDESK/milestone/1) tracks installer delivery separately from the engineering checkpoint cadence. Implementation is tracked by #15, with #10 and #14 open for validation.
 

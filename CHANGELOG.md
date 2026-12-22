@@ -1,5 +1,7 @@
 # Unreleased
 
+- Choose a profile and model from Alt+M on Home or in F8, launch an embedded tab or switch to one already open.
+
 - Added a Scoop manifest for the published preview, stable-release manifest refresh and a uv installer that bundles the Windows daemon.
 
 - Refresh icon colors when changing skins and the compact path after changing folders.

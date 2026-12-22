@@ -10,6 +10,7 @@ from textual.containers import Horizontal, HorizontalScroll, Vertical
 from textual.screen import ModalScreen
 from textual.widgets import Button, Footer, OptionList, Static
 
+from .agent_menu import AgentMenu, COMMAND, Launch
 from .persistent import start_host
 from .terminal_view import TerminalView
 from .terminals import StopHost, hosts
@@ -19,6 +20,7 @@ class Workstation(ModalScreen):
     BINDINGS = [Binding("ctrl+right_square_bracket", "detach", "Detach", priority=True, show=False)] + [
         Binding(key, action, description, priority=True)
         for key, action, description in [
+            ("alt+m", "agents", "Agents"),
             ("ctrl+delete", "stop_host", "Stop"),
             ("f1", "models", "Models"),
             ("f2", "shell", "Shell"), ("f3", "claude", "Claude"),
@@ -47,7 +49,10 @@ class Workstation(ModalScreen):
         color: $foreground; margin: 0; text-align: center; padding: 0 1; }
     Workstation TerminalView { border: solid $panel; }
     Workstation TerminalView:focus { border: solid $primary; }
-    Workstation #line { height: 1; background: $panel; color: $foreground;
+    Workstation #status { height: 1; background: $panel; }
+    Workstation #agent-switch { height: 1; border: none; min-width: 12; max-width: 55%;
+        width: auto; color: $text-primary; background: $primary; padding: 0 1; }
+    Workstation #line { width: 1fr; height: 1; background: $panel; color: $foreground;
         padding: 0 1; margin: 0; }
     """
 
@@ -57,6 +62,8 @@ class Workstation(ModalScreen):
         self.profile = profile
         self.initial = host
         self.initial_tree = None
+        self.initial_agent = None
+        self.launches = {}
         self.records = {}
         self.views = {}
         self.current = None
@@ -78,7 +85,9 @@ class Workstation(ModalScreen):
                 with Horizontal(id="panes"):
                     yield Static("[b]New terminal[/]\n\n[b]F1[/]  Models\n[b]F2[/]  Shell\n[b]F3[/]  Claude"
                                  "\n\n[b]Enter[/]  Attach\n[b]Ctrl+Delete[/]  Stop", id="empty")
-        yield Static("Loading terminals…", id="line", markup=False)
+        with Horizontal(id="status"):
+            yield Button("Alt+M   Agent / Model  ^", id="agent-switch")
+            yield Static("Loading terminals...", id="line", markup=False)
         yield Footer()
 
     def on_mount(self):
@@ -87,6 +96,8 @@ class Workstation(ModalScreen):
         self.set_interval(4, self.refresh_hosts)
         if self.initial:
             self.call_later(self.open_host, self.initial)
+        if self.initial_agent:
+            self.call_later(self.selected_agent, self.initial_agent)
         if self.initial_tree:
             self.call_later(self.launch_tree, self.initial_tree)
 
@@ -165,6 +176,9 @@ class Workstation(ModalScreen):
             self.pair = []
         self.picking = False
         self.current = host
+        active = self.launches.get(host)
+        label = "Launch: " + active.label if active else "Agent / Model"
+        self.query_one("#agent-switch", Button).label = Text("Alt+M  " + label + "  ^", no_wrap=True)
         self.query_one("#empty").display = not host
         for key, view in self.views.items():
             view.display = key == host or key in self.pair
@@ -182,7 +196,9 @@ class Workstation(ModalScreen):
         if host not in self.views:
             view = TerminalView(self.exe, host, id=f"pane-{host}")
             self.views[host] = view
-            await self.query_one("#tabs").mount(Button(f"#{host}", id=f"tab-{host}"))
+            launch = self.launches.get(host)
+            label = f"{launch.label}  #{host}" if launch else f"#{host}"
+            await self.query_one("#tabs").mount(Button(Text(label), id=f"tab-{host}"))
             await self.query_one("#panes").mount(view)
         self.show_tab(host)
 
@@ -194,7 +210,33 @@ class Workstation(ModalScreen):
 
     def on_button_pressed(self, event):
         event.stop()
-        self.show_tab(event.button.id.removeprefix("tab-"))
+        if event.button.id == "agent-switch":
+            self.action_agents()
+        else:
+            self.show_tab(event.button.id.removeprefix("tab-"))
+
+    def action_agents(self):
+        if self.busy:
+            return
+        active = self.launches.get(self.current)
+        tabs = [(host, self.launches[host].label if host in self.launches else "Terminal")
+                for host in self.views if host != self.current]
+        command = COMMAND.get(active.client) if active else None
+        self.app.push_screen(AgentMenu(self.profile, tabs, command), self.selected_agent)
+
+    def selected_agent(self, choice):
+        if isinstance(choice, Launch):
+            self.start("model", choice.spec, choice.profile)
+        elif choice and choice[0] == "tab":
+            self.show_tab(choice[1])
+        elif self.current:
+            view = self.views[self.current]
+            view.focus()
+            if choice and choice[0] == "insert":
+                if view.state == "running":
+                    view.enqueue(choice[1].encode("ascii"))
+                else:
+                    self.notify("Wait for the client to connect before changing model.")
 
     def on_descendant_focus(self, event: events.DescendantFocus):
         view = event.widget
@@ -206,14 +248,17 @@ class Workstation(ModalScreen):
             self.status_line()
 
     @work(group="startup")
-    async def start(self, kind, value=None):
+    async def start(self, kind, value=None, profile=None):
         if self.busy:
             return
         self.busy = True
         self.status_line()
         try:
-            host = await asyncio.to_thread(start_host, self.exe, (kind, value), self.profile)
+            profile = profile or self.profile
+            host = await asyncio.to_thread(start_host, self.exe, (kind, value), profile)
             if self.is_mounted:
+                if kind in ("new", "model"):
+                    self.launches[host] = Launch(profile, value or "claude")
                 await self.open_host(host)
                 self.poll()
         except (OSError, ValueError, subprocess.SubprocessError) as error:
@@ -292,6 +337,7 @@ class Workstation(ModalScreen):
     async def stopped(self, host):
         if not host:
             return
+        self.launches.pop(host, None)
         if host == self.current:
             await self.action_detach()
         elif host in self.views:
@@ -308,6 +354,7 @@ class Workstation(ModalScreen):
             self.pair = []
             self.picking = False
             self.current = None
+            self.launches.pop(host, None)
             await self.views.pop(host).remove()
             await self.query_one(f"#tab-{host}").remove()
             self.show_tab(other or next(reversed(self.views), None))
