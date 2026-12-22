@@ -21,6 +21,10 @@ The latest published Windows build is [Early Alpha 2](https://github.com/pranavs
 
 Verified the development archive checksum, extracted it outside the checkout and ran the installed UI smoke test. A per-user launcher in an existing PATH directory resolved in PowerShell and Command Prompt from the Windows home folder. Starting `cdesk` in a new Terminal tab launched the installed executable. [Setup instructions](../README.md#launch-from-any-windows-folder) cover manual installation. This local installation does not automatically follow branch updates.
 
+## 2026-12-22 / Distribution and visual review
+
+Captured installation, update and theme feedback in [ADR 0016](adr/0016-release-and-design.md) before implementation.
+
 ## 2026-12-22 / Project selection
 
 **Development branch.** Alt+1 opens a local folder, Alt+2 recalls projects and Alt+3 opens GitHub. Checked 96x30 and 52x18 layouts. [Regression tests](../clients/textual/tests/test_projects.py) cover cancellation, local navigation without GitHub, bounded recents, malformed repository names and collision handling. A live GitHub CLI list found the public CDESK repository. A disposable clone to a path containing a space had both Git metadata and a README. No private repository was cloned. All 111 Python tests passed locally in 78.937 seconds. The rebuilt Windows ZIP passed local portable startup and shell reconnect checks. The new buttons were exercised in the source UI. This build is unreleased.
