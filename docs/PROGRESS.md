@@ -23,6 +23,10 @@ The latest published Windows build is [Early Alpha 2](https://github.com/pranavs
 
 Verified the development archive checksum, extracted it outside the checkout and ran the installed UI smoke test. A per-user launcher in an existing PATH directory resolved in PowerShell and Command Prompt from the Windows home folder. Starting `cdesk` in a new Terminal tab launched the installed executable. [Setup instructions](../README.md#install-on-windows-x64) cover manual installation. This local installation does not automatically follow branch updates.
 
+## 2026-12-22 / Compact Home
+
+Recorded the [screenshot review and provider request](adr/0018-compact-home.md) before implementation. The compact layout supersedes the illustrated button design.
+
 ## 2026-12-22 / Embedded agent review
 
 **Native Claude and terminal startup.** [Windows build and portable verification](https://github.com/pranavshantagiri/CDESK/actions/runs/51011734300) passed at 00a604b. A subsequent live reconnect check found that a mount handler could yield before Textual marked the pane ready. The reader then exited early, leaving the pane connecting. Deferred reader startup to the next widget callback. The observer now advances through 64 KiB reads and preserves a bounded overlap for split labels. A delayed-mount test and a split-frame test cover both fixes.
