@@ -107,7 +107,7 @@ class Picker(ColorApp):
     #home #brand { color: $foreground; margin-top: 1; }
     #home #location { color: $secondary; height: 1; }
     #home #entries { height: 7; margin-top: 1; }
-    #home #entries Button { width: 1fr; min-width: 1; height: 100%; border: none;
+    #home #entries Button { width: 1fr; min-width: 1; height: 100%; border: none; padding: 0;
         background: $background; color: $primary; border-bottom: solid $primary; }
     #home #entries #recent { margin: 0 2; color: $accent; border-bottom: solid $accent; }
     #home #entries #github { color: $warning; border-bottom: solid $warning; }
@@ -172,7 +172,8 @@ class Picker(ColorApp):
             illustrated = size.height >= 30 and size.width >= 84
             home.set_class(small, "small")
             home.set_class(not small and not illustrated, "medium")
-            brand = banner(self.theme, 50 if small else size.width - 4)
+            base = self.theme_variables["background"]
+            brand = banner(self.theme, 50 if small else size.width - 4, base)
             if small:
                 brand.append("   /   " + (Path.cwd().name or str(Path.cwd())))
             home.query_one("#brand", Static).update(brand)
@@ -181,7 +182,7 @@ class Picker(ColorApp):
                 ("github", "GitHub repo", "GitHub")], 1):
                 label = short if size.width < 72 else title
                 if illustrated:
-                    label = tile(self.theme, number, title)
+                    label = tile(self.theme, number, title, (size.width - 8) // 3 - 2, base)
                 elif size.width >= 80:
                     motif = ("[+]", "(@)", "o-Y")[number - 1]
                     label = Text(f"{motif} {label}  Alt+{number}" if size.width >= 93

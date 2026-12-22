@@ -17,7 +17,7 @@ SKINS = tuple(
           success=colors[0], background=background, foreground=foreground,
           surface=surface, dark=name != "Paper")
     for (name, (_, colors, _)), (background, foreground, surface) in zip(SCENES.items(), (
-        ("#11152a", "#e4e8ff", "#202541"),
+        ("#000000", "#e7edff", "#101122"),
         ("#0c2022", "#f5f1df", "#183336"),
         ("#281721", "#ffe9db", "#402331"),
         ("#fff8e7", "#292439", "#f0e6d4"),

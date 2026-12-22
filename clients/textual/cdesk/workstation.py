@@ -12,6 +12,7 @@ from textual.widgets import Button, Footer, OptionList, Static
 
 from .agent_menu import AgentMenu, COMMAND, Launch
 from .persistent import start_host
+from .scenery import skyline
 from .terminal_view import TerminalView
 from .terminals import StopHost, hosts
 
@@ -83,14 +84,26 @@ class Workstation(ModalScreen):
             with Vertical(id="deck"):
                 yield HorizontalScroll(id="tabs")
                 with Horizontal(id="panes"):
-                    yield Static("[b]New terminal[/]\n\n[b]F1[/]  Models\n[b]F2[/]  Shell\n[b]F3[/]  Claude"
-                                 "\n\n[b]Enter[/]  Attach\n[b]Ctrl+Delete[/]  Stop", id="empty")
+                    yield Static(id="empty")
         with Horizontal(id="status"):
             yield Button("Alt+M   Agent / Model  ^", id="agent-switch")
             yield Static("Loading terminals...", id="line", markup=False)
         yield Footer()
 
+    def empty_state(self):
+        text = Text()
+        if self.size.width >= 76 and self.size.height >= 22:
+            width = min(70, self.size.width - 32)
+            for row in skyline(self.app.theme, width, self.app.theme_variables["background"]):
+                text.append_text(row)
+                text.append("\n")
+            text.append("\n")
+        text.append("Alt+M  Agent / Model\n", style="bold " + self.app.theme_variables["accent"])
+        text.append("F2  Shell     F3  Claude\n\nEnter  Attach\nCtrl+Delete  Stop")
+        self.query_one("#empty", Static).update(text)
+
     def on_mount(self):
+        self.empty_state()
         self.query_one("#host-list").focus()
         self.poll()
         self.set_interval(4, self.refresh_hosts)
@@ -102,6 +115,8 @@ class Workstation(ModalScreen):
             self.call_later(self.launch_tree, self.initial_tree)
 
     def on_resize(self, event):
+        if self.is_mounted and not self.current:
+            self.empty_state()
         if self.is_mounted and self.current and event.size.width < 75:
             self.query_one("#rail").display = False
 
@@ -189,6 +204,7 @@ class Workstation(ModalScreen):
             self.query_one(f"#tab-{host}").scroll_visible(animate=False)
             self.views[host].focus()
         else:
+            self.empty_state()
             self.action_browse()
         self.status_line()
 

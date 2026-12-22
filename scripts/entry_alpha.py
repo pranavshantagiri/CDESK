@@ -18,6 +18,7 @@ async def smoke_test():
     from cdesk.sessions import Profile
     from cdesk import recorder
     from cdesk.flights import Flights
+    from cdesk.agent_menu import AgentMenu
     from cdesk.skins import Skins
     from cdesk.models import Models
     from cdesk.trees import Trees
@@ -35,7 +36,10 @@ async def smoke_test():
     ):
         app = Picker()
         async with app.run_test() as pilot:
-            await pilot.press("ctrl+t")
+            await pilot.press("alt+m", "enter")
+            if not isinstance(app.screen, AgentMenu) or app.screen.client != "claude":
+                raise RuntimeError("Embedded model menu did not open")
+            await pilot.press("escape", "escape", "ctrl+t")
             await app.workers.wait_for_complete()
             if not isinstance(app.screen, Flights) or recorder._path().exists():
                 raise RuntimeError("Opening the recorder must not initialize storage")

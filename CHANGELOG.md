@@ -1,5 +1,7 @@
 # Unreleased
 
+- Reworked Tokyo Night Storm with a black canvas and neon inks. Added dim ASCII scenery behind project controls and in the empty workstation.
+
 - Choose a profile and model from Alt+M on Home or in F8, launch an embedded tab or switch to one already open.
 
 - Added a Scoop manifest for the published preview, stable-release manifest refresh and a uv installer that bundles the Windows daemon.

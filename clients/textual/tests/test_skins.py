@@ -97,3 +97,22 @@ class SceneTests(IsolatedAsyncioTestCase):
                 await pilot.pause()
                 self.assertIn("GitHub", screen())
                 self.assertNotIn("(@)", screen())
+
+    async def test_tokyo_layers_preserve_buttons(self):
+        from cdesk.scenery import skyline
+        from cdesk.skins import SKINS
+        self.assertEqual(SKINS[0].background, "#000000")
+        for theme in SKINS:
+            rows = skyline(theme.name, 81, theme.background)
+            self.assertEqual([r.cell_len for r in rows], [81]*4)
+            self.assertEqual(len(set(r.style for r in rows)), 4)
+        with patch("cdesk.__main__.load_skin", return_value=SKINS[0].name), patch(
+                "cdesk.__main__.recent", return_value=[]):
+            app = Picker()
+            async with app.run_test(size=(84, 30)) as pilot:
+                for size in [(84, 30), (112, 34), (150, 36)]:
+                    await pilot.resize_terminal(*size)
+                    await pilot.pause()
+                    rows = [row.text for row in app.screen._compositor.render_strips()]
+                    self.assertTrue(any("Neon Tokyo" in row for row in rows))
+                    self.assertTrue(any(all(f"Alt+{n}" in row for n in (1, 2, 3)) for row in rows))
