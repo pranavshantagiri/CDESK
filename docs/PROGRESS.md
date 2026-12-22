@@ -1,5 +1,9 @@
 # Project progress
 
+## 2026-12-23 / Early Alpha 3
+
+[Early Alpha 3 for Windows](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.3) is published. It includes the compact Home, optional motion, gateway setup, agent tabs, Git isolation and recording. The release candidate passed 135 client tests, 16 Rust tests and the [hosted Windows checks](https://github.com/pranavshantagiri/CDESK/actions/runs/51154076907). Local portable shutdown failures remain under [#10](https://github.com/pranavshantagiri/CDESK/issues/10). Gateway tests used a loopback fixture. Main source is unchanged.
+
 ## 2026-12-22 / Development previews
 
 Updated the public Home, provider and model screenshots with sample data. Linked development setup and panel controls. The development branch passed 129 client tests and a loopback OpenCode check. Main application code and the published ZIP are unchanged.

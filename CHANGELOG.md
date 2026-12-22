@@ -1,5 +1,7 @@
 # Unreleased
 
+- Link the published Early Alpha 3 ZIP, setup instructions and preview controls from the project overview.
+
 - Update the development previews and link provider setup from the public README. No release change.
 
 - Refresh the project overview with separate installation paths for the preview and development branch. The application code on main is unchanged.
