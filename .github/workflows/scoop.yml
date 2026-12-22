@@ -36,6 +36,10 @@ jobs:
           @{ last_update = [DateTime]::Now.ToString('o'); aria2_enabled = $false; use_external_7zip = $true } |
               ConvertTo-Json | Set-Content (Join-Path $settings 'config.json')
           $env:PATH = "$env:SCOOP\shims;C:\Program Files\7-Zip;$env:PATH"
+          foreach ($folder in 'shims','buckets/main/bucket','cache','persist') {
+            New-Item -Type Directory -Force (Join-Path $env:SCOOP $folder) | Out-Null
+          }
+          $env:PATH = "$env:SCOOP\apps\scoop\current\bin;$env:PATH"
           $scoop = Join-Path $env:SCOOP 'apps/scoop/current/bin/scoop.ps1'
           $manifest = Join-Path $env:RUNNER_TEMP 'cdesk.json'
           Invoke-WebRequest 'https://raw.githubusercontent.com/pranavshantagiri/CDESK/cb05954a9ed83db6ea90400ff15c6e507679810d/cdesk.json' -OutFile $manifest
