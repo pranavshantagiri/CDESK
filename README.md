@@ -18,6 +18,12 @@ setlocal
 
 Type `cdesk` in PowerShell or Command Prompt. The launcher uses your current directory. Run `where.exe cdesk` to check which launcher Windows finds. To update, close the UI and replace the extracted build in the same location.
 
+### Meet Pip
+
+Press **F2** and use the arrow keys to preview four scenes. **Enter** saves, **Esc** cancels, and **C** overrides monochrome. At 84 columns by 30 rows or larger, Pip appears above illustrated project actions. Smaller windows keep the actions compact.
+
+![Forest preview with Pip among wildflowers](docs/forest.svg)
+
 ### Pick a project on the development branch
 
 Click a large button at the top of Home or use its shortcut.

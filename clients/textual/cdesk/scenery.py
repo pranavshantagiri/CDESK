@@ -63,9 +63,14 @@ def tile(name, number, title):
     tone = colors[number - 1]
     result = Text()
     for i, line in enumerate(ICONS[number - 1]):
-        if i == 0 and number != 2:
-            line = ("* " if number == 1 else "+ ") + line + " ."
-        result.append(line + "\n", style=colors[3] if i == 0 else tone)
+        if i == 0:
+            # Distinct glyphs also invalidate Textual's plain-label cache on skin changes.
+            motif = ("*", "(@)", "^", "//")[list(SCENES).index(name) if name in SCENES else 0]
+            result.append(motif + " ", style=colors[1])
+            result.append(line, style=tone)
+            result.append(" " + motif + "\n", style=colors[2])
+        else:
+            result.append(line + "\n", style=tone)
     result.append(title, style="bold " + tone)
     result.append(f"   Alt+{number}", style=colors[3])
     return result

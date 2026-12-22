@@ -91,6 +91,7 @@ class SceneTests(IsolatedAsyncioTestCase):
                 def screen():
                     return "\n".join(s.text for s in app.screen._compositor.render_strips())
                 self.assertIn("(@)", screen())
+                self.assertNotIn("#a7a0ff", app.export_screenshot().lower())
                 self.assertIn("Recent projects   Alt+2", screen())
                 await pilot.resize_terminal(52, 18)
                 await pilot.pause()

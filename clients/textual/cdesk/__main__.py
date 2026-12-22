@@ -240,6 +240,7 @@ class Picker(ColorApp):
                 self.notify("Folder open. Could not save recent projects.", severity="warning")
             self.query_one("#location", Static).update(Text(str(folder), no_wrap=True,
                                                         overflow="ellipsis"))
+            self.draw_home()
             self.project = folder
             self.query_one(Input).value = ""
             self.filter_rows()

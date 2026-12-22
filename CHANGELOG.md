@@ -1,5 +1,7 @@
 # Unreleased
 
+- Refresh icon colors when changing skins and the compact path after changing folders.
+
 - Illustrated Home with Pip, four original scenes, multicolor palettes and compact project controls.
 
 - Documented and verified a per-user Windows launcher for typing `cdesk` from any project folder.
