@@ -72,11 +72,14 @@ jobs:
           }
           & ./cdesk-ui/cdesk-ui.exe --smoke-test
           if ($LASTEXITCODE) { throw 'UI checks failed' }
-          $exe = Join-Path $root 'cdesk-ui/cdeskd.exe'
+          $junction = Join-Path $root 'current'
+          New-Item -ItemType Junction -Path $junction -Target (Join-Path $root 'cdesk-ui') | Out-Null
+          $exe = Join-Path $junction 'cdeskd.exe'
+          $physical = Join-Path $root 'cdesk-ui/cdeskd.exe'
           $id = & $exe start $env:COMSPEC /d /q
           if ($LASTEXITCODE -or $id -notmatch '^\d+$') { throw 'Shell start failed' }
           try {
-            if ((& $exe status $id) -ne 'running') { throw 'Shell status failed' }
+            if ((& $physical status $id) -ne 'running') { throw 'Shell status failed across junction' }
             & $exe resize $id 25 80
             if ($LASTEXITCODE) { throw 'Resize failed' }
             & $exe read $id | Out-Null

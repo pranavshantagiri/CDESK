@@ -51,7 +51,8 @@ def start_host(exe, action, profile):
                               if not k.upper().startswith("GIT_")}
         result = subprocess.run(
             [exe, "start", *command], **options,
-            capture_output=True, text=True, timeout=25,
+            # Cold starts can take longer than the daemon handshake itself.
+            capture_output=True, text=True, timeout=90,
         )
         if result.returncode:
             raise ValueError(result.stderr.strip() or "The terminal could not start.")

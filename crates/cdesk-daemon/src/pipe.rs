@@ -74,11 +74,41 @@ pub fn listen() -> Result<File> {
     }
 }
 
-fn verify_host(pid: u32) -> Result<()> {
-    use std::os::windows::{ffi::OsStrExt, io::OwnedHandle};
+fn image_path(handle: windows_sys::Win32::Foundation::HANDLE) -> io::Result<Vec<u16>> {
     use windows_sys::Win32::Foundation::ERROR_INSUFFICIENT_BUFFER;
-    let expected = std::env::current_exe()?;
-    let mut short = [0u16; 512];
+    let mut path = vec![0u16; 512];
+    loop {
+        let mut len = path.len() as u32;
+        // SAFETY: the caller keeps the process handle valid and the buffer has len UTF-16 units.
+        if unsafe { QueryFullProcessImageNameW(handle, 0, path.as_mut_ptr(), &mut len) } != 0 {
+            path.truncate(len as usize);
+            return Ok(path);
+        }
+        let error = io::Error::last_os_error();
+        if error.raw_os_error() != Some(ERROR_INSUFFICIENT_BUFFER as i32) || path.len() >= 32768 {
+            return Err(error);
+        }
+        path.resize(32768, 0);
+    }
+}
+
+#[test]
+fn running_image_matches_itself() {
+    verify_host(std::process::id()).unwrap();
+}
+
+fn verify_host(pid: u32) -> Result<()> {
+    use std::os::windows::io::OwnedHandle;
+    use std::sync::OnceLock;
+    use windows_sys::Win32::System::Threading::GetCurrentProcess;
+
+    // A loader path can contain a junction such as Scoop's "current". Compare
+    // both running images using the same API, without following a mutable link.
+    static OWN_IMAGE: OnceLock<Vec<u16>> = OnceLock::new();
+    if OWN_IMAGE.get().is_none() {
+        // SAFETY: this pseudo-handle is always valid in the calling process.
+        let _ = OWN_IMAGE.set(image_path(unsafe { GetCurrentProcess() })?);
+    }
     // SAFETY: own the process handle until the path query completes. The Win32
     // length is in UTF-16 code units, excluding the terminating NUL on return.
     let process = unsafe {
@@ -88,26 +118,8 @@ fn verify_host(pid: u32) -> Result<()> {
         }
         OwnedHandle::from_raw_handle(handle)
     };
-    let check = |path: &mut [u16]| -> io::Result<bool> {
-        let mut len = path.len() as u32;
-        // SAFETY: the writable buffer length matches the size passed to Windows.
-        if unsafe {
-            QueryFullProcessImageNameW(process.as_raw_handle(), 0, path.as_mut_ptr(), &mut len)
-        } == 0
-        {
-            return Err(io::Error::last_os_error());
-        }
-        Ok(expected
-            .as_os_str()
-            .encode_wide()
-            .eq(path[..len as usize].iter().copied()))
-    };
-    let matches = match check(&mut short) {
-        Err(e) if e.raw_os_error() == Some(ERROR_INSUFFICIENT_BUFFER as i32) => {
-            check(&mut vec![0; 32768])?
-        }
-        result => result?,
-    };
+    let candidate = image_path(process.as_raw_handle())?;
+    let matches = OWN_IMAGE.get() == Some(&candidate);
     ensure!(matches, "unexpected terminal host executable");
     Ok(())
 }

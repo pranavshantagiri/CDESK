@@ -4,17 +4,17 @@
 
 Keep a coding agent running while you open a shell, review a diff or start a second agent. Split two tabs to compare their work. Detach when you leave and reconnect to the running process later.
 
-[Download Early Alpha 3](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.3)  /  [Development branch](https://github.com/pranavshantagiri/CDESK/tree/codex/early-alpha)  /  [User guide](docs/GUIDE.md)  /  [Progress](docs/PROGRESS.md)
+[Download Early Alpha 4](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.4)  /  [Development branch](https://github.com/pranavshantagiri/CDESK/tree/codex/early-alpha)  /  [User guide](docs/GUIDE.md)  /  [Progress](docs/PROGRESS.md)
 
 ![CDESK Home in Neon Tokyo with project actions and a recent project list](docs/tokyo.svg)
 
-*Early Alpha 3 with sample projects. The small Home mark lights up once. Turn motion off with **F2**, **M**, **Enter**.*
+*Early Alpha 4 with sample projects. The small Home mark lights up once. Turn motion off with **F2**, **M**, **Enter**.*
 
 ## Where to start
 
 | If you want to | Choose |
 | --- | --- |
-| Try the workstation without developer tools | **Early Alpha 3** for Windows x64. Press **F8**, then **F2** for a shell or **F3** for Claude. |
+| Try the workstation without developer tools | **Early Alpha 4** for Windows x64. Press **F8**, then **F2** for a shell or **F3** for Claude. |
 | Open a project and start an agent | Use **Alt+1** for a folder, **Alt+2** for recent projects or **Alt+3** for GitHub. Then press **Alt+M**. |
 | Try CDESK without an AI account | Start with a shell. For local chat, install Ollama and use **F1**, then **F5** to scan installed models. |
 
@@ -29,9 +29,9 @@ cdesk
 
 Close CDESK and run `scoop update cdesk` when a newer version is in the [manifest](cdesk.json). The first stable upgrade is [awaiting verification](https://github.com/pranavshantagiri/CDESK/milestone/1).
 
-**Without a package manager**, download the [Windows ZIP and SHA256SUMS.txt](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.3). Compare the ZIP's SHA-256 with the checksum file. Extract the entire archive and open `cdesk-ui/cdesk-ui.exe`. The portable ZIP leaves your PATH alone.
+**Without a package manager**, download the [Windows ZIP and SHA256SUMS.txt](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.4). Compare the ZIP's SHA-256 with the checksum file. Extract the entire archive and open `cdesk-ui/cdesk-ui.exe`. The portable ZIP leaves your PATH alone.
 
-For Scoop installs, open a fresh terminal in any folder and type `cdesk`. Run `cdesk --version` to check the build. Early Alpha 3 reports `0.3.0a3`. [Build from source](docs/GUIDE.md#development-install-with-uv) to follow the development branch.
+For Scoop installs, open a fresh terminal in any folder and type `cdesk`. Run `cdesk --version` to check the build. Early Alpha 4 reports `0.3.0a4`. [Build from source](docs/GUIDE.md#development-install-with-uv) to follow the development branch.
 
 ## Run two agents side by side
 
@@ -54,7 +54,7 @@ Press **Alt+P** on Home or in a terminal. Press **F5** to browse models reported
 
 ## Find your way around
 
-These shortcuts are available in Early Alpha 3.
+These shortcuts are available in Early Alpha 4.
 
 | From Home | Action |
 | --- | --- |

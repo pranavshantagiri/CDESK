@@ -1,5 +1,9 @@
 # Unreleased
 
+# 0.3.0-alpha.4 / Early Alpha 4
+
+- Compare both daemon paths through the same Windows process API when Scoop launches a shell through its current directory junction. Allow slow cold starts. Test shell access across both path forms.
+
 - Pin the published Early Alpha 3 ZIP in Scoop and add an isolated Windows upgrade workflow.
 
 # 0.3.0-alpha.3 / Early Alpha 3

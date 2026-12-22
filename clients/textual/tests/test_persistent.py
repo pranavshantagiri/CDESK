@@ -37,6 +37,7 @@ class PersistentTest(IsolatedAsyncioTestCase):
             ):
                 self.assertEqual(connect("host", ("resume", chat), profile), 0)
                 start, attach = run.call_args_list
+                self.assertEqual(start.kwargs["timeout"], 90)
                 self.assertEqual(start.args[0], ["host", "start", "native.exe", "--resume", chat.id])
                 self.assertEqual(start.kwargs["env"]["CLAUDE_CONFIG_DIR"], root)
                 self.assertEqual(start.kwargs["cwd"], chat.cwd)

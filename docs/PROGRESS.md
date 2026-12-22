@@ -4,7 +4,7 @@
 
 ## 2026-12-23 · Current position
 
-[Early Alpha 3](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.3) includes [embedded agent selection](MODELS.md), [provider setup](MODELS.md#add-a-provider), compact project navigation with optional motion, a black neon Tokyo theme, four accent palettes and [Windows installation options](../README.md#install-on-windows-x64). Native Claude onboarding and reconnect passed locally. Authenticated handoff and live gateway validation remain open.
+[Early Alpha 3](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.3) includes [embedded agent selection](MODELS.md), [provider setup](MODELS.md#add-a-provider), compact project navigation with optional motion, a black neon Tokyo theme, four accent palettes and [Windows installation options](../README.md#install-on-windows-x64). Native Claude onboarding and reconnect passed locally. Early Alpha 4 is being checked for the Scoop path issue. Authenticated handoff and live gateway validation remain open.
 
 [Priority 0](adr/0014-home.md) pauses Phase 6 for the first-use redesign.
 
@@ -44,6 +44,10 @@ Both versions installed and the shim, version and UI smoke checks passed. Starti
 ## 2026-12-23 / Early Alpha 3 published
 
 Published v0.3.0-alpha.3 from 6e4dea3. All 135 client tests passed in 192.261 seconds locally. Rust formatting and 16 Rust tests passed. The [Windows build and verification](https://github.com/pranavshantagiri/CDESK/actions/runs/51154076907) passed the packaged UI, shell and reconnect checks. The uploaded ZIP and Scoop SHA-256 match the verified artifact. The installed uv client reports 0.3.0a3 and passed a headless Home and Neon form check. Local ZIP checks passed reconnect but reported an executable lock or a missing host during shutdown. One startup timed out. The fixed extraction path also reported a missing host on stop. No test hosts remained. [Windows follow-up](https://github.com/pranavshantagiri/CDESK/issues/10). Added a separate hosted Scoop upgrade test using a local manifest path and published archives.
+
+## 2026-12-23 / Early Alpha 4 junction fix candidate
+
+The [first upgrade](https://github.com/pranavshantagiri/CDESK/actions/runs/51156527398) installed Alpha 3 and retained preferences but timed out starting a shell through the current junction. [The physical path passed](https://github.com/pranavshantagiri/CDESK/actions/runs/51156896042). Reproduced the timeout locally before changing executable comparison. The new local build started through the same junction, returned running status and passed resize and read. Local shutdown still reported a missing host. The installed Alpha 3 launch took 53 seconds, above the previous 25-second client allowance. Allow up to 90 seconds for a cold start. The portable probe now waits briefly for a successful stop to release its temporary executable. All five distribution tests passed.
 
 ## 2026-12-22 / Provider directory and installed development build
 

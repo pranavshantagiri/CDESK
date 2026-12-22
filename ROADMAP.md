@@ -13,6 +13,8 @@
 - [x] Document Scoop, portable and uv installs. Generate a checksum-pinned manifest for stable updates.
 - [x] Publish [Early Alpha 3](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.3) and refresh its Scoop manifest.
 - [ ] Reproduce local portable shutdown failures ([#10](https://github.com/pranavshantagiri/CDESK/issues/10)).
+- [x] Validate the physical Scoop install path and preference retention.
+- [ ] Verify the corrected Scoop junction path in Early Alpha 4.
 - [ ] Verify Scoop install and update on a clean machine and test the first real stable release ([GitHub milestone 1](https://github.com/pranavshantagiri/CDESK/milestone/1)).
 - [x] Give each skin original artwork, colorful actions and a mascot ([design note](docs/adr/0016-release-and-design.md)).
 - [x] Put three large choices first on Home. Open a folder, return to a project or choose a GitHub repository. See [ADR 0015](docs/adr/0015-project-entry.md).
