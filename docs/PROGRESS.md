@@ -23,6 +23,10 @@ The latest published Windows build is [Early Alpha 2](https://github.com/pranavs
 
 Verified the development archive checksum, extracted it outside the checkout and ran the installed UI smoke test. A per-user launcher in an existing PATH directory resolved in PowerShell and Command Prompt from the Windows home folder. Starting `cdesk` in a new Terminal tab launched the installed executable. [Setup instructions](../README.md#launch-from-any-windows-folder) cover manual installation. This local installation does not automatically follow branch updates.
 
+## 2026-12-22 / Embedded agent review
+
+Recorded [the selector and scene requirements](adr/0017-agent-switcher.md). [GitHub milestone 1](https://github.com/pranavshantagiri/CDESK/milestone/1) tracks installer delivery separately from the engineering checkpoint cadence. Implementation is tracked by #15, with #10 and #14 open for validation.
+
 ## 2026-12-22 / Distribution and visual review
 
 **Installation and updates.** The 113-test run and portable startup and reconnect checks passed before the final distribution changes. The PowerShell updater prototype was abandoned after files disappeared and Windows denied launcher restoration. No security settings were changed. The replacement uses uv for development and a Scoop manifest for the published ZIP. Confirmed the installed uv executable, version, daemon and a running Home from outside the checkout. The final targeted run passed ten tests covering distribution, skins and persistent launch. Real GitHub metadata confirmed the preview asset digest and absence of a stable release. Stable eligibility, missing checksums and downgrade rejection were tested with fixtures. Scoop is unavailable on this machine. A live stable upgrade remains open.
