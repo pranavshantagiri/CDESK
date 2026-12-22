@@ -122,7 +122,10 @@ class GatewayTests(IsolatedAsyncioTestCase):
         async with app.run_test() as pilot:
             await pilot.press("ctrl+p", *"providers")
             await pilot.pause()
-            await pilot.press("enter", "a")
+            await pilot.press("enter")
+            await pilot.pause()
+            self.assertIsInstance(app.screen, ProviderMenu)
+            await pilot.press("a")
             self.assertIsInstance(app.screen, ProviderForm)
             app.screen.query_one("#alias", Input).value = "local"
             app.screen.query_one("#endpoint", Input).value = "http://127.0.0.1:9000/v1"

@@ -6,6 +6,7 @@
 
 - [x] Compact the project header and hide optional panels.
 - [x] Add an on-demand OpenCode directory and saved provider editor.
+- [x] Exercise both preset aliases with OpenCode and a loopback fixture. Cover denied requests and unavailable providers in tests.
 - [ ] Verify authenticated FreeLLMAPI, Neon and hosted error handling ([#7](https://github.com/pranavshantagiri/CDESK/issues/7)). [Design review](docs/adr/0018-compact-home.md)
 - [x] Open embedded agent tabs from a bottom profile and model selector. Verify native Claude onboarding and reconnect in a temporary profile.
 - [x] Add black neon Tokyo and layered ASCII scenes.

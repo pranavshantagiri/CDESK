@@ -4,7 +4,7 @@
 
 ## 2026-12-23 · Current position
 
-The development branch includes [embedded agent selection](MODELS.md), [provider setup](MODELS.md#add-a-provider), compact project navigation with optional motion, a black neon Tokyo theme, four accent palettes and [Windows installation options](../README.md#install-on-windows-x64). The published preview predates that UI. Native Claude onboarding and reconnect passed locally. Authenticated handoff remains open.
+The development branch includes [embedded agent selection](MODELS.md), [provider setup](MODELS.md#add-a-provider), compact project navigation with optional motion, a black neon Tokyo theme, four accent palettes and [Windows installation options](../README.md#install-on-windows-x64). The published preview predates that UI. Native Claude onboarding and reconnect passed locally. Authenticated handoff and live gateway validation remain open.
 
 [Priority 0](adr/0014-home.md) pauses Phase 6 for the first-use redesign.
 
@@ -24,6 +24,10 @@ The latest published Windows build is [Early Alpha 2](https://github.com/pranavs
 [Motion decision](adr/0019-alpha3.md). A short highlight crosses the existing Home mark on startup or folder selection. The first project test caught a timer firing after screen teardown. Bound it to the mark and guarded shutdown. All eight skin and project tests passed on rerun. No continuous animation.
 
 Ran scripts/check_ollama.py with a disposable server, cloud disabled and external HTTP proxies pointed at an unavailable port. Qwen2.5 Coder 0.5B and Qwen3 0.6B generated replies. Discovery noticed shutdown and recovered after restart. This does not prove machine-wide network isolation. Claude Code 2.1.356 showed one signed-in and one signed-out profile without confirmed CDESK trust. Codex 0.179.0 reported ChatGPT sign-in. OpenCode 1.18.18 reported a stored credential. No live handoff or trust change.
+
+## 2026-12-23 / Gateway preflight
+
+The local OpenCode CLI received streamed fixture replies for both saved preset aliases. Eleven tests passed after waiting for the palette transition in the keyboard test. Tests simulate missing credentials, refusals, invalid JSON, redirects and HTTP 401, 403, 404, 429 and 500. The optional [live check](../scripts/check_provider.py) sends a single fixed request without a project or fallback. FreeLLMAPI and Neon credentials and model choices were unavailable during this pass. [Live verification remains open](https://github.com/pranavshantagiri/CDESK/issues/7).
 
 ## 2026-12-22 / Provider directory and installed development build
 

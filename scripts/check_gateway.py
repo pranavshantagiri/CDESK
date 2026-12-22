@@ -12,6 +12,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "clients/textual"))
 from cdesk import gateways
 from cdesk.models import model_command
+from cdesk.provider_menu import presets
 
 
 class Fixture(BaseHTTPRequestHandler):
@@ -43,20 +44,26 @@ def main():
         env.update({k: folder for k in ("USERPROFILE", "HOME", "LOCALAPPDATA", "APPDATA", "TEMP", "TMP",
                                         "XDG_CACHE_HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME")})
         env.update(PATH=str(Path(env["SYSTEMROOT"]) / "System32"), OPENCODE_DISABLE_AUTOUPDATE="true",
-                   OPENCODE_DISABLE_MODELS_FETCH="true", OPENCODE_DISABLE_DEFAULT_PLUGINS="true", DEMO_KEY="fixture")
+                   OPENCODE_DISABLE_MODELS_FETCH="true", OPENCODE_DISABLE_DEFAULT_PLUGINS="true", NEON_AI_GATEWAY_TOKEN="fixture",
+                   FREELLMAPI_API_KEY="fixture")
         url = f"http://127.0.0.1:{server.server_port}/v1"
         with (patch.dict(os.environ, env, clear=True),
               patch("cdesk.gateways.config_path", return_value=Path(folder) / "providers.json"),
               patch("cdesk.models.shutil.which", return_value=exe)):
-            gateways.update("demo", gateways.definition("demo", url, "example", "DEMO_KEY"))
-            argv, opts = model_command("opencode:cdesk-demo/example", None)
+            launches = []
+            for title in ("FreeLLMAPI", "Neon AI Gateway"):
+                alias, _, _, key = presets()[title]
+                gateways.update(alias, gateways.definition(alias, url, "example", key))
+                launches.append((alias, model_command(f"opencode:cdesk-{alias}/example", None)))
         Thread(target=server.serve_forever, daemon=True).start()
         try:
-            result = subprocess.run([exe, "run", "--pure", *argv[1:], "reply hello"],
-                                    cwd=folder, **opts, timeout=25, capture_output=True)
-            if result.returncode or b"LOCAL_FIXTURE_OK" not in result.stdout or not server.valid:
-                sys.exit("OpenCode did not complete the local gateway check.")
-            print("OpenCode sent the expected model and dummy key and received a streamed reply.")
+            for alias, (argv, opts) in launches:
+                server.valid = 0
+                result = subprocess.run([exe, "run", "--pure", *argv[1:], "reply hello"],
+                                        cwd=folder, **opts, timeout=45, capture_output=True)
+                if result.returncode or b"LOCAL_FIXTURE_OK" not in result.stdout or not server.valid:
+                    sys.exit("OpenCode did not complete the local gateway check.")
+                print(alias, "received a streamed reply from the loopback fixture.")
         finally:
             server.shutdown()
 

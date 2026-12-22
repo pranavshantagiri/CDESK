@@ -19,6 +19,15 @@ Set credentials using your usual secret manager or shell before starting `cdesk`
 
 CDESK saves aliases, URLs, model IDs and variable names in `~/.cdesk/providers.json`. Saved routes reserve OpenCode IDs beginning with `cdesk-`. They use child-only `OPENCODE_CONFIG_CONTENT` and require a shell where that setting is unused. Other child processes still inherit your shell environment. Only open trusted projects. The selected service may charge for usage and receive project data. A server that supports chat may lack tools required for agent work.
 
+### Check a gateway
+
+Run `.venv\Scripts\python scripts/check_gateway.py` from a development checkout to try both aliases with a local synthetic server and OpenCode. To check a real service, set its environment variables above. Replace MODEL_ID with an authorized chat model and run the matching command. Each live check sends one short prompt and may incur charges. It prints a status without response text. No project files are sent. FreeLLMAPI uses the default loopback port. Neon requires an HTTPS project host under neon.tech.
+
+```powershell
+.\.venv\Scripts\python scripts/check_provider.py "FreeLLMAPI" MODEL_ID --live
+.\.venv\Scripts\python scripts/check_provider.py "Neon AI Gateway" MODEL_ID --live
+```
+
 ## Start in CDESK
 
 Press F1, choose with arrows and press Enter. Ctrl+] detaches a persistent terminal. F7 reconnects. Within F8 use F1 to open a tab. Launches use the directory where CDESK started. Tab to the input for a custom ID such as `opencode:provider/model`, `codex:model`, `claude:model` or `ollama:model`. Use native Windows executables on PATH. The standard OpenCode npm wrapper layout also works.

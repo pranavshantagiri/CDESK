@@ -1,5 +1,7 @@
 # Unreleased
 
+- Add an explicit one-request provider check and run both saved gateway presets against a local streaming fixture.
+
 - Add a brief Home accent with a motion switch in Skins and respect reduced Textual animations.
 
 - Add Alt+P for on-demand OpenCode discovery and saved FreeLLMAPI, Neon AI Gateway or custom OpenAI-compatible endpoints.
