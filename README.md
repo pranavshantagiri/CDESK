@@ -1,141 +1,64 @@
 # CDESK
 
-Find a Claude conversation, switch profiles or reconnect to a running terminal on Windows. Start with `.\cdesk.cmd` after [setup](#try-it-on-windows).
+**A Windows terminal workspace for Claude Code, Codex, OpenCode and Ollama.**
 
-| Key | Action |
+Keep a coding agent running while you open a shell, review a diff or start a second agent. Split two tabs to compare their work. Detach when you leave and reconnect to the running process later.
+
+[Download Early Alpha 2](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.2)  /  [Development branch](https://github.com/pranavshantagiri/CDESK/tree/codex/early-alpha)  /  [User guide](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/docs/GUIDE.md)  /  [Progress](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/docs/PROGRESS.md)
+
+![CDESK Home in Neon Tokyo with project actions and a recent project list](docs/tokyo.svg)
+
+*Development preview with example projects. The published ZIP has the earlier interface.*
+
+## Where to start
+
+| If you want to | Choose |
 | --- | --- |
-| F2 | Preview skins |
-| F3 | Switch profiles |
-| F4 | Browse skills and plugins |
-| F5 | Refresh |
-| F6 | Search conversation text |
-| F7 | Open persistent terminals (optional Rust build) |
-| F8 | Work in tabs or split panes (optional Rust build) |
-| Ctrl+P | Find a command by name |
+| Try the workstation without developer tools | **Early Alpha 2** for Windows x64. Press **F8**, then **F2** for a shell or **F3** for Claude. |
+| Use the new project picker, account and model menu, Git worktrees and Flight Recorder | **[Development build](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/docs/GUIDE.md#development-install-with-uv)** from `codex/early-alpha`. |
+| Try CDESK without an AI account | Start with a shell. For local chat, install Ollama and use **F1**, then **F5** to scan installed models. |
 
-**Switch Claude accounts without logging out.** Press **F3** to choose a local profile, then **Enter** to resume a session or **Ctrl+N** to start Claude in the current directory. The picker closes when Claude starts. Open CDESK again to switch back. Existing Claude processes keep their own accounts.
+The default branch keeps the [earlier source setup](docs/MAIN.md). For the interface shown above, use the development build.
 
-## Accounts
+## Install on Windows x64
 
-In F3, highlight a profile and press **Ctrl+S** to check its sign-in status through native Claude Code. This leaves your selection unchanged. CDESK shows a status label only. Shell authentication overrides can make the result unknown.
-
-CDESK starts with your usual launcher. The Accounts menu also looks for `~/.claude` and `~/.claude-*` folders with projects or settings. Select with the arrow keys and Enter. Escape cancels. F5 refreshes the selected profile. Restarting CDESK returns to the launcher default.
-
-Each account needs its own [Claude Code sign-in](https://code.claude.com/docs/en/authentication). For an unsigned profile, choose it and press Ctrl+N to sign in through Claude. The menu shows folder names, not verified identities. If two profiles share a projects directory, both show the same history and the menu marks them **shared history**.
-
-Alternate profiles require native `claude.exe` on PATH. CDESK sets `CLAUDE_CONFIG_DIR` for that child process only. It never logs you out or copies credentials. Use a shell without API key or provider overrides. Only select trusted profiles and workspaces.
-
-## Session browser
-
-Find a recent Claude Code conversation and reopen it in its original folder.
-
-Press **F6** for message search. Enter a phrase and press **Enter** to scan the selected profile's transcripts in the background. Up to 50 matching conversations appear newest first with a matching excerpt. Choose a result and press Enter to resume, Ctrl+F to edit or Esc to cancel. Search reads user and assistant text and skips tool payloads. No search database is written.
-
-## Try it on Windows
-
-From the repository root with Python 3.11+ and Claude Code on PATH, run
+**With Scoop**, run the following in PowerShell to install the published preview and open the current folder.
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python -m pip install ./clients/textual
-.\cdesk.cmd
+scoop install https://raw.githubusercontent.com/pranavshantagiri/CDESK/codex/early-alpha/cdesk.json
+cdesk
 ```
 
-After setup, just run `.\cdesk.cmd`. Type a project name or words from the opening prompt. Press **Enter** to resume the first match, or use **Down** to browse first. **Ctrl+F** returns to search, **F5** refreshes, and **Esc** closes the picker.
+Close CDESK and run `scoop update cdesk` when a newer version is in the [manifest](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/cdesk.json). The first stable upgrade is [awaiting verification](https://github.com/pranavshantagiri/CDESK/milestone/1).
 
-CDESK reads up to 256 KiB per transcript under the active CLAUDE_CONFIG_DIR (default ~/.claude), showing up to 50 sessions by file modification time. Sessions without a recognizable user prompt and working directory in that prefix are skipped. Search covers the displayed prompt and folder. Prompts are visible on screen. No index is saved.
+**Without a package manager**, download the [Windows ZIP and SHA256SUMS.txt](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.2). Compare the ZIP's SHA-256 with the checksum file. Extract the entire archive and open `cdesk-ui/cdesk-ui.exe`. The portable ZIP leaves your PATH alone.
 
-Selecting a session closes the picker and runs [Claude Code](https://code.claude.com/docs/en/cli-reference) with `--resume` in the recorded directory. Only open trusted workspaces.
+## Run two agents side by side
 
-The header shows the active profile folder. On Windows, CDESK checks the first Claude batch launcher on PATH for a simple `set CLAUDE_CONFIG_DIR=...` assignment with an absolute path or `%USERPROFILE%`. Otherwise it uses the environment or the default folder. Conditional scripts may give inaccurate results. Check the header before resuming. Press F5 after switching profiles.
+In the **development build**, choose **Open folder**, **Recent projects** or **GitHub repo**. GitHub cloning is optional and uses the installed GitHub CLI.
 
-The list refreshes every ten seconds while the empty search box has focus. Refresh pauses while you type, browse or preview skins. Use **F5** in the picker for an immediate refresh.
+1. Press **Alt+M** or click **Agent / Model** at the bottom. Choose a Claude profile, then a model. The client opens inside CDESK.
+2. Press **Alt+M** again. Choose another profile or client. The first tab stays running.
+3. Press **F6** to split the tabs and **F7** to move focus. Use separate [Git worktrees](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/docs/GUIDE.md#parallel-work-in-git) if both agents will edit files.
+4. Press **F9** inside the workstation to detach. To end a process, press **Ctrl+Delete** and confirm with **Y**.
 
-## Library
+![The bottom model menu showing Claude model choices](docs/agent-menu.svg)
 
-Press **Enter** on a result to inspect its source, version and declared components. A listing may omit permissions and behavior. Review the extension itself before trusting it.
+Each Claude profile needs its own sign-in. CDESK selects the configuration folder for each child process. Codex and OpenCode manage their own accounts. A new tab starts a separate session. To change models in the same conversation, use the [client's model command](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/docs/MODELS.md#open-a-client-inside-cdesk) at an empty prompt.
 
-For skills and plugins press **F4** to open Library. Search personal skills, installed plugin names and locally cached marketplace listings for the selected Claude profile. Tab moves to the results. Esc returns to sessions. This offline browser does not install, execute or update extensions.
+## Find your way around
 
-## Skins
+These shortcuts describe the development build. Early Alpha 2 has a smaller set of controls.
 
-Press **F2** in the picker. Preview Tokyo Night Storm (default), Forest, Ember or Paper with the arrow keys. **Enter** saves the skin name in `~/.cdesk/skin.txt`. **Esc** cancels and returns to your search. Skins affect the picker only.
-
-## Picker shortcuts
-
-Press **Ctrl+P** and search for a command. To remap picker actions, optionally create `~/.cdesk/shortcuts.toml` with entries such as
-
-```toml
-workstation = "f9"
-skins = "f10"
-```
-
-Supported names are `workstation`, `terminals`, `accounts`, `messages`, `new`, `search`, `reload`, `skins` and `library`. Choose unique keys from F1–F12 or Ctrl plus B, F, G, N, O, R, S or T. Restart the picker to load changes. Invalid mappings fall back to defaults. Screens such as the workstation retain their own controls.
-
-## Workstation
-
-Build the Windows host once with `cargo build --locked -p cdesk-daemon`. Press **F8** in the picker. Use the sidebar to open an existing host or press **F2** twice to open two independent Command Prompts. Press **F6** to see them side by side and **F7** to move keyboard focus. The active pane has a colored border. The line below it shows the host ID, state, program, profile and working directory.
-
-| Inside F8 | Action |
+| From Home | Action |
 | --- | --- |
-| F2 / F3 | Start a shell / start Claude under the selected profile |
-| F4 | Focus the list of hosts across all profiles |
-| F5 | Cycle open tabs |
-| F6 | Toggle a split with another tab, or choose a second host |
-| F7 | Focus the other pane |
-| F8 | Return to the picker and leave hosts running |
-| F9 | Detach this tab and leave the process running |
-| F10 | Hide or reveal the sidebar |
+| **F1** | Launch a client or scan local models with F5 |
+| **F2** | Preview skins with the arrows. C enables color when the terminal requests monochrome. |
+| **F3** | Browse accounts and conversation sources |
+| **F7** / **F8** | Reconnect to a host or enter the tabbed workstation |
+| **Ctrl+P** | Find a command by name |
+| **Ctrl+T** | Record a foreground run and inspect its [timeline](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/docs/FLIGHT_RECORDER.md) in the development build |
 
-Click a tab to select it. A hidden tab stops polling. Leaving the workstation releases all views, and the hosts remain available in F7 and F8. For an application that needs native terminal rendering, use F7. To verify split input and detachment with two disposable shells, run `.\.venv\Scripts\python scripts/check_workstation.py`.
+**Local by default.** CDESK requires no account of its own. Clients run with your permissions and may send project data to their providers or incur charges. Review the [model and privacy guide](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/docs/MODELS.md) before opening sensitive work. Agent CLIs, subscriptions and model weights are separate.
 
-## Persistent terminals on Windows
-
-Build the optional host once with `cargo build --locked -p cdesk-daemon` in the repo. Run `.\cdesk.cmd` and press **F7**. The usual picker shortcuts keep their original behavior outside this screen.
-
-1. Inside F7, press **Ctrl+N** for a new persistent chat or **Ctrl+R** to resume the highlighted chat. Both use native `claude.exe` and the selected profile directory. Custom launcher commands are skipped.
-2. Press **Ctrl+]** to leave a process running. Launch CDESK again, open F7 and press **Enter** on its ID. The list spans all profiles. Reconnecting preserves the original profile.
-3. Exit the child normally. Press **Delete** on a finished entry to release its retained output. This cannot clear an active terminal or delete conversation files.
-
-The host keeps 64 KiB of terminal bytes in memory. Replaying them may only partially reconstruct a full-screen application. A reboot ends sessions. Close hosts before updating their executable.
-
-For an optional check with native Claude installed and no other CDESK hosts running, run `.\.venv\Scripts\python scripts/check_claude.py`. It opens F7 under a temporary profile, starts Claude at its welcome screen and detaches. Fresh pickers reconnect to the original host through F7 and F8 and verify a redraw after resizing. The script stops its test hosts. It sends no chat prompt and requires the English welcome screen.
-
-## Developer setup
-
-For a standalone terminal test, run the following in PowerShell from the repo after installing Rust and Windows C++ Build Tools.
-
-```powershell
-cargo build --locked -p cdesk-daemon
-$hostExe = ".\target\debug\cdeskd.exe"
-$session = & $hostExe start cmd.exe /d /q
-& $hostExe attach $session
-```
-
-Type `set DEMO=hello` in the shell and press **Ctrl+]** to detach. Run `& $hostExe attach $session` again, then `echo %DEMO%` to see the retained value. Type `exit` in the shell, then run `& $hostExe clear $session` in PowerShell to release its retained output. Use `& $hostExe list --details` to find IDs. The separate `stop` command terminates a running process and discards the buffer.
-
-Install stable Rust (MSVC), Visual Studio C++ Build Tools with the Windows SDK, and Python 3.13. From the repository root in PowerShell, run
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1
-```
-
-Setup runs Rust tests, builds the CLI, checks the example configuration, installs the client in a virtual environment and runs the UI test. Then launch the report with
-
-```powershell
-$report = & .\target\debug\cdesk.exe check .\config\default.toml
-if ($LASTEXITCODE -eq 0) { & .\.venv\Scripts\python.exe -m cdesk @report }
-```
-
-Press **q** to quit. The report is a snapshot. Rerun the commands to refresh.
-
-For your own directories, save a TOML file outside the repository and pass its path to `check`. Relative paths start at the configuration file's directory.
-
-```toml
-roots = ['C:\dev', 'D:\projects']
-```
-
-A missing directory or invalid configuration returns a nonzero exit code. No agent credentials are required.
-
-[Roadmap](ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Master plan](docs/PROJECT_SPEC.md)
-The Windows Actions workflow is staged in scripts/windows.yml.example. To enable CI, publish it as .github/workflows/windows.yml with workflow permissions.
+[Forest preview](docs/forest.svg)  /  [Build and test](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/docs/GUIDE.md#developer-setup)  /  [Performance reports](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/docs/PERFORMANCE.md)  /  [Roadmap](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/ROADMAP.md)  /  [Report a bug](https://github.com/pranavshantagiri/CDESK/issues/new)

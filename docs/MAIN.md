@@ -1,0 +1,141 @@
+# CDESK
+
+Find a Claude conversation, switch profiles or reconnect to a running terminal on Windows. Start with `.\cdesk.cmd` after [setup](#try-it-on-windows).
+
+| Key | Action |
+| --- | --- |
+| F2 | Preview skins |
+| F3 | Switch profiles |
+| F4 | Browse skills and plugins |
+| F5 | Refresh |
+| F6 | Search conversation text |
+| F7 | Open persistent terminals (optional Rust build) |
+| F8 | Work in tabs or split panes (optional Rust build) |
+| Ctrl+P | Find a command by name |
+
+**Switch Claude accounts without logging out.** Press **F3** to choose a local profile, then **Enter** to resume a session or **Ctrl+N** to start Claude in the current directory. The picker closes when Claude starts. Open CDESK again to switch back. Existing Claude processes keep their own accounts.
+
+## Accounts
+
+In F3, highlight a profile and press **Ctrl+S** to check its sign-in status through native Claude Code. This leaves your selection unchanged. CDESK shows a status label only. Shell authentication overrides can make the result unknown.
+
+CDESK starts with your usual launcher. The Accounts menu also looks for `~/.claude` and `~/.claude-*` folders with projects or settings. Select with the arrow keys and Enter. Escape cancels. F5 refreshes the selected profile. Restarting CDESK returns to the launcher default.
+
+Each account needs its own [Claude Code sign-in](https://code.claude.com/docs/en/authentication). For an unsigned profile, choose it and press Ctrl+N to sign in through Claude. The menu shows folder names, not verified identities. If two profiles share a projects directory, both show the same history and the menu marks them **shared history**.
+
+Alternate profiles require native `claude.exe` on PATH. CDESK sets `CLAUDE_CONFIG_DIR` for that child process only. It never logs you out or copies credentials. Use a shell without API key or provider overrides. Only select trusted profiles and workspaces.
+
+## Session browser
+
+Find a recent Claude Code conversation and reopen it in its original folder.
+
+Press **F6** for message search. Enter a phrase and press **Enter** to scan the selected profile's transcripts in the background. Up to 50 matching conversations appear newest first with a matching excerpt. Choose a result and press Enter to resume, Ctrl+F to edit or Esc to cancel. Search reads user and assistant text and skips tool payloads. No search database is written.
+
+## Try it on Windows
+
+From the repository root with Python 3.11+ and Claude Code on PATH, run
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install ./clients/textual
+.\cdesk.cmd
+```
+
+After setup, just run `.\cdesk.cmd`. Type a project name or words from the opening prompt. Press **Enter** to resume the first match, or use **Down** to browse first. **Ctrl+F** returns to search, **F5** refreshes, and **Esc** closes the picker.
+
+CDESK reads up to 256 KiB per transcript under the active CLAUDE_CONFIG_DIR (default ~/.claude), showing up to 50 sessions by file modification time. Sessions without a recognizable user prompt and working directory in that prefix are skipped. Search covers the displayed prompt and folder. Prompts are visible on screen. No index is saved.
+
+Selecting a session closes the picker and runs [Claude Code](https://code.claude.com/docs/en/cli-reference) with `--resume` in the recorded directory. Only open trusted workspaces.
+
+The header shows the active profile folder. On Windows, CDESK checks the first Claude batch launcher on PATH for a simple `set CLAUDE_CONFIG_DIR=...` assignment with an absolute path or `%USERPROFILE%`. Otherwise it uses the environment or the default folder. Conditional scripts may give inaccurate results. Check the header before resuming. Press F5 after switching profiles.
+
+The list refreshes every ten seconds while the empty search box has focus. Refresh pauses while you type, browse or preview skins. Use **F5** in the picker for an immediate refresh.
+
+## Library
+
+Press **Enter** on a result to inspect its source, version and declared components. A listing may omit permissions and behavior. Review the extension itself before trusting it.
+
+For skills and plugins press **F4** to open Library. Search personal skills, installed plugin names and locally cached marketplace listings for the selected Claude profile. Tab moves to the results. Esc returns to sessions. This offline browser does not install, execute or update extensions.
+
+## Skins
+
+Press **F2** in the picker. Preview Tokyo Night Storm (default), Forest, Ember or Paper with the arrow keys. **Enter** saves the skin name in `~/.cdesk/skin.txt`. **Esc** cancels and returns to your search. Skins affect the picker only.
+
+## Picker shortcuts
+
+Press **Ctrl+P** and search for a command. To remap picker actions, optionally create `~/.cdesk/shortcuts.toml` with entries such as
+
+```toml
+workstation = "f9"
+skins = "f10"
+```
+
+Supported names are `workstation`, `terminals`, `accounts`, `messages`, `new`, `search`, `reload`, `skins` and `library`. Choose unique keys from F1–F12 or Ctrl plus B, F, G, N, O, R, S or T. Restart the picker to load changes. Invalid mappings fall back to defaults. Screens such as the workstation retain their own controls.
+
+## Workstation
+
+Build the Windows host once with `cargo build --locked -p cdesk-daemon`. Press **F8** in the picker. Use the sidebar to open an existing host or press **F2** twice to open two independent Command Prompts. Press **F6** to see them side by side and **F7** to move keyboard focus. The active pane has a colored border. The line below it shows the host ID, state, program, profile and working directory.
+
+| Inside F8 | Action |
+| --- | --- |
+| F2 / F3 | Start a shell / start Claude under the selected profile |
+| F4 | Focus the list of hosts across all profiles |
+| F5 | Cycle open tabs |
+| F6 | Toggle a split with another tab, or choose a second host |
+| F7 | Focus the other pane |
+| F8 | Return to the picker and leave hosts running |
+| F9 | Detach this tab and leave the process running |
+| F10 | Hide or reveal the sidebar |
+
+Click a tab to select it. A hidden tab stops polling. Leaving the workstation releases all views, and the hosts remain available in F7 and F8. For an application that needs native terminal rendering, use F7. To verify split input and detachment with two disposable shells, run `.\.venv\Scripts\python scripts/check_workstation.py`.
+
+## Persistent terminals on Windows
+
+Build the optional host once with `cargo build --locked -p cdesk-daemon` in the repo. Run `.\cdesk.cmd` and press **F7**. The usual picker shortcuts keep their original behavior outside this screen.
+
+1. Inside F7, press **Ctrl+N** for a new persistent chat or **Ctrl+R** to resume the highlighted chat. Both use native `claude.exe` and the selected profile directory. Custom launcher commands are skipped.
+2. Press **Ctrl+]** to leave a process running. Launch CDESK again, open F7 and press **Enter** on its ID. The list spans all profiles. Reconnecting preserves the original profile.
+3. Exit the child normally. Press **Delete** on a finished entry to release its retained output. This cannot clear an active terminal or delete conversation files.
+
+The host keeps 64 KiB of terminal bytes in memory. Replaying them may only partially reconstruct a full-screen application. A reboot ends sessions. Close hosts before updating their executable.
+
+For an optional check with native Claude installed and no other CDESK hosts running, run `.\.venv\Scripts\python scripts/check_claude.py`. It opens F7 under a temporary profile, starts Claude at its welcome screen and detaches. Fresh pickers reconnect to the original host through F7 and F8 and verify a redraw after resizing. The script stops its test hosts. It sends no chat prompt and requires the English welcome screen.
+
+## Developer setup
+
+For a standalone terminal test, run the following in PowerShell from the repo after installing Rust and Windows C++ Build Tools.
+
+```powershell
+cargo build --locked -p cdesk-daemon
+$hostExe = ".\target\debug\cdeskd.exe"
+$session = & $hostExe start cmd.exe /d /q
+& $hostExe attach $session
+```
+
+Type `set DEMO=hello` in the shell and press **Ctrl+]** to detach. Run `& $hostExe attach $session` again, then `echo %DEMO%` to see the retained value. Type `exit` in the shell, then run `& $hostExe clear $session` in PowerShell to release its retained output. Use `& $hostExe list --details` to find IDs. The separate `stop` command terminates a running process and discards the buffer.
+
+Install stable Rust (MSVC), Visual Studio C++ Build Tools with the Windows SDK, and Python 3.13. From the repository root in PowerShell, run
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1
+```
+
+Setup runs Rust tests, builds the CLI, checks the example configuration, installs the client in a virtual environment and runs the UI test. Then launch the report with
+
+```powershell
+$report = & .\target\debug\cdesk.exe check .\config\default.toml
+if ($LASTEXITCODE -eq 0) { & .\.venv\Scripts\python.exe -m cdesk @report }
+```
+
+Press **q** to quit. The report is a snapshot. Rerun the commands to refresh.
+
+For your own directories, save a TOML file outside the repository and pass its path to `check`. Relative paths start at the configuration file's directory.
+
+```toml
+roots = ['C:\dev', 'D:\projects']
+```
+
+A missing directory or invalid configuration returns a nonzero exit code. No agent credentials are required.
+
+[Roadmap](../ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Master plan](PROJECT_SPEC.md)
+The Windows Actions workflow is staged in scripts/windows.yml.example. To enable CI, publish it as .github/workflows/windows.yml with workflow permissions.
