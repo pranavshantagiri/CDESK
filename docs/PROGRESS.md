@@ -17,6 +17,10 @@ The latest published Windows build is [Early Alpha 2](https://github.com/pranavs
 | Phase 5 / Flight Recorder | Foreground recording, review and export | [Live agent hook validation](https://github.com/pranavshantagiri/CDESK/issues/13) |
 | Optimization | Checkpoints 1 and 2 measured | Repeat after phases 5 and 6, before phase 7 |
 
+## 2026-12-22 / Project selection
+
+Recorded the [front-page choices](adr/0015-project-entry.md) before implementation. Local folders and GitHub repositories are the next priority.
+
 ## 2026-12-22 / Public access and fresh launch
 
 Verified anonymous access to the public GitHub repository. The default branch remains main. Development builds and release downloads remain distinct. Reviewed common secret patterns in pushed history, issue content, release notes and five hosted logs. This was a limited pattern check.
