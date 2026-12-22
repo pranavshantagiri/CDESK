@@ -16,7 +16,8 @@ def save(app, name):
     markup = re.sub(r"    @font-face \{.*?\n    \}\n", "", markup, flags=re.S)
     if "cdnjs" in markup or str(Path.home()) in markup:
         raise RuntimeError("Unexpected external font or home directory in preview")
-    (ROOT / "docs" / (name + ".svg")).write_text(markup, encoding="utf8")
+    (ROOT / "docs" / (name + ".svg")).write_text(
+        "\n".join(line.rstrip() for line in markup.splitlines()) + "\n", encoding="utf8")
 
 
 async def preview(theme, name):

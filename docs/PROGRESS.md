@@ -8,7 +8,7 @@ The development branch includes [embedded agent selection](MODELS.md), Pip, a bl
 
 [Priority 0](adr/0014-home.md) pauses Phase 6 for the first-use redesign.
 
-The latest published Windows build is [Early Alpha 2](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.2). The [development branch](https://github.com/pranavshantagiri/CDESK/tree/codex/early-alpha) supports [launching from any folder](../README.md#launch-from-any-windows-folder) with a user launcher and adds folder selection and on-demand GitHub cloning, Ctrl+T Flight Recorder, Ctrl+O Git worktrees, F12 status controls and the optimization passes below. The release ZIP predates these changes.
+The latest published Windows build is [Early Alpha 2](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.2). The [development branch](https://github.com/pranavshantagiri/CDESK/tree/codex/early-alpha) supports [launching from any folder](../README.md#install-on-windows-x64) with a user launcher and adds folder selection and on-demand GitHub cloning, Ctrl+T Flight Recorder, Ctrl+O Git worktrees, F12 status controls and the optimization passes below. The release ZIP predates these changes.
 
 | Area | Verified | Remaining |
 |---|---|---|
@@ -21,9 +21,11 @@ The latest published Windows build is [Early Alpha 2](https://github.com/pranavs
 
 ## 2026-12-22 / Launch from any folder
 
-Verified the development archive checksum, extracted it outside the checkout and ran the installed UI smoke test. A per-user launcher in an existing PATH directory resolved in PowerShell and Command Prompt from the Windows home folder. Starting `cdesk` in a new Terminal tab launched the installed executable. [Setup instructions](../README.md#launch-from-any-windows-folder) cover manual installation. This local installation does not automatically follow branch updates.
+Verified the development archive checksum, extracted it outside the checkout and ran the installed UI smoke test. A per-user launcher in an existing PATH directory resolved in PowerShell and Command Prompt from the Windows home folder. Starting `cdesk` in a new Terminal tab launched the installed executable. [Setup instructions](../README.md#install-on-windows-x64) cover manual installation. This local installation does not automatically follow branch updates.
 
 ## 2026-12-22 / Embedded agent review
+
+**Documentation and local verification.** Reworked the public overview and moved detailed workflows to the [user guide](GUIDE.md). The local suite passed all 121 tests in 121.566 seconds. Reinstalled through uv and checked the command, model menu module, daemon and selected Tokyo skin from outside the repository. No signed-in inference was performed.
 
 **Tokyo and themed backgrounds.** Tokyo uses black with neon cyan, pink, gold and violet. Backdrops blend foreground ink with each skin's background. Checked rendered output at 84, 112 and 150 columns and corrected overflow that hid button labels. [Preview generator](../scripts/preview_home.py) renders synthetic projects for the README. [Daily integration](../scripts/check_daily.py) covers the selector and the portable smoke test now opens its Claude model page.
 
