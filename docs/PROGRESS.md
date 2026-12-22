@@ -6,7 +6,7 @@
 
 [Priority 0](adr/0014-home.md) pauses Phase 6 for the first-use redesign.
 
-The latest published Windows build is [Early Alpha 2](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.2). The [development branch](https://github.com/pranavshantagiri/CDESK/tree/codex/early-alpha) adds folder selection and on-demand GitHub cloning, Ctrl+T Flight Recorder, Ctrl+O Git worktrees, F12 status controls and the optimization passes below. The release ZIP predates these changes.
+The latest published Windows build is [Early Alpha 2](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.2). The [development branch](https://github.com/pranavshantagiri/CDESK/tree/codex/early-alpha) supports [launching from any folder](../README.md#launch-from-any-windows-folder) with a user launcher and adds folder selection and on-demand GitHub cloning, Ctrl+T Flight Recorder, Ctrl+O Git worktrees, F12 status controls and the optimization passes below. The release ZIP predates these changes.
 
 | Area | Verified | Remaining |
 |---|---|---|
@@ -16,6 +16,10 @@ The latest published Windows build is [Early Alpha 2](https://github.com/pranavs
 | Phase 4 · Git isolation | Three simultaneous shell workers in separate worktrees | Repeat with live provider agents |
 | Phase 5 / Flight Recorder | Foreground recording, review and export | [Live agent hook validation](https://github.com/pranavshantagiri/CDESK/issues/13) |
 | Optimization | Checkpoints 1 and 2 measured | Repeat after phases 5 and 6, before phase 7 |
+
+## 2026-12-22 / Launch from any folder
+
+Verified the development archive checksum, extracted it outside the checkout and ran the installed UI smoke test. A per-user launcher in an existing PATH directory resolved in PowerShell and Command Prompt from the Windows home folder. Starting `cdesk` in a new Terminal tab launched the installed executable. [Setup instructions](../README.md#launch-from-any-windows-folder) cover manual installation. This local installation does not automatically follow branch updates.
 
 ## 2026-12-22 / Project selection
 

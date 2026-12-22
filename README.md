@@ -6,6 +6,18 @@
 
 Extract the entire ZIP and run `cdesk-ui.exe` from a trusted project directory. Press F1 then F5 to find installed Ollama chat models. Press F1 to launch OpenCode, Codex, Claude Code or Ollama. Install only the clients you need. Use F8 then F1 to open models alongside shells. [Models and privacy](docs/MODELS.md)
 
+### Launch from any Windows folder
+
+For a one-time command setup, extract the Windows ZIP into `%LOCALAPPDATA%\Programs\CDESK`. Confirm that `cdesk-ui\cdesk-ui.exe` is inside it. Save the following as `cdesk.cmd` in a personal folder on PATH, such as `%USERPROFILE%\bin`. If needed, add that folder to your user Path in Windows Environment Variables and reopen Terminal.
+
+```bat
+@echo off
+setlocal
+"%LOCALAPPDATA%\Programs\CDESK\cdesk-ui\cdesk-ui.exe"
+```
+
+Type `cdesk` in PowerShell or Command Prompt. The launcher uses your current directory. Run `where.exe cdesk` to check which launcher Windows finds. To update, close the UI and replace the extracted build in the same location.
+
 ### Pick a project on the development branch
 
 Click a large button at the top of Home or use its shortcut.

@@ -1,5 +1,7 @@
 # Unreleased
 
+- Documented and verified a per-user Windows launcher for typing `cdesk` from any project folder.
+
 - Choose a folder, recent project or GitHub repository from three large Home buttons. Confirm a new destination before cloning.
 
 - Keep the picker open and offer Models when Ctrl+N is pressed without a Claude launcher.
