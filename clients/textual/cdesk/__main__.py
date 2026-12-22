@@ -195,7 +195,7 @@ class Picker(ColorApp):
             link("accounts", "Accounts"), link("codex", "Codex", "Alt+C"),
             link("opencode", "OpenCode", "Alt+O"), link("history", "History"), link("project", "Project", "Alt+D")]))
         self.query_one("#primary", Static).update(pack([
-            link("new", "New Claude"), "Enter Resume", link("command_palette", "More", "Ctrl+P"),
+            link("new", "New Claude" if self.profile and self.profile.launcher else "New chat"), "Enter Resume", link("command_palette", "More", "Ctrl+P"),
             link("quit", "Exit", "Esc")]))
         self.query_one("#sections", Static).update(pack(
             link(b.id, b.description) for b in sorted(COMMANDS,
@@ -203,6 +203,7 @@ class Picker(ColorApp):
             if keys[b.id].startswith("F")))
 
     def on_mount(self):
+        self.profile = None
         self.shortcuts = {}
         try:
             self.shortcuts = shortcuts()
@@ -212,14 +213,12 @@ class Picker(ColorApp):
         for skin in SKINS:
             self.register_theme(skin)
         self.theme = load_skin()
-        self.navigation()
         self.project = None
         self.all_chats = False
         self.provider_launch = None
         self.index = {}
         self.scanning = False
         self.revision = 0
-        self.profile = None
         self.new_chat = False
         self.terminal_action = None
         self.action_search()
@@ -361,7 +360,11 @@ class Picker(ColorApp):
         self.push_screen(Terminals(exe, self.profile, session), select)
 
     def action_new(self):
-        if self.profile and not isinstance(self.screen, ModalScreen):
+        if isinstance(self.screen, ModalScreen):
+            return
+        if not self.profile or not self.profile.launcher:
+            self.action_models()
+        else:
             self.new_chat = True
             self.exit()
 
@@ -432,9 +435,11 @@ class Picker(ColorApp):
             self.sessions = []
             self.rows = []
             self.profile = None
+            self.navigation()
             self.query_one(OptionList).clear_options()
             self.query_one("#scope", Static).update(f"Cannot read Claude launcher: {error}. F5 retries.")
             return
+        self.navigation()
         self.sub_title = self.profile.home.name
         self.sessions = recent(self.profile.home / "projects", self.index)
         self.filter_rows()

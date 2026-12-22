@@ -1,5 +1,7 @@
 # Unreleased
 
+- Keep the picker open and offer Models when Ctrl+N is pressed without a Claude launcher.
+
 - Verified the redesigned picker and terminal workflows on [hosted Windows](https://github.com/pranavshantagiri/CDESK/actions/runs/50872593397).
 
 - Group recent Claude chats by project. Browse other clients in F3, Codex history with Alt+C and OpenCode with Alt+O.

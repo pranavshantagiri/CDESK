@@ -17,6 +17,12 @@ The latest published Windows build is [Early Alpha 2](https://github.com/pranavs
 | Phase 5 / Flight Recorder | Foreground recording, review and export | [Live agent hook validation](https://github.com/pranavshantagiri/CDESK/issues/13) |
 | Optimization | Checkpoints 1 and 2 measured | Repeat after phases 5 and 6, before phase 7 |
 
+## 2026-12-22 / Public access and fresh launch
+
+Verified anonymous access to the public GitHub repository. The default branch remains main. Development builds and release downloads remain distinct. Reviewed common secret patterns in pushed history, issue content, release notes and five hosted logs. This was a limited pattern check.
+
+On the development branch, Ctrl+N now opens Models if Claude is unavailable. Previously the picker could exit before reporting a missing launcher. Twelve picker, account and control tests passed locally, including an empty profile fixture and returning from Models with Esc. No live sign-in was needed.
+
 ## 2026-12-22 / Hands-on review
 
 **Redesign verification.** All 107 Python tests passed locally in 89.076 seconds. Local packaging, portable smoke and reconnect, two synthetic daily profiles and three disposable Git worktrees passed. Installed Codex and OpenCode help confirmed the history flags without reading account data. [Windows build and clean runner verification](https://github.com/pranavshantagiri/CDESK/actions/runs/50872593397) passed at 9190c9b. Launched the local build in a separate tab without NO_COLOR. Final visual approval, signed-in handoff and live provider results remain open. No release was published.

@@ -20,7 +20,7 @@ COMMANDS = (
     Binding("ctrl+f", "search", "Search", id="search", tooltip="Focus the session filter"),
     Binding("ctrl+g", "review", "Review", id="review", show=False,
             tooltip="Review Git changes in the selected workspace"),
-    Binding("ctrl+n", "new", "New", id="new", tooltip="Start a new Claude chat"),
+    Binding("ctrl+n", "new", "New", id="new", tooltip="Start Claude or choose a model when Claude is unavailable"),
     Binding("ctrl+o", "trees", "Worktrees", id="trees", show=False,
             tooltip="Manage isolated Git worktrees in the launch directory"),
     Binding("ctrl+r", "history", "History", id="history", show=False, tooltip="Toggle projects and recent chats"),

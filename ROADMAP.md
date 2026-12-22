@@ -4,6 +4,7 @@
 
 [Hands-on design requirements and decisions](docs/adr/0014-home.md) take precedence over milestone expansion.
 
+- [x] Offer model selection for New on machines without a Claude launcher
 - [x] Project home, provider directory and on-demand Codex and OpenCode history
 - [ ] Validate installed provider versions and signed-in handoffs. ChatGPT web and Agnes remain external.
 - [x] Responsive color, skins, sorted keys and primary actions without F11

@@ -6,7 +6,7 @@
 
 Extract the entire ZIP and run `cdesk-ui.exe` from a trusted project directory. Press F1 then F5 to find installed Ollama chat models. Press F1 to launch OpenCode, Codex, Claude Code or Ollama. Install only the clients you need. Use F8 then F1 to open models alongside shells. [Models and privacy](docs/MODELS.md)
 
-**Development branch home.** Start with up to six recent projects in the selected Claude profile. Enter resumes the newest chat in the highlighted project. Alt+D opens its other chats. Ctrl+R switches between projects and recent chats, or returns from one project. Search also matches recorded model names. Click the shortcut labels or use the keyboard.
+**Development branch home.** Ctrl+N opens Models if no Claude launcher is available. Start with up to six recent projects in the selected Claude profile. Enter resumes the newest chat in the highlighted project. Alt+D opens its other chats. Ctrl+R switches between projects and recent chats, or returns from one project. Search also matches recorded model names. Click the shortcut labels or use the keyboard.
 
 **Other histories.** Alt+C opens the installed [Codex resume picker](https://developers.openai.com/codex/cli/reference/) across folders. Alt+O requests up to 20 [OpenCode sessions](https://opencode.ai/docs/cli/commands) on demand. Check the folder before resuming. In F3 highlight Codex or OpenCode and press Ctrl+S for a local status check. OpenCode reports a credential count when available. ChatGPT web history and Agnes accounts remain outside CDESK. Client availability alone says nothing about sign-in.
 

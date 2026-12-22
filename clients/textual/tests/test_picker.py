@@ -89,3 +89,17 @@ class PickerTest(IsolatedAsyncioTestCase):
                 self.assertTrue(app.query_one("#home").has_class("small"))
                 await pilot.press("ctrl+f", "s", "o", "n")
                 self.assertEqual(app.rows, items)
+
+    async def test_new_without_claude_keeps_picker_open(self):
+        from cdesk.models import Models
+        from cdesk.sessions import Profile
+
+        with (patch("cdesk.__main__.active_profile", return_value=Profile(Path("fresh"), None)),
+              patch("cdesk.__main__.recent", return_value=[])):
+            app = Picker()
+            async with app.run_test() as pilot:
+                await pilot.press("ctrl+n")
+                self.assertIsInstance(app.screen, Models)
+                await pilot.press("escape")
+                self.assertFalse(app.new_chat)
+                self.assertTrue(app.query_one("#welcome").display)
