@@ -15,8 +15,8 @@
 - [ ] Reproduce local portable shutdown failures ([#10](https://github.com/pranavshantagiri/CDESK/issues/10)).
 - [x] Validate the physical Scoop install path and preference retention.
 - [x] Publish Early Alpha 4 after verifying the corrected junction path in the clean portable Windows job.
-- [ ] Confirm the Alpha 3 to Alpha 4 Scoop upgrade on a fresh Windows runner.
-- [ ] Verify Scoop install and update on a clean machine and test the first real stable release ([GitHub milestone 1](https://github.com/pranavshantagiri/CDESK/milestone/1)).
+- [x] [Confirm the Alpha 3 to Alpha 4 Scoop upgrade](https://github.com/pranavshantagiri/CDESK/actions/runs/51261824987) on a fresh Windows runner with a staged manifest.
+- [ ] Check direct manifest URL refresh and the first real stable release ([GitHub milestone 1](https://github.com/pranavshantagiri/CDESK/milestone/1)).
 - [x] Give each skin original artwork, colorful actions and a mascot ([design note](docs/adr/0016-release-and-design.md)).
 - [x] Put three large choices first on Home. Open a folder, return to a project or choose a GitHub repository. See [ADR 0015](docs/adr/0015-project-entry.md).
 - [x] Offer model selection for New on machines without a Claude launcher

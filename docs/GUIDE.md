@@ -4,6 +4,12 @@
 
 These instructions cover Early Alpha 3 and the development branch.
 
+## Update a preview
+
+Close CDESK after saving your work. End any hosts you no longer need. With Scoop, run `scoop update cdesk` and check `cdesk --version`. Early Alpha 4 reports `0.3.0a4`. If you use the portable download, verify its checksum and extract the full ZIP to a new folder. A uv development install follows the instructions below.
+
+The [Windows upgrade test](https://github.com/pranavshantagiri/CDESK/actions/runs/51261824987) used a local manifest path and the published Alpha 3 and 4 downloads. It retained the skin and verified a shell through the Scoop directory junction. Automatic selection of a first stable release remains untested.
+
 ## Development install with uv
 
 From the [development branch](https://github.com/pranavshantagiri/CDESK/tree/codex/early-alpha) after [developer setup](#developer-setup), close CDESK and run the following in the checkout. This installs the Python client with its local Rust daemon through [uv tools](https://docs.astral.sh/uv/guides/tools/). It replaces the existing uv-managed cdesk-client. Repeat from a newer trusted checkout to update. Use `uv tool uninstall cdesk-client` to remove this installation.

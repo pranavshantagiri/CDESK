@@ -46,17 +46,17 @@ class DistributionTests(TestCase):
         self.assertRegex(arch["hash"], "^[a-f0-9]{64}$")
 
     def test_short_executable_lock_after_shutdown(self):
-        from scripts.verify_portable import release_executable
+        from scripts.verify_portable import cleanup_extraction
         from unittest.mock import Mock
-        exe = Mock()
-        exe.unlink.side_effect = [PermissionError(), None]
+        cleanup = Mock()
+        cleanup.side_effect = [PermissionError(), None]
         with patch("scripts.verify_portable.sleep") as delay:
-            release_executable(exe)
+            cleanup_extraction(cleanup)
             delay.assert_called_once()
-        exe.unlink.side_effect = PermissionError()
-        with patch("scripts.verify_portable.monotonic", side_effect=[0, 6]):
+        cleanup.side_effect = PermissionError()
+        with patch("scripts.verify_portable.monotonic", side_effect=[0, 16]):
             with self.assertRaises(PermissionError):
-                release_executable(exe)
+                cleanup_extraction(cleanup)
 
     def test_installed_tool_finds_sibling_daemon(self):
         with TemporaryDirectory() as home:

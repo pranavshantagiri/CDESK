@@ -1,5 +1,7 @@
 # Unreleased
 
+- Retry Windows verification folder cleanup after short file locks. The hosted Alpha 3 to Alpha 4 Scoop upgrade passed.
+
 - Pin the published Early Alpha 4 checksum and exercise Scoop upgrade through both directory paths.
 
 # 0.3.0-alpha.4 / Early Alpha 4

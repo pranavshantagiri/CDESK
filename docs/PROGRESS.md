@@ -4,7 +4,7 @@
 
 ## 2026-12-23 · Current position
 
-[Early Alpha 4](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.4) includes [embedded agent selection](MODELS.md), [provider setup](MODELS.md#add-a-provider), compact project navigation with optional motion, a black neon Tokyo theme, four accent palettes and [Windows installation options](../README.md#install-on-windows-x64). Native Claude onboarding and reconnect passed locally. A clean Windows runner verified shell startup through a directory junction. The real Scoop upgrade is being checked separately. Authenticated handoff and live gateway validation remain open.
+[Early Alpha 4](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.4) includes [embedded agent selection](MODELS.md), [provider setup](MODELS.md#add-a-provider), compact project navigation with optional motion, a black neon Tokyo theme, four accent palettes and [Windows installation options](../README.md#install-on-windows-x64). Native Claude onboarding and reconnect passed locally. The [hosted upgrade](https://github.com/pranavshantagiri/CDESK/actions/runs/51261824987) from Alpha 3 to Alpha 4 passed, including the selected skin and shell lifecycle. Local portable shutdown remains intermittent. Authenticated handoff and live gateway validation remain open.
 
 [Priority 0](adr/0014-home.md) pauses Phase 6 for the first-use redesign.
 
@@ -52,6 +52,10 @@ The [first upgrade](https://github.com/pranavshantagiri/CDESK/actions/runs/51156
 ## 2026-12-23 / Early Alpha 4 published
 
 Published [v0.3.0-alpha.4](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.4) from bc0d4ba. All 17 local Rust tests passed. The [Windows build](https://github.com/pranavshantagiri/CDESK/actions/runs/51157632479) passed including shell startup through a junction, status through the physical path, resize, read and shutdown. Verified the uploaded ZIP digest before updating the Scoop pin. Reinstalled the uv client and verified 0.3.0a4, the bundled daemon, Home panels and the Neon form from outside the checkout. The first local portable check completed shutdown but found the UI executable locked during temporary directory cleanup. The upgrade workflow now tests Alpha 3 to Alpha 4 through both directory paths.
+
+## 2026-12-23 / Preview upgrade verified
+
+The [Windows Scoop job](https://github.com/pranavshantagiri/CDESK/actions/runs/51261824987) upgraded both published archives through a local manifest file, verified the installed command and retained skin, started a host through the current junction, checked status via the physical path, resized, reconnected and stopped it. A stable upgrade and raw URL refresh are separate checks. All 136 local client tests passed in 161.986 seconds. The Alpha 4 ZIP passed shutdown once before cleanup hit a UI executable lock. A repeat passed the UI and reconnect but returned Windows error 2 at stop. No test hosts remained. Keep [#10](https://github.com/pranavshantagiri/CDESK/issues/10) open. The branch verification helper now retries temporary folder cleanup for up to 15 seconds. Five targeted distribution tests passed. No runtime or published asset change.
 
 ## 2026-12-22 / Provider directory and installed development build
 

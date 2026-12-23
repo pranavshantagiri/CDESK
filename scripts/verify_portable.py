@@ -7,12 +7,12 @@ from time import monotonic, sleep
 from zipfile import ZipFile
 
 
-def release_executable(path):
-    # A stop acknowledgement may precede the host releasing its executable.
-    deadline = monotonic() + 5
+def cleanup_extraction(cleanup):
+    # Windows can briefly retain locks on either the UI or daemon after exit.
+    deadline = monotonic() + 15
     while True:
         try:
-            path.unlink()
+            cleanup()
             return
         except PermissionError:
             if monotonic() >= deadline:
@@ -21,7 +21,9 @@ def release_executable(path):
 
 
 if __name__ == "__main__":
-    with TemporaryDirectory(prefix="CDESK test ") as tmp:
+    extraction = TemporaryDirectory(prefix="CDESK test ")
+    try:
+        tmp = extraction.name
         home = Path(tmp)
         zip_path = Path("target/CDESK-Early-Alpha-windows-x64.zip")
         expected, name = zip_path.with_name("SHA256SUMS.txt").read_text(encoding="ascii").split()
@@ -47,5 +49,6 @@ if __name__ == "__main__":
             run(exe, "read", host)
         finally:
             run(exe, "stop", host)
-            release_executable(app / exe)
         print("Portable shell, reconnect and shutdown passed")
+    finally:
+        cleanup_extraction(extraction.cleanup)
