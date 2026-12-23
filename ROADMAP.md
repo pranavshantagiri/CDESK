@@ -64,6 +64,7 @@ See the [dated progress log](docs/PROGRESS.md) for milestone results, release hi
     - [x] Check a highlighted profile's sign-in status on demand
     - [x] Retain checked sign-in results by profile and flag shared history across Home, Accounts and the agent selector.
     - [ ] Verify two live signed-in accounts remain usable after switching back
+- [x] Inspect local project MCP declarations on demand in F4 without executing servers.
 - [x] 1.2 Index recent JSONL summaries in memory and verify original file hashes (P03)
 - [x] 1.3 Search and refresh the Textual view
   - [x] Refresh idle results without changing an active search or selection

@@ -1,5 +1,9 @@
-"""Browse local Claude metadata without fetching or loading extensions."""
+"""Browse project MCP and local Claude metadata without fetching or loading extensions."""
+from itertools import islice
 import json
+from pathlib import Path
+import stat
+import tomllib
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
@@ -40,6 +44,9 @@ class Entry:
             title.append(f"\n{self.detail}\n")
         title.append("\nSource\n", style="bold")
         title.append(self.source or "Unavailable in the local catalog")
+        if self.kind == "MCP":
+            title.append("\n\nProject declaration only. Connection and trust have not been checked.")
+            return title
         title.append("\n\nDeclared components\n", style="bold")
         title.append(", ".join(self.components) or "No component details in the listing")
         title.append("\n\nListings can omit capabilities. Review the plugin code before granting access.",
@@ -77,6 +84,53 @@ def source_label(source):
         if repo.count("/") == 1 and all(c.isalnum() or c in "-._/" for c in repo):
             return f"github.com/{repo}"
     return kind
+
+
+def project_servers(root):
+    """Read bounded, static project metadata. Never expand settings or run a client."""
+    entries = []
+    for client, relative, key in (
+        ("Claude", ".mcp.json", "mcpServers"),
+        ("Codex", ".codex/config.toml", "mcp_servers"),
+        ("OpenCode", "opencode.json", "mcp"),
+    ):
+        path = root / relative
+        try:
+            if path.parent != root and not plain_path(path.parent, stat.S_ISDIR):
+                continue
+            if not plain_path(path, stat.S_ISREG):
+                continue
+            with path.open("rb") as stream:
+                raw = stream.read(256 * 1024 + 1)
+            if len(raw) > 256 * 1024:
+                continue
+            text = raw.decode("utf-8-sig")
+            config = tomllib.loads(text) if path.suffix == ".toml" else json.loads(text)
+        except (OSError, ValueError, RecursionError, OverflowError):
+            continue
+        servers = config.get(key) if isinstance(config, dict) else None
+        if not isinstance(servers, dict):
+            continue
+        for name, settings in islice(servers.items(), 100):
+            if not isinstance(settings, dict) or not clean(name):
+                continue
+            kind = settings.get("type")
+            if kind in ("remote", "http", "sse") or "url" in settings:
+                transport = "SSE" if kind == "sse" else "Remote"
+            elif kind in ("local", "stdio") or "command" in settings:
+                transport = "stdio"
+            else:
+                transport = "Unknown transport"
+            state = "disabled" if settings.get("enabled") is False else "declared"
+            entries.append(Entry("MCP", clean(name), f"{client} / {transport} / {state}", relative))
+    return entries
+
+
+def plain_path(path, matches):
+    info = path.lstat()
+    return matches(info.st_mode) and not (
+        getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    )
 
 
 def inventory(home):
@@ -131,13 +185,13 @@ class Preview(ModalScreen):
 
 
 class Library(ModalScreen):
-    TITLE = "Skills & marketplaces"
+    TITLE = "Library / MCP, skills and marketplaces"
     BINDINGS = [("escape", "dismiss", "Back")]
 
     def compose(self):
-        self.items = inventory(self.app.profile.home)
+        self.items = project_servers(Path.cwd()) + inventory(self.app.profile.home)
         yield Header()
-        yield Input(placeholder="Search skills, installed plugins and local marketplaces")
+        yield Input(placeholder="Search MCP servers, skills, plugins and marketplaces")
         yield Static(markup=False)
         yield OptionList()
         yield Footer()

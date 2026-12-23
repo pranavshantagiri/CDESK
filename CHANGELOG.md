@@ -1,5 +1,7 @@
 # Unreleased
 
+- Search project MCP server declarations in F4 for Claude, Codex and OpenCode without starting a server.
+
 - Show shared Claude history in Home and the agent selector. Compare per-profile sign-in checks in the account dialog.
 
 - Show pending terminal shutdown, distinguish transport failures and retain the first failing verification operation.

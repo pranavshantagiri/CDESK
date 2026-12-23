@@ -8,7 +8,18 @@ from uuid import uuid4
 from textual.widgets import Input
 
 from cdesk.__main__ import Picker
-from cdesk.sessions import Profile, Session, accounts, launch
+from cdesk.sessions import Profile, Session, accounts, launch, shared_histories
+
+
+class SharedHistoryTests(IsolatedAsyncioTestCase):
+    def test_physical_identity_and_unavailable_root(self):
+        from types import SimpleNamespace
+        profiles = [Profile(Path(name), None) for name in ("one", "two", "three", "four")]
+        first = SimpleNamespace(st_dev=1, st_ino=2)
+        other_disk = SimpleNamespace(st_dev=2, st_ino=2)
+        with patch.object(Path, "stat", side_effect=[first, first, other_disk, PermissionError()]):
+            self.assertEqual(shared_histories(profiles), {Path("one"), Path("two")})
+
 
 
 class AccountsTest(IsolatedAsyncioTestCase):

@@ -484,6 +484,7 @@ Deliver the original CDESK idea properly.
 | Shim detection | Supported |
 | Account configuration profiles | Supported |
 | Project discovery | Automatic |
+| Project MCP inventory | On demand in F4, declarations only |
 | JSONL session indexing | Read-only |
 | Conversation metadata | Extracted |
 | Full-text search | Supported |

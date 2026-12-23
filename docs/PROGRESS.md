@@ -6,7 +6,7 @@
 
 [Early Alpha 4](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.4) includes [embedded agent selection](MODELS.md), [provider setup](MODELS.md#add-a-provider), compact project navigation with optional motion, a black neon Tokyo theme, four accent palettes and [Windows installation options](../README.md#install-on-windows-x64). Native Claude onboarding and reconnect passed locally. The [hosted upgrade](https://github.com/pranavshantagiri/CDESK/actions/runs/51261824987) from Alpha 3 to Alpha 4 passed, including the selected skin and shell lifecycle. The branch distinguishes connection, write and reply failures. Local portable shutdown remains intermittent. Authenticated handoff and live gateway validation remain open.
 
-Phase 1 account switching and resume are the active [Priority 0](../ROADMAP.md) work. The [expanded master plan](PROJECT_SPEC.md) keeps the session graph gate and requires per-feature research and probes.
+Phase 1 profile switching, resume and project MCP discovery are the active [Priority 0](../ROADMAP.md) work. The [expanded master plan](PROJECT_SPEC.md) keeps the session graph gate and requires per-feature research and probes.
 
 The published Windows ZIP includes optional GitHub cloning, Ctrl+T Flight Recorder, Ctrl+O Git worktrees, F12 status controls and the optimization passes below. Scoop points to the checksum-pinned preview. Direct URL installation and update lookup passed on a second clean runner. The first stable upgrade remains open.
 
@@ -72,6 +72,10 @@ Branch only. [Decision](adr/0020-shutdown.md). Preserve earlier verification fai
 ## 2026-12-23 / Phase 1 account checks
 
 The [local profile probe](adr/0022-phase1.md) confirmed two profiles sharing one history directory. Native sign-in status across A/B/A was signed in, signed out, signed in. Validated 44 original-directory launch plans per pass without starting a conversation. Home and the agent selector now flag shared roots. Checked sign-in results stay on each account row. All 25 targeted tests passed. Two authenticated accounts and a live resume remain unverified. Also mapped MCP operations to the capability and approval gates.
+
+## 2026-12-23 / Project MCP inventory and profile round trip
+
+On the branch, F4 searches local Claude, Codex and OpenCode MCP declarations. [Design and upstream formats](adr/0022-phase1.md). The full client run passed 141 tests in 172.673 seconds. The expanded account and library subset passed all seven tests, including an additional physical directory identity case. Corrected a TOML test fixture with literal newline escapes. Installed the development client with scripts/install_dev.py and checked the shared-history marker and MCP preview using a disposable project. It still reports 0.3.0a4. The public Alpha 4 download predates these changes. The actual Picker ran F3 with native sign-in probes A/B/A and returned to the original selection with the parent environment unchanged. 44 launch plans per pass were valid. No provider prompt or MCP process was started. The [shutdown diagnostics Windows build](https://github.com/pranavshantagiri/CDESK/actions/runs/51317281493) passed before these Phase 1 edits.
 
 ## 2026-12-23 / Published URL and latest gateway regression
 

@@ -8,6 +8,12 @@ These instructions cover Early Alpha 4 and the development branch.
 
 Press **F3**, choose Claude and use **Ctrl+S** on a profile. Check another row to compare the results. Status labels last until the dialog closes. **Enter** switches the selected profile. A shared history label means two configuration folders point to the same project directory. Different sign-ins can therefore show the same chats. CDESK never moves the history to separate them.
 
+## Find project MCP servers on the development branch
+
+Open the project folder, press **F4**, type **MCP** and press **Enter** to browse. Select a result and press **Enter** again for its source. CDESK reads project declarations from Claude `.mcp.json`, Codex `.codex/config.toml` and OpenCode `opencode.json`. It shows the configured name, client, transport category and explicit disabled flags. A declaration does not establish connectivity or effective permissions.
+
+Discovery reads up to 256 KiB per file and considers the first 100 entries per client. Linked files, invalid formats, JSONC and user-level settings are outside this view. No commands run, no endpoints are contacted and no values from authentication fields are displayed. [Planned MCP operations](adr/0022-phase1.md) cover connection, authorization and reviewed calls.
+
 ## Update a preview
 
 Close CDESK after saving your work. End any hosts you no longer need. With Scoop, run `scoop update cdesk` and check `cdesk --version`. Early Alpha 4 reports `0.3.0a4`. If you use the portable download, verify its checksum and extract the full ZIP to a new folder. A uv development install follows the instructions below.

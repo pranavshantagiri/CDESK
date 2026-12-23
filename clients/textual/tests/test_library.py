@@ -10,6 +10,44 @@ from cdesk.sessions import Profile
 
 
 class LibraryTest(IsolatedAsyncioTestCase):
+    async def test_project_servers_are_declarations_only(self):
+        from contextlib import chdir
+        from cdesk.library import project_servers
+        with TemporaryDirectory() as tmp, chdir(tmp):
+            home = Path(tmp)
+            (home / ".mcp.json").write_text('{"mcpServers":{"demo":{"command":"secret","args":["secret"]}}}')
+            (home / ".codex").mkdir()
+            (home / ".codex/config.toml").write_text("[mcp_servers.data]\nurl='https://secret'\nenabled=false")
+            (home / "opencode.json").write_text('{"mcp":{"ops":{"type":"remote","headers":{"key":"secret"}}}}')
+            rows = project_servers(home)
+            self.assertEqual([r.name for r in rows], ["demo", "data", "ops"])
+            self.assertIn("disabled", rows[1].detail)
+            self.assertNotIn("secret", "".join(r.preview().plain for r in rows))
+            with patch("cdesk.__main__.active_profile", return_value=Profile(home, None)):
+                app = Picker()
+                async with app.run_test() as pilot:
+                    await pilot.press("f4", "m", "c", "p", "enter", "enter")
+                    self.assertIsInstance(app.screen, Preview)
+                    self.assertIn("stdio", app.screen.entry.detail)
+
+    def test_skip_invalid_oversize_and_reparse_points(self):
+        from cdesk.library import project_servers
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / ".mcp.json"
+            for raw in ("broken", "[]", '{"mcpServers":[]}', '{"mcpServers":{"demo":{}}}' + " " * 262144):
+                path.write_text(raw)
+                self.assertEqual(project_servers(root), [])
+            path.write_text('{"mcpServers":{"demo":{"command":"hidden"}}}')
+            import stat
+            from types import SimpleNamespace
+            info = SimpleNamespace(st_mode=stat.S_IFREG, st_file_attributes=stat.FILE_ATTRIBUTE_REPARSE_POINT)
+            with patch.object(Path, "lstat", return_value=info), patch.object(Path, "open") as opened:
+                self.assertEqual(project_servers(root), [])
+                opened.assert_not_called()
+            with patch("cdesk.library.plain_path", return_value=False):
+                self.assertEqual(project_servers(root), [])
+
     def test_source_preview_hides_credentials_and_commands(self):
         self.assertEqual(source_label({"url": "https://a:b@example.org/demo?token=x#f"}),
                          "https://example.org/demo")
