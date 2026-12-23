@@ -8,7 +8,7 @@
 
 [Priority 0](adr/0014-home.md) pauses Phase 6 for the first-use redesign.
 
-The published Windows ZIP includes optional GitHub cloning, Ctrl+T Flight Recorder, Ctrl+O Git worktrees, F12 status controls and the optimization passes below. Scoop points to the checksum-pinned preview. The first stable upgrade remains open.
+The published Windows ZIP includes optional GitHub cloning, Ctrl+T Flight Recorder, Ctrl+O Git worktrees, F12 status controls and the optimization passes below. Scoop points to the checksum-pinned preview. Direct URL setup now has its own clean runner job. The first stable upgrade remains open.
 
 | Area | Verified | Remaining |
 |---|---|---|
@@ -56,6 +56,10 @@ Published [v0.3.0-alpha.4](https://github.com/pranavshantagiri/CDESK/releases/ta
 ## 2026-12-23 / Preview upgrade verified
 
 The [Windows Scoop job](https://github.com/pranavshantagiri/CDESK/actions/runs/51261824987) upgraded both published archives through a local manifest file, verified the installed command and retained skin, started a host through the current junction, checked status via the physical path, resized, reconnected and stopped it. A stable upgrade and raw URL refresh are separate checks. All 136 local client tests passed in 161.986 seconds. The Alpha 4 ZIP passed shutdown once before cleanup hit a UI executable lock. A repeat passed the UI and reconnect but returned Windows error 2 at stop. No test hosts remained. Keep [#10](https://github.com/pranavshantagiri/CDESK/issues/10) open. The branch verification helper now retries temporary folder cleanup for up to 15 seconds. Five targeted distribution tests passed. No runtime or published asset change.
+
+## 2026-12-23 / README installation coverage
+
+Added an independent Windows job for the exact manifest URL in the README. The existing staged-manifest job covers a version change. The direct job checks initial installation, an update request, the shim version, preference retention and shell lifecycle without rewriting a local manifest.
 
 ## 2026-12-22 / Provider directory and installed development build
 
