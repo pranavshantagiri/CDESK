@@ -2,13 +2,13 @@
 
 [Home](../README.md) / [Models](MODELS.md) / [Flight Recorder](FLIGHT_RECORDER.md) / [Performance](PERFORMANCE.md)
 
-These instructions cover Early Alpha 3 and the development branch.
+These instructions cover Early Alpha 4 and the development branch.
 
 ## Update a preview
 
 Close CDESK after saving your work. End any hosts you no longer need. With Scoop, run `scoop update cdesk` and check `cdesk --version`. Early Alpha 4 reports `0.3.0a4`. If you use the portable download, verify its checksum and extract the full ZIP to a new folder. A uv development install follows the instructions below.
 
-The [Windows upgrade test](https://github.com/pranavshantagiri/CDESK/actions/runs/51261824987) used a local manifest path and the published Alpha 3 and 4 downloads. It retained the skin and verified a shell through the Scoop directory junction. Automatic selection of a first stable release remains untested.
+Two [Windows checks](https://github.com/pranavshantagiri/CDESK/actions/runs/51262128542) passed. One used the public manifest URL from the README and requested an update. The other upgraded Alpha 3 to Alpha 4 using a staged manifest and the published downloads. Both checked skin retention and a shell through the Scoop directory junction. Automatic selection of a first stable release remains untested.
 
 ## Development install with uv
 

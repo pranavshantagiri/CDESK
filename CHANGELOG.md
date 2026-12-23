@@ -1,6 +1,6 @@
 # Unreleased
 
-- Check the documented Scoop URL on a fresh runner separately from the staged upgrade test.
+- Verified the documented Scoop URL on a fresh runner separately from the staged upgrade test.
 
 - Retry Windows verification folder cleanup after short file locks. The hosted Alpha 3 to Alpha 4 Scoop upgrade passed.
 

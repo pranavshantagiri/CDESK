@@ -9,16 +9,17 @@
 - [x] Exercise both preset aliases with OpenCode and a loopback fixture. Cover denied requests and unavailable providers in tests.
 - [ ] Verify authenticated FreeLLMAPI, Neon and hosted error handling ([#7](https://github.com/pranavshantagiri/CDESK/issues/7)). [Design review](docs/adr/0018-compact-home.md)
 - [x] Open embedded agent tabs from a bottom profile and model selector. Verify native Claude onboarding and reconnect in a temporary profile.
-- [x] Add black neon Tokyo and layered ASCII scenes.
+- [x] Add black neon Tokyo and compact palette marks. The large scenery was retired in the compact Home review.
 - [x] Document Scoop, portable and uv installs. Generate a checksum-pinned manifest for stable updates.
 - [x] Publish [Early Alpha 3](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.3) and refresh its Scoop manifest.
-- [ ] Reproduce local portable shutdown failures ([#10](https://github.com/pranavshantagiri/CDESK/issues/10)).
+- [ ] Resolve intermittent local portable shutdown failures ([#10](https://github.com/pranavshantagiri/CDESK/issues/10)).
 - [x] Validate the physical Scoop install path and preference retention.
 - [x] Publish Early Alpha 4 after verifying the corrected junction path in the clean portable Windows job.
 - [x] [Confirm the Alpha 3 to Alpha 4 Scoop upgrade](https://github.com/pranavshantagiri/CDESK/actions/runs/51261824987) on a fresh Windows runner with a staged manifest.
-- [ ] Check direct manifest URL refresh and the first real stable release ([GitHub milestone 1](https://github.com/pranavshantagiri/CDESK/milestone/1)).
-- [x] Give each skin original artwork, colorful actions and a mascot ([design note](docs/adr/0016-release-and-design.md)).
-- [x] Put three large choices first on Home. Open a folder, return to a project or choose a GitHub repository. See [ADR 0015](docs/adr/0015-project-entry.md).
+- [x] [Install the public manifest URL and check updates](https://github.com/pranavshantagiri/CDESK/actions/runs/51262128542) on a separate clean runner.
+- [ ] Check the first real stable release ([GitHub milestone 1](https://github.com/pranavshantagiri/CDESK/milestone/1)).
+- [x] Give each skin its own accents and replace the earlier illustrated buttons with the [compact Home](docs/adr/0018-compact-home.md).
+- [x] Put three compact choices first on Home. Open a folder, return to a project or choose a GitHub repository. See [ADR 0015](docs/adr/0015-project-entry.md).
 - [x] Offer model selection for New on machines without a Claude launcher
 - [x] Project home, provider directory and on-demand Codex and OpenCode history
 - [x] Check installed Claude Code, Codex and OpenCode versions and sign-in status. Add optional Home motion.

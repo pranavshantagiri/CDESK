@@ -8,7 +8,7 @@
 
 [Priority 0](adr/0014-home.md) pauses Phase 6 for the first-use redesign.
 
-The published Windows ZIP includes optional GitHub cloning, Ctrl+T Flight Recorder, Ctrl+O Git worktrees, F12 status controls and the optimization passes below. Scoop points to the checksum-pinned preview. Direct URL setup now has its own clean runner job. The first stable upgrade remains open.
+The published Windows ZIP includes optional GitHub cloning, Ctrl+T Flight Recorder, Ctrl+O Git worktrees, F12 status controls and the optimization passes below. Scoop points to the checksum-pinned preview. Direct URL installation and update lookup passed on a second clean runner. The first stable upgrade remains open.
 
 | Area | Verified | Remaining |
 |---|---|---|
@@ -60,6 +60,10 @@ The [Windows Scoop job](https://github.com/pranavshantagiri/CDESK/actions/runs/5
 ## 2026-12-23 / README installation coverage
 
 Added an independent Windows job for the exact manifest URL in the README. The existing staged-manifest job covers a version change. The direct job checks initial installation, an update request, the shim version, preference retention and shell lifecycle without rewriting a local manifest.
+
+## 2026-12-23 / Published URL and latest gateway regression
+
+The [direct and upgrade jobs](https://github.com/pranavshantagiri/CDESK/actions/runs/51262128542) passed. Scoop installed the 16.2 MB ZIP from the exact README URL, checked its hash and reported 0.3.0-alpha.4 as current on update. A separate clean runner upgraded Alpha 3 to Alpha 4. Both verified the installed shim, saved skin file, UI, versioned path and junction, shell resize, reconnect and stop. The [release tag build](https://github.com/pranavshantagiri/CDESK/actions/runs/51261734801) passed. The [post-release branch check](https://github.com/pranavshantagiri/CDESK/actions/runs/51262053456) also passed both jobs including workstation, recording, isolation, packaging and a clean extraction. Repeated scripts/check_gateway.py against a local OpenCode fixture for both aliases. No live model was requested. Required gateway settings and model IDs remain outstanding. The second Claude profile was signed out and no project trust was confirmed.
 
 ## 2026-12-22 / Provider directory and installed development build
 
