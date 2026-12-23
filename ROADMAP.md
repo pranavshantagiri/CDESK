@@ -11,6 +11,7 @@ Current focus is Phase 1 account switching and original-folder resume. Keep the 
 - [x] Exercise both preset aliases with OpenCode and a loopback fixture. Cover denied requests and unavailable providers in tests.
 - [ ] Verify authenticated FreeLLMAPI, Neon and hosted error handling ([#7](https://github.com/pranavshantagiri/CDESK/issues/7)). [Design review](docs/adr/0018-compact-home.md)
 - [x] Open embedded agent tabs from a bottom profile and model selector. Verify native Claude onboarding and reconnect in a temporary profile.
+- [x] Add four selectable Home scenes, brief menu fades and a master motion switch. [Motion decision](docs/adr/0023-motion.md)
 - [x] Add black neon Tokyo and compact palette marks. The large scenery was retired in the compact Home review.
 - [x] Document Scoop, portable and uv installs. Generate a checksum-pinned manifest for stable updates.
 - [x] Publish [Early Alpha 3](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.3) and refresh its Scoop manifest.

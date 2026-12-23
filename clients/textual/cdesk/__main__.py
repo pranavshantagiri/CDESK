@@ -9,6 +9,7 @@ from textual.widgets import Button, Input, OptionList
 from .sessions import accounts, active_profile, recent, launch, shared_histories
 from textual.screen import ModalScreen
 from textual.containers import Horizontal, Vertical
+from .motion import FRAMES, Matches, Welcome, particles, reveal
 from .scenery import artwork, signature
 from .skins import ColorApp, SKINS, Skins, load_skin
 from .library import Library
@@ -70,6 +71,7 @@ class Accounts(ModalScreen):
         return row
 
     def on_mount(self):
+        reveal(self.query_one("#accounts"))
         self.check = None
         options = self.query_one(OptionList)
         if self.app.profile in self.profiles:
@@ -115,6 +117,7 @@ class Picker(ColorApp):
                 ("alt+3", "github", "GitHub"), ("alt+d", "project", "Project"), ("alt+c", "codex", "Codex"), ("alt+o", "opencode", "OpenCode")]
     CSS = """
     #home { background: $background; height: 1fr; padding: 0 2; align-horizontal: center; }
+    #home .gutter { width: 1fr; min-width: 0; height: 1fr; }
     #home #body { width: 100%; max-width: 96; padding-top: 1; }
     #home Static { height: auto; color: $foreground; }
     #home #entries { height: 1; margin-bottom: 1; }
@@ -129,7 +132,7 @@ class Picker(ColorApp):
     #home #filter #caret { width: 3; color: $primary; margin: 1 0; text-style: bold; }
     #home #scope { margin: 1 0; color: $text-muted; }
     #home #results { height: 1fr; }
-    #home #welcome { width: 1fr; }
+    #home #welcome { width: 1fr; height: 1fr; }
     #home #detail { display: none; }
     #home.wide.details #detail { display: block; width: 31%; padding: 0 1 0 2; }
     #home #detail-title { color: $primary; text-style: bold; }
@@ -148,7 +151,8 @@ class Picker(ColorApp):
     """
 
     def compose(self):
-        with Vertical(id="home"):
+        with Horizontal(id="home"):
+            yield Welcome(classes="gutter")
             with Vertical(id="body"):
                 with Horizontal(id="entries"):
                     yield Button("Open folder", id="folder")
@@ -162,14 +166,15 @@ class Picker(ColorApp):
                     yield Input(placeholder="Find a project, chat or model")
                 yield Static(markup=False, id="scope")
                 with Horizontal(id="results"):
-                    yield OptionList()
-                    yield Static(id="welcome")
+                    yield Matches()
+                    yield Welcome(id="welcome")
                     with Vertical(id="detail"):
                         yield Static(id="detail-title", markup=False)
                         yield Static(id="detail-path", markup=False)
                         yield Static(id="detail-hint", markup=False)
                 yield Static(id="primary")
                 yield Static(id="sections")
+            yield Welcome(classes="gutter")
 
     def on_resize(self, event):
         if self.query("#home"):
@@ -333,11 +338,36 @@ class Picker(ColorApp):
         self.action_search()
         self.action_reload()
         self.set_interval(10, self.refresh_idle)
+        self.sky_timer = self.set_interval(0.25, self.advance_sky, pause=True)
         self.call_after_refresh(self.animate_mark)
+
+    def start_sky(self):
+        self.sky_frame = 0
+        self.sky_timer.resume()
+        self.advance_sky()
+
+    def advance_sky(self):
+        home = self.screen_stack[0]
+        visible = self.screen is home and self.app_focus
+        active = (visible and self.motion and self.animation_level == "full"
+                  and self.effect != "Off" and self.sky_frame < FRAMES
+                  and not home.query_one(Input).value)
+        if not active:
+            self.sky_timer.pause()
+        for index, widget in enumerate(home.query("Matches, Welcome")):
+            rows = {}
+            if active and widget.display:
+                rows = particles(*widget.size, self.sky_frame, self.theme, self.effect,
+                                 self.current_theme.background, index)
+            if rows != widget.points:
+                widget.points = rows
+                widget.refresh()
+        self.sky_frame += 1
 
     def animate_mark(self):
         if not self.motion or self.animation_level != "full":
             return
+        self.start_sky()
         brand = self.query_one("#brand", Static)
         total = len(artwork(self.theme)[2])
 
@@ -428,7 +458,10 @@ class Picker(ColorApp):
 
     def action_skins(self):
         if not isinstance(self.screen, ModalScreen):
-            self.push_screen(Skins(), lambda _: self.draw_home())
+            def applied(_):
+                self.draw_home()
+                self.start_sky()
+            self.push_screen(Skins(), applied)
 
     def action_review(self):
         if isinstance(self.screen, ModalScreen):

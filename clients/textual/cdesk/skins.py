@@ -10,6 +10,7 @@ from textual.theme import Theme
 from textual.widgets import OptionList, Static
 
 
+from .motion import EFFECTS, reveal
 from .scenery import SCENES
 
 SKINS = tuple(
@@ -46,6 +47,7 @@ class ColorApp(App):
         settings = _preferences()[1:]
         self.set_full_color("color=on" in settings)
         self.motion = "motion=off" not in settings
+        self.effect = next((e for e in EFFECTS if f"effect={e}" in settings), "Auto")
 
     def set_full_color(self, enabled):
         self.full_color = enabled
@@ -63,7 +65,8 @@ def load_skin():
 
 
 class Skins(ModalScreen):
-    BINDINGS = [("escape", "cancel", "Cancel"), ("c", "color", "Color"), ("m", "motion", "Motion")]
+    BINDINGS = [("escape", "cancel", "Cancel"), ("c", "color", "Color"), ("m", "motion", "Motion"),
+                ("a", "effect", "Atmosphere")]
     CSS = """
     Skins { align: center middle; }
     #palette {
@@ -83,6 +86,7 @@ class Skins(ModalScreen):
         self.original = self.app.theme
         self.original_color = self.app.full_color
         self.original_motion = self.app.motion
+        self.original_effect = self.app.effect
         with Vertical(id="palette"):
             yield Static("Appearance   /   Skins", id="skin-heading")
             labels = []
@@ -100,7 +104,13 @@ class Skins(ModalScreen):
     def motion_label(self):
         if self.app.animation_level != "full":
             return "Motion reduced by TEXTUAL_ANIMATIONS"
-        return "[b]M[/b]  Home motion " + ("on" if self.app.motion else "off")
+        return "[b]M[/b]  Motion " + ("on" if self.app.motion else "off") + (
+            "    [b]A[/b]  Scene " + self.app.effect)
+
+    def action_effect(self):
+        if self.app.animation_level == "full":
+            self.app.effect = EFFECTS[(EFFECTS.index(self.app.effect) + 1) % len(EFFECTS)]
+            self.query_one("#skin-motion", Static).update(self.motion_label())
 
     def action_motion(self):
         if self.app.animation_level == "full":
@@ -120,6 +130,7 @@ class Skins(ModalScreen):
         self.app.refresh_css()
 
     def on_mount(self):
+        reveal(self.query_one("#palette"))
         options = self.query_one(OptionList)
         options.highlighted = next((i for i, s in enumerate(SKINS)
                                     if s.name == self.original), 0)
@@ -138,6 +149,8 @@ class Skins(ModalScreen):
             settings = [self.app.theme]
             if self.app.full_color:
                 settings.append("color=on")
+            if self.app.effect != "Auto":
+                settings.append("effect=" + self.app.effect)
             if not self.app.motion:
                 settings.append("motion=off")
             path.write_text("\n".join(settings), encoding="utf-8")
@@ -147,6 +160,7 @@ class Skins(ModalScreen):
 
     def action_cancel(self):
         self.app.motion = self.original_motion
+        self.app.effect = self.original_effect
         self.app.set_full_color(self.original_color)
         self.app.theme = self.original
         self.dismiss()

@@ -8,7 +8,9 @@ Keep a coding agent running while you open a shell, review a diff or start a sec
 
 ![CDESK Home in Neon Tokyo with project actions and a recent project list](docs/tokyo.svg)
 
-*Early Alpha 4 with sample projects. The small Home mark lights up once. Turn motion off with **F2**, **M**, **Enter**.*
+*Early Alpha 4 with sample projects. The small Home mark lights up once.*
+
+On the development branch, Home gently animates for 16 seconds. Tokyo has snow, Forest has fireflies, Ember has sparks and Paper has rain. Open **F2**, press **A** to cycle through scenes, then **Enter** to save and replay. **Off** keeps the small mark and menu fades. **M** disables all three effects. **Esc** cancels changes. Motion stays clear of chat text and terminals.
 
 ## Where to start
 

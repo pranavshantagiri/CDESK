@@ -1,5 +1,7 @@
 # Unreleased
 
+- Add quiet snowfall, fireflies, sparks and rain in Home whitespace. F2 A chooses a scene. F2 M also controls menu fades and the mark.
+
 - Search project MCP server declarations in F4 for Claude, Codex and OpenCode without starting a server.
 
 - Show shared Claude history in Home and the agent selector. Compare per-profile sign-in checks in the account dialog.

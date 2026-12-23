@@ -6,7 +6,7 @@
 
 [Early Alpha 4](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.4) includes [embedded agent selection](MODELS.md), [provider setup](MODELS.md#add-a-provider), compact project navigation with optional motion, a black neon Tokyo theme, four accent palettes and [Windows installation options](../README.md#install-on-windows-x64). Native Claude onboarding and reconnect passed locally. The [hosted upgrade](https://github.com/pranavshantagiri/CDESK/actions/runs/51261824987) from Alpha 3 to Alpha 4 passed, including the selected skin and shell lifecycle. The branch distinguishes connection, write and reply failures. Local portable shutdown remains intermittent. Authenticated handoff and live gateway validation remain open.
 
-Phase 1 profile switching, resume and project MCP discovery are the active [Priority 0](../ROADMAP.md) work. The [expanded master plan](PROJECT_SPEC.md) keeps the session graph gate and requires per-feature research and probes.
+The branch adds [quiet Home scenes](adr/0023-motion.md) and menu fades. Phase 1 profile switching, resume and project MCP discovery are the active [Priority 0](../ROADMAP.md) work. The [expanded master plan](PROJECT_SPEC.md) keeps the session graph gate and requires per-feature research and probes.
 
 The published Windows ZIP includes optional GitHub cloning, Ctrl+T Flight Recorder, Ctrl+O Git worktrees, F12 status controls and the optimization passes below. Scoop points to the checksum-pinned preview. Direct URL installation and update lookup passed on a second clean runner. The first stable upgrade remains open.
 
@@ -18,6 +18,12 @@ The published Windows ZIP includes optional GitHub cloning, Ctrl+T Flight Record
 | Phase 4 · Git isolation | Three simultaneous shell workers in separate worktrees | Repeat with live provider agents |
 | Phase 5 / Flight Recorder | Foreground recording, review and export | [Live agent hook validation](https://github.com/pranavshantagiri/CDESK/issues/13) |
 | Optimization | Checkpoints 1 and 2 measured | Repeat after phases 5 and 6, before phase 7 |
+
+## 2026-12-23 / Selectable Home scenes and Phase 2 recheck
+
+Branch only. [Motion tests](../clients/textual/tests/test_motion.py) exercise clipped single-cell frames, preference rollback, timer termination, link readability and typing. A Windows headless probe checked 52×18, 100×30 and 150×34. Wide terminals use both margins. [Frame costs](PERFORMANCE.md) exclude terminal I/O. The first discovery command loaded a stale wheel, so use PYTHONPATH=clients/textual before unittest discovery.
+
+The native [Claude smoke check](../scripts/check_claude.py) attached two successive viewers to the same temporary onboarding process, resized it through F8 and verified survival after detach. All 11 daemon tests passed. The Phase 2 reconnect gate remains passed. Authenticated chat and portable shutdown remain separate checks.
 
 ## 2026-12-23 / Home motion and local model checks
 

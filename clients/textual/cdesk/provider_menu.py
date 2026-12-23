@@ -5,6 +5,7 @@ import subprocess
 
 from rich.text import Text
 from textual import work
+from .motion import reveal
 from textual.containers import VerticalScroll
 from textual.screen import ModalScreen
 from textual.widgets import Button, Input, OptionList, Static
@@ -148,6 +149,7 @@ class ProviderMenu(ModalScreen):
             yield Static(id="provider-help", markup=False)
 
     def on_mount(self):
+        reveal(self.query_one(Dialog))
         self.root()
 
     def hint(self, message):

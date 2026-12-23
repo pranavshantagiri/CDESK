@@ -1,4 +1,8 @@
 # Performance checkpoints
+## 2026-12-23 / Home animation sample
+
+Windows, Python 3.13, Textual 8.2.8. The previous mark-only Home had no scene generation. Repeat 1,000 calls per scene with timeit, each building three motion.particles maps for 25×34, 96×20 and 25×34 at frame 23 on Tokyo black, with plane indices 0 through 2. Mean combined milliseconds were 0.0014 for Off, 0.1852 for Snow, 0.1414 for Rain, 0.1470 for Sparks and 0.1465 for Fireflies. The live timer stops after 64 frames at four frames per second. This measures generation only, excluding composition, output and battery use. No new phase pair was completed.
+
 
 After two completed numbered phases, measure before expanding scope. Use the same machine, fixture and build mode. Repeat both versions, record the spread and preserve the benchmark. Investigate regressions before proceeding. Distinguish allocations, process working set and whole-machine usage.
 

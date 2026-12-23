@@ -8,6 +8,7 @@ from pathlib import Path
 
 from rich.text import Text
 from textual import work
+from .motion import reveal
 from textual.containers import Vertical
 from textual.screen import ModalScreen
 from textual.widgets import Input, OptionList, Static
@@ -96,6 +97,7 @@ class AgentMenu(ModalScreen):
             yield Static(id="agent-help", markup=False)
 
     def on_mount(self):
+        reveal(self.query_one("#agents"))
         self.root()
 
     def show_rows(self, title, items, hint, index=0):
