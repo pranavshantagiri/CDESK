@@ -6,7 +6,7 @@
 
 [Early Alpha 4](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.4) includes [embedded agent selection](MODELS.md), [provider setup](MODELS.md#add-a-provider), compact project navigation with optional motion, a black neon Tokyo theme, four accent palettes and [Windows installation options](../README.md#install-on-windows-x64). Native Claude onboarding and reconnect passed locally. The [hosted upgrade](https://github.com/pranavshantagiri/CDESK/actions/runs/51261824987) from Alpha 3 to Alpha 4 passed, including the selected skin and shell lifecycle. The branch distinguishes connection, write and reply failures. Local portable shutdown remains intermittent. Authenticated handoff and live gateway validation remain open.
 
-[Priority 0](../ROADMAP.md) remains active. The [expanded master plan](PROJECT_SPEC.md) keeps the session graph gate and requires per-feature research and probes.
+Phase 1 account switching and resume are the active [Priority 0](../ROADMAP.md) work. The [expanded master plan](PROJECT_SPEC.md) keeps the session graph gate and requires per-feature research and probes.
 
 The published Windows ZIP includes optional GitHub cloning, Ctrl+T Flight Recorder, Ctrl+O Git worktrees, F12 status controls and the optimization passes below. Scoop points to the checksum-pinned preview. Direct URL installation and update lookup passed on a second clean runner. The first stable upgrade remains open.
 
@@ -68,6 +68,10 @@ Integrated the developer workflow proposals into the existing master plan. [Tool
 ## 2026-12-23 / Shutdown diagnostics
 
 Branch only. [Decision](adr/0020-shutdown.md). Preserve earlier verification failures if stop fails too. Show stop progress and give this operation a longer bounded timeout. 21 client tests and 11 daemon tests passed. Six debug shell cycles and one optimized cycle completed status, resize, read and stop. A request to nonexistent PID 0 reported a connection failure before sending. No reproduction of the intermittent missing-host failure in these runs. Keep #10 open.
+
+## 2026-12-23 / Phase 1 account checks
+
+The [local profile probe](adr/0022-phase1.md) confirmed two profiles sharing one history directory. Native sign-in status across A/B/A was signed in, signed out, signed in. Validated 44 original-directory launch plans per pass without starting a conversation. Home and the agent selector now flag shared roots. Checked sign-in results stay on each account row. All 25 targeted tests passed. Two authenticated accounts and a live resume remain unverified. Also mapped MCP operations to the capability and approval gates.
 
 ## 2026-12-23 / Published URL and latest gateway regression
 

@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 from rich.text import Text
 from textual.widgets import Button, Input, OptionList
-from .sessions import accounts, active_profile, recent, launch
+from .sessions import accounts, active_profile, recent, launch, shared_histories
 from textual.screen import ModalScreen
 from textual.containers import Horizontal, Vertical
 from .scenery import artwork, signature
@@ -52,14 +52,22 @@ class Accounts(ModalScreen):
     """
 
     def compose(self):
-        roots = [(p.home / "projects").resolve() for p in self.profiles]
+        self.shared = shared_histories(self.profiles)
+        self.results = {}
         with Vertical(id="accounts"):
             yield Static("[b]Accounts[/b]   /   Claude profiles")
-            yield OptionList(*(Text(("● " if p == self.app.profile else "  ") +
-                                    p.home.name + ("   (launcher)" if not p.explicit else "") +
-                                    ("   • shared history" if roots.count(root) > 1 else ""))
-                               for p, root in zip(self.profiles, roots)))
+            yield OptionList(*(self.label(p) for p in self.profiles))
             yield Static(self.HINT, id="sign-in", markup=False)
+
+    def label(self, profile):
+        row = Text(("\u25cf " if profile == self.app.profile else "  ") + profile.home.name)
+        if not profile.explicit:
+            row.append(" (launcher)", style="dim")
+        if profile.home in self.shared:
+            row.append("  shared history", style="bold")
+        if profile in self.results:
+            row.append("  " + self.results[profile])
+        return row
 
     def on_mount(self):
         self.check = None
@@ -85,6 +93,9 @@ class Accounts(ModalScreen):
         status.update("Checking sign-in…")
         result = await asyncio.to_thread(sign_in_status, self.profiles[index])
         if self.is_mounted and self.query_one(OptionList).highlighted == index:
+            profile = self.profiles[index]
+            self.results[profile] = result
+            self.query_one(OptionList).replace_option_prompt_at_index(index, self.label(profile))
             status.update(f"{result}    Enter Switch    Esc Cancel")
 
     def on_option_list_option_selected(self, event):
@@ -570,6 +581,10 @@ class Picker(ColorApp):
             self.query_one("#scope", Static).update(f"Cannot read Claude launcher: {error}. F5 retries.")
             return
         self.navigation()
+        try:
+            self.shared_history = self.profile.home in shared_histories(accounts())
+        except OSError:
+            self.shared_history = False
         self.sub_title = self.profile.home.name
         self.sessions = recent(self.profile.home / "projects", self.index)
         self.filter_rows()
@@ -623,6 +638,8 @@ class Picker(ColorApp):
         options.display = not welcome.display
         self.preview(self.rows[0] if self.rows else None)
         scope = f"Claude   /   {self.profile.home.name}     "
+        if self.shared_history:
+            scope += "Shared history   /   "
         if self.rows:
             options.highlighted = 0
             status = (f"Recent projects   {len(labels)}" if grouped

@@ -4,6 +4,10 @@
 
 These instructions cover Early Alpha 4 and the development branch.
 
+## Check a Claude profile
+
+Press **F3**, choose Claude and use **Ctrl+S** on a profile. Check another row to compare the results. Status labels last until the dialog closes. **Enter** switches the selected profile. A shared history label means two configuration folders point to the same project directory. Different sign-ins can therefore show the same chats. CDESK never moves the history to separate them.
+
 ## Update a preview
 
 Close CDESK after saving your work. End any hosts you no longer need. With Scoop, run `scoop update cdesk` and check `cdesk --version`. Early Alpha 4 reports `0.3.0a4`. If you use the portable download, verify its checksum and extract the full ZIP to a new folder. A uv development install follows the instructions below.

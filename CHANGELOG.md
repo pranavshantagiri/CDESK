@@ -1,5 +1,7 @@
 # Unreleased
 
+- Show shared Claude history in Home and the agent selector. Compare per-profile sign-in checks in the account dialog.
+
 - Show pending terminal shutdown, distinguish transport failures and retain the first failing verification operation.
 
 - Extend the master plan and roadmap with research and reuse decisions for search, handoff, approvals and optional tools. Preserve the original session graph and stable release gates.

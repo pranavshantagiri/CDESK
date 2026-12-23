@@ -240,6 +240,8 @@ Not every agent will expose every metric. The adapter will declare its capabilit
 
 ## 3.8 — Agent Adapter System
 
+MCP operations follow the same capability and permission model. Start with explicit local project declarations in Phase 1. In Phase 7 detect supported transports and authorization through client adapters. In Phase 8 add reviewed operations and tool-call evidence. In Phase 12 manage server configuration, permissions and removal. See [MCP boundaries](adr/0022-phase1.md).
+
 CDESK should eventually support agents beyond Claude.
 
 ```text

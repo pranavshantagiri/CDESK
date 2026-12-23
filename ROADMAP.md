@@ -2,6 +2,8 @@
 
 ## Priority 0 / Before Phase 6
 
+Current focus is Phase 1 account switching and original-folder resume. Keep the other phase gates open until their live checks pass.
+
 [Hands-on design requirements and decisions](docs/adr/0014-home.md) take precedence over milestone expansion.
 
 - [x] Compact the project header and hide optional panels.
@@ -60,6 +62,7 @@ See the [dated progress log](docs/PROGRESS.md) for milestone results, release hi
     - [x] Scope results to the selected folder and label shared histories
     - [x] Launch new and resumed chats with process-local configuration
     - [x] Check a highlighted profile's sign-in status on demand
+    - [x] Retain checked sign-in results by profile and flag shared history across Home, Accounts and the agent selector.
     - [ ] Verify two live signed-in accounts remain usable after switching back
 - [x] 1.2 Index recent JSONL summaries in memory and verify original file hashes (P03)
 - [x] 1.3 Search and refresh the Textual view
@@ -141,12 +144,14 @@ Every item starts with a review of upstream architecture and a disposable compar
 
 ### Phase 7 / Adapters, context and handoff
 
+- [ ] MCP discovery through supported clients. Verify server identity and transport, authorization, tools, resources and prompts. Test list changes and pagination.
 - [ ] 7.1 Publish capability contracts and probe two distinct concurrent clients. Separate native resume from explicit handoff.
 - [ ] 7.2 Preview a bounded context map by query or diff. Benchmark existing packers and symbol rankings. Test secrets, links, generated files, binary content, schema samples and logs.
 - [ ] 7.3 Transfer an editable task brief between two accounts or providers with consent. Verify cancellation sends nothing and the original tab survives.
 
 ### Phase 8 / Orchestration and approvals
 
+- [ ] MCP operations. Review schemas before tool calls, resource reads and prompt retrieval. Require confirmation for external effects. Test timeouts, cancellation, revocation and redacted evidence.
 - [ ] 8.1 Add optional queues, dependencies, budgets and notifications. Validate stale approvals and disconnects with simulated migrations and shell changes.
 - [ ] 8.2 Integrate hunk staging, diff inspection and PR review or checkout around existing worktrees. Require explicit action for writes.
 - [ ] 8.3 Evaluate deterministic parsers, AST transformations, formatters and conversions with golden fixtures. Track CPU, RAM, GPU, token and cost data with source labels.
@@ -162,6 +167,7 @@ Every item starts with a review of upstream architecture and a disposable compar
 
 - [ ] 11.1 Test container logs, service lifecycle, disk inspection, cleanup previews and temporary tunnels. Verify cancellation and explicit external exposure.
 - [ ] 11.2 Add API requests, streaming filters, schema checks and optional offline search, log analysis and shell suggestions. Benchmark against literal search and deterministic tools.
+- [ ] Manage scoped MCP servers. Review add, enable, disable, reconnect and removal with rollback. Delegate login to each native client.
 - [ ] 12.1 Test SSH reconnect, remote persistence and separate local and remote workspace identity under link loss.
 - [ ] 12.2 Publish optional extension contracts for domain-specific APIs, hardware, dotfiles, secret managers, command examples and media controls. Validate permission boundaries, removal and offline startup.
 - [ ] Measure phases 11 and 12 before expanding scope.

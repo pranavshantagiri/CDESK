@@ -13,7 +13,7 @@ from textual.screen import ModalScreen
 from textual.widgets import Input, OptionList, Static
 
 from .models import PRESETS, installed_models, model_command, parse
-from .sessions import Profile, accounts
+from .sessions import Profile, accounts, shared_histories
 
 NAMES = {"claude": "Claude", "opencode": "OpenCode", "codex": "Codex", "ollama": "Ollama"}
 COMMAND = {"claude": "/model", "codex": "/model", "opencode": "/models"}
@@ -118,7 +118,9 @@ class AgentMenu(ModalScreen):
         except OSError:
             found = []
         profiles = list(dict.fromkeys([self.profile, *found]))
-        items = [(("claude", p), f"Claude     /  {p.home.name}   >") for p in profiles]
+        shared = shared_histories(profiles)
+        items = [(("claude", p), f"Claude     /  {p.home.name}" +
+                  ("   shared history" if p.home in shared else "") + "   >") for p in profiles]
         items.extend(((key, self.profile), f"{name}   >") for key, name in NAMES.items() if key != "claude")
         items.insert(-1, (("providers", None), "All providers   /   Browse or add   >"))
         if self.command:

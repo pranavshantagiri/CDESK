@@ -47,6 +47,20 @@ def accounts():
     return profiles
 
 
+def shared_histories(profiles):
+    """Compare physical directories without opening any transcript."""
+    groups = {}
+    for profile in profiles:
+        root = profile.home / "projects"
+        try:
+            info = root.stat()
+            identity = (info.st_dev, info.st_ino) if info.st_ino else root.resolve()
+        except (OSError, RuntimeError):
+            continue
+        groups.setdefault(identity, set()).add(profile.home)
+    return {home for homes in groups.values() if len(homes) > 1 for home in homes}
+
+
 def shim_home(launcher):
     """Read simple Windows batch assignments without running the launcher."""
     if not launcher or Path(launcher).suffix.lower() not in {".cmd", ".bat"}:

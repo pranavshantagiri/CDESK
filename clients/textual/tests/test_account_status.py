@@ -17,6 +17,26 @@ WORK = Profile(Path("work profile"), "claude.exe", True)
 
 
 class StatusTest(IsolatedAsyncioTestCase):
+    async def test_status_stays_on_its_profile_and_history_warning_survives_switch(self):
+        from textual.widgets import OptionList
+        with (patch("cdesk.__main__.active_profile", return_value=HOME),
+              patch("cdesk.__main__.accounts", return_value=[HOME, WORK]),
+              patch("cdesk.__main__.shared_histories", return_value={HOME.home, WORK.home}),
+              patch("cdesk.__main__.recent", return_value=[]),
+              patch("cdesk.__main__.sign_in_status", side_effect=["Signed in", "Signed out"])):
+            app = Picker()
+            async with app.run_test() as pilot:
+                await pilot.press("f3", "enter", "ctrl+s")
+                await app.workers.wait_for_complete()
+                await pilot.press("down", "ctrl+s")
+                await app.workers.wait_for_complete()
+                options = app.screen.query_one(OptionList)
+                self.assertIn("Signed in", str(options.get_option_at_index(0).prompt))
+                self.assertIn("Signed out", str(options.get_option_at_index(1).prompt))
+                await pilot.press("enter")
+                self.assertEqual(app.profile, WORK)
+                self.assertIn("Shared history", str(app.query_one("#scope", Static).content))
+
     def test_native_only_and_scoped(self):
         with (patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": "other"}, clear=True),
               patch("cdesk.account_status.shutil.which", return_value="claude.exe"),
