@@ -42,9 +42,9 @@ jobs:
           $env:PATH = "$env:SCOOP\apps\scoop\current\bin;$env:PATH"
           $scoop = Join-Path $env:SCOOP 'apps/scoop/current/bin/scoop.ps1'
           $manifest = Join-Path $env:RUNNER_TEMP 'cdesk.json'
-          Invoke-WebRequest 'https://raw.githubusercontent.com/pranavshantagiri/CDESK/cb05954a9ed83db6ea90400ff15c6e507679810d/cdesk.json' -OutFile $manifest
+          Invoke-WebRequest 'https://raw.githubusercontent.com/pranavshantagiri/CDESK/d731deb68a1d52a2a22d773f8839e760f29b76d5/cdesk.json' -OutFile $manifest
           & $scoop install $manifest
-          if ($LASTEXITCODE -or !(Test-Path "$env:SCOOP/apps/cdesk/0.3.0-alpha.2/cdesk-ui.exe")) { throw 'Previous install failed' }
+          if ($LASTEXITCODE -or !(Test-Path "$env:SCOOP/apps/cdesk/0.3.0-alpha.3/cdesk-ui.exe")) { throw 'Previous install failed' }
           $prefs = Join-Path $HOME '.cdesk/skin.txt'
           New-Item -ItemType Directory -Force (Split-Path $prefs) | Out-Null
           Set-Content $prefs 'Forest'
@@ -55,12 +55,14 @@ jobs:
           if ((cdesk --version) -ne "CDESK $version") { throw 'Incorrect shim version' }
           cdesk --smoke-test
           if ($LASTEXITCODE -or (Get-Content -Raw $prefs).Trim() -ne 'Forest') { throw 'Upgrade smoke check failed' }
-          # Pin the version under test so a current junction change cannot redirect a later command.
+          # Exercise the real current junction and the physical version directory.
           $installed = (Get-Content cdesk.json -Raw | ConvertFrom-Json).version
-          $exe = (Get-Item "$env:SCOOP/apps/cdesk/$installed/cdeskd.exe").FullName
+          $exe = "$env:SCOOP/apps/cdesk/current/cdeskd.exe"
+          $physical = (Get-Item "$env:SCOOP/apps/cdesk/$installed/cdeskd.exe").FullName
           $id = & $exe start $env:COMSPEC /d /q
           if ($LASTEXITCODE -or $id -notmatch '^\d+$') { throw 'Shell start failed' }
           try {
+            if ((& $physical status $id) -ne 'running') { throw 'Cross-path status failed' }
             & $exe resize $id 25 80
             if ($LASTEXITCODE) { throw 'Resize failed' }
             & $exe read $id | Out-Null

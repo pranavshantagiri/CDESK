@@ -4,7 +4,7 @@
 
 ## 2026-12-23 · Current position
 
-[Early Alpha 3](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.3) includes [embedded agent selection](MODELS.md), [provider setup](MODELS.md#add-a-provider), compact project navigation with optional motion, a black neon Tokyo theme, four accent palettes and [Windows installation options](../README.md#install-on-windows-x64). Native Claude onboarding and reconnect passed locally. Early Alpha 4 is being checked for the Scoop path issue. Authenticated handoff and live gateway validation remain open.
+[Early Alpha 4](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.4) includes [embedded agent selection](MODELS.md), [provider setup](MODELS.md#add-a-provider), compact project navigation with optional motion, a black neon Tokyo theme, four accent palettes and [Windows installation options](../README.md#install-on-windows-x64). Native Claude onboarding and reconnect passed locally. A clean Windows runner verified shell startup through a directory junction. The real Scoop upgrade is being checked separately. Authenticated handoff and live gateway validation remain open.
 
 [Priority 0](adr/0014-home.md) pauses Phase 6 for the first-use redesign.
 
@@ -48,6 +48,10 @@ Published v0.3.0-alpha.3 from 6e4dea3. All 135 client tests passed in 192.261 se
 ## 2026-12-23 / Early Alpha 4 junction fix candidate
 
 The [first upgrade](https://github.com/pranavshantagiri/CDESK/actions/runs/51156527398) installed Alpha 3 and retained preferences but timed out starting a shell through the current junction. [The physical path passed](https://github.com/pranavshantagiri/CDESK/actions/runs/51156896042). Reproduced the timeout locally before changing executable comparison. The new local build started through the same junction, returned running status and passed resize and read. Local shutdown still reported a missing host. The installed Alpha 3 launch took 53 seconds, above the previous 25-second client allowance. Allow up to 90 seconds for a cold start. The portable probe now waits briefly for a successful stop to release its temporary executable. All five distribution tests passed.
+
+## 2026-12-23 / Early Alpha 4 published
+
+Published [v0.3.0-alpha.4](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.4) from bc0d4ba. All 17 local Rust tests passed. The [Windows build](https://github.com/pranavshantagiri/CDESK/actions/runs/51157632479) passed including shell startup through a junction, status through the physical path, resize, read and shutdown. Verified the uploaded ZIP digest before updating the Scoop pin. Reinstalled the uv client and verified 0.3.0a4, the bundled daemon, Home panels and the Neon form from outside the checkout. The first local portable check completed shutdown but found the UI executable locked during temporary directory cleanup. The upgrade workflow now tests Alpha 3 to Alpha 4 through both directory paths.
 
 ## 2026-12-22 / Provider directory and installed development build
 

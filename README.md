@@ -18,6 +18,8 @@ Keep a coding agent running while you open a shell, review a diff or start a sec
 | Open a project and start an agent | Use **Alt+1** for a folder, **Alt+2** for recent projects or **Alt+3** for GitHub. Then press **Alt+M**. |
 | Try CDESK without an AI account | Start with a shell. For local chat, install Ollama and use **F1**, then **F5** to scan installed models. |
 
+**Upgrading from Early Alpha 3?** Close CDESK and update to Early Alpha 4 for the Scoop shell startup fix.
+
 ## Install on Windows x64
 
 **With Scoop**, run the following in PowerShell to install the published preview and open the current folder.
