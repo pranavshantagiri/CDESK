@@ -1,5 +1,7 @@
 # Unreleased
 
+- Link Early Alpha 4 and its Scoop shell startup fix from the project page.
+
 - Link the published Early Alpha 3 ZIP, setup instructions and preview controls from the project overview.
 
 - Update the development previews and link provider setup from the public README. No release change.
