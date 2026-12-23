@@ -2,9 +2,7 @@
 
 **A terminal-native runtime, workspace manager and observability platform for AI coding agents.**
 
-We'll treat CDESK as a serious open-source systems engineering project, not a collection of Python scripts that customise Claude Code.
-
-From this point onwards, every feature, architectural decision and implementation should be evaluated against this master plan. We'll maintain it inside the repository itself so that even when we change conversations, contributors or AI models, the project's direction remains consistent.
+CDESK gives humans and coding agents a shared terminal workspace. Typing `cdesk` must remain enough to start. Additional tools are optional. [Current gates](../ROADMAP.md) and [dated evidence](PROGRESS.md) track delivery.
 
 ---
 
@@ -572,6 +570,26 @@ Build the Flight Recorder.
 
 **Completion gate:** A user can investigate a completed agent session and reconstruct its observable development activity.
 
+### Developer workflows within the existing gates
+
+Keep the original exit criteria below. The [tool survey](TOOL_RESEARCH.md) and [agent architecture survey](AGENT_RESEARCH.md) describe alternatives, interfaces and experiments. These are planned additions.
+
+| Phase | Proposed work and boundaries |
+|---|---|
+| 6 | Extend Ctrl+P to find commands, sessions, projects, files and literal line matches. Start with an explicit project scope. Use search results to annotate lineage with file references and commits. Keep graph storage independent of any search backend. |
+| 7 | Build a shared adapter contract for launch, resume, fork, context limits and reported usage. Add a local context preview, then a user-approved handoff between providers or accounts. Preserve the initial conversation. |
+| 8 | Add reviewable proposals for agent actions, resource limits, deterministic transforms and optional Git and PR workflows. Prefer client enforcement where available. Clearly mark observation-only actions. |
+| 9 | Harden the delivered set. Benchmark cold start, idle memory and search. Evaluate Rust hot paths and a small Ratatui prototype against the same Textual workload only if measurements justify it. |
+| 10 | Ship a documented stable interface, upgrade and rollback path. No experimental integration is required for first launch. |
+
+#### Proposed context and handoff contract
+
+`cdesk context` previews a project map. A query such as `cdesk context "fix authentication" --diff --budget 8000 --format markdown` selects relevant changes, symbols and lines. Show path, revision, reason, estimated size and exclusions. Cap input bytes, total output and elapsed work. Label estimates and handle oversized or missing files. Deny sensitive paths before reading. Scan the assembled preview again, including diffs. Copy or export only on request.
+
+`cdesk handoff` assembles the objective, decisions, completed work, tests, unresolved errors, relevant changes and next steps. Include provenance and let users edit or remove each part. A new agent gets only approved content. Require a destination preview and explicit confirmation to send. Never infer hidden reasoning or copy credentials. Missing evidence stays unknown. For unsupported native forks, label the new conversation as a handoff.
+
+Approvals show the agent, workspace, requested action, affected resources, diff when available and expected consequences. Support inspect, approve once and reject for intercepted actions. Expire on changed input, timeout or disconnect. The inspector separates measured process CPU and memory, GPU and VRAM where available, provider-reported usage and estimated spend. Avoid double counting shared model servers.
+
 ## Phase 6 — Session graph
 
 **Version:** `0.6.0`
@@ -675,6 +693,14 @@ Stable protocol, configuration format, adapter contracts, installation process a
 
 ---
 
+## Phase 11 — Optional developer tools
+
+Add opt-in adapters for Docker and service logs, disk and process inspection, API and schema debugging, streaming JSON/YAML, local model search and log analysis. Preview cleanup, service changes and tunnels before action. Natural-language shell suggestions remain editable text. Validate cancellation, redaction and missing-tool behavior for each adapter.
+
+## Phase 12 — Remote workspaces and extensions
+
+Connect SSH workspaces through existing multiplexers. Show whether a process survives only local UI detachment or a remote network interruption. Require explicit remote identity, host verification and reconnect tests. Publish versioned extension contracts for niche SaaS and hardware clients, dotfiles, secret managers, short documentation and optional media controls. Require explicit permissions, reversible enablement and an uninstall test.
+
 # 08 — Long-term experimental features
 
 These are deliberately excluded from the initial stable release requirements.
@@ -699,6 +725,14 @@ These could eventually become separate major releases.
 # 09 — Development governance
 
 This is how we'll ensure we don't lose track of the project across conversations.
+
+### Research loop for every feature
+
+1. Specify one user task, success measure, constraints and failure case. Read the existing implementation and related issues.
+2. Compare the current behavior, mature tools and libraries using upstream specifications, code, release notes and licenses. Record source links, date and versions. Prefer maintained machine-readable interfaces.
+3. Run a tiny isolated probe before committing to architecture. Check Windows paths, missing binaries, offline behavior, malformed output, permissions, cancellation and realistic cost where applicable.
+4. Investigate gaps and contradictory results. Reproduce the failing case with another implementation or version. Choose reuse, a thin adapter, a native primitive or deferral and document why.
+5. Ship the smallest tested increment. Record evidence and open questions. Revisit the comparison when formats, dependencies or workloads change.
 
 ### Permanent project documents
 
@@ -768,46 +802,10 @@ These are proposed engineering targets, not measured results.
 | Mandatory CDESK cloud services | Zero |
 | Installation | Single installer or package-manager command |
 
-We'll establish benchmarks before claiming that we've achieved any of these.
+Additional design goals are a cold interactive launch below 250 ms, idle CPU below 0.5% of one core, combined idle CDESK memory below 50 MiB, and a palette response below 50 ms. Report hardware, sample counts, median and p95, including a cold run and warm repeats. Measure the UI and daemon separately and together. Report external clients separately. Require zero idle animation redraws, zero automatic network requests from CDESK, and no mandatory external utilities or AI accounts for a basic shell. These are provisional targets. Record observed results in [performance notes](PERFORMANCE.md).
 
 ---
 
-# 11 — What we do now
+# 11 — Current work
 
-**Current phase: Phase 0 — Engineering foundation.**
-
-We are not going to continue extending the previous standalone `cdesk.py` into a monolithic application.
-
-We'll retain it as an experimental prototype and establish a proper repository.
-
-Your existing environment already has:
-
-| Dependency | Status |
-|---|---|
-| Windows Terminal | Ready |
-| Claude Code | Ready |
-| Claude account shim | Verified |
-| Python 3.13 | Ready |
-| Git | Ready |
-| Textual | Ready |
-| Watchdog | Ready |
-| Rust | Not verified |
-| Cargo | Not verified |
-| GitHub CLI | Not verified |
-| MSVC build tools | Not verified |
-
-Run this single line in CMD:
-
-```cmd
-rustc --version & cargo --version & gh --version & where cl
-```
-
-That is all I need from you for now.
-
-The next implementation milestone will be a **Phase 0 repository bootstrap package** containing the permanent project documentation, Rust workspace, initial CLI, Python client structure, automated tests, GitHub Actions configuration and a setup script.
-
-I'll handle the file generation and packaging rather than asking you to assemble everything manually.
-
-The architecture, licence, technology choices and performance targets above are decisions I've proposed based on your goals. They haven't been validated through implementation or competitor research yet. We'll record them as initial decisions and revise them through ADRs when technical evidence warrants it.
-
-**The central goal is fixed: CDESK is infrastructure for coding agents, not a Claude Code skin.**
+Early Alpha 4 is published. Finish the pre-6 validation tasks on the [roadmap](../ROADMAP.md) before starting the session graph. The original bootstrap instructions are historical. Follow [the guide](GUIDE.md) for installation. Checkpoints follow each pair of major milestones. Patch and preview releases do not advance the count.

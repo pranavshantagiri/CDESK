@@ -6,7 +6,7 @@
 
 [Early Alpha 4](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.4) includes [embedded agent selection](MODELS.md), [provider setup](MODELS.md#add-a-provider), compact project navigation with optional motion, a black neon Tokyo theme, four accent palettes and [Windows installation options](../README.md#install-on-windows-x64). Native Claude onboarding and reconnect passed locally. The [hosted upgrade](https://github.com/pranavshantagiri/CDESK/actions/runs/51261824987) from Alpha 3 to Alpha 4 passed, including the selected skin and shell lifecycle. Local portable shutdown remains intermittent. Authenticated handoff and live gateway validation remain open.
 
-[Priority 0](adr/0014-home.md) pauses Phase 6 for the first-use redesign.
+[Priority 0](../ROADMAP.md) remains active. The [expanded master plan](PROJECT_SPEC.md) keeps the session graph gate and requires per-feature research and probes.
 
 The published Windows ZIP includes optional GitHub cloning, Ctrl+T Flight Recorder, Ctrl+O Git worktrees, F12 status controls and the optimization passes below. Scoop points to the checksum-pinned preview. Direct URL installation and update lookup passed on a second clean runner. The first stable upgrade remains open.
 
@@ -60,6 +60,10 @@ The [Windows Scoop job](https://github.com/pranavshantagiri/CDESK/actions/runs/5
 ## 2026-12-23 / README installation coverage
 
 Added an independent Windows job for the exact manifest URL in the README. The existing staged-manifest job covers a version change. The direct job checks initial installation, an update request, the shim version, preference retention and shell lifecycle without rewriting a local manifest.
+
+## 2026-12-23 / Research before implementation
+
+Integrated the developer workflow proposals into the existing master plan. [Tool inventory](TOOL_RESEARCH.md) includes a local ripgrep probe. [Agent architecture research](AGENT_RESEARCH.md) compares context packing, handoff, approvals, deterministic utilities and local AI. The new research loop applies to each feature. These plans do not ship new integrations or advance the phase count.
 
 ## 2026-12-23 / Published URL and latest gateway regression
 

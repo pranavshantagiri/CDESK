@@ -125,6 +125,46 @@ Further live checks with a trusted workspace and signed-in conversation remain u
 - [ ] Compare total idle CPU and memory against standalone clients for identical projects
 - [ ] Add provider discovery and cross-client session management after validation
 
+## Research-led delivery after the current gate
+
+[Master plan](docs/PROJECT_SPEC.md#07--development-phases) · [Tool research](docs/TOOL_RESEARCH.md) · [Agent research](docs/AGENT_RESEARCH.md) · [Decision](docs/adr/0021-research.md)
+
+Every item starts with a review of upstream architecture and a disposable comparison. Test the missing-tool path, document the result and revise the choice before building. All items below are pending.
+
+### Phase 6 / Session graph and search
+
+- [ ] 6.1 Extend Ctrl+P with project-scoped file names and literal line hits. Compare rg JSON, Git enumeration and ignore walkers. Test Unicode, exclusions, no matches, cancellation and 10k files.
+- [ ] 6.2 Persist parent and child references, annotations and Git revisions. Test independent branches, missing sessions, stale lines and unsupported forks without rewriting originals.
+- [ ] 6.3 Compare independent approaches in a keyboard-accessible graph. Verify a clean restart and unchanged source histories.
+- [ ] Measure phases 5 and 6 before 7.
+
+### Phase 7 / Adapters, context and handoff
+
+- [ ] 7.1 Publish capability contracts and probe two distinct concurrent clients. Separate native resume from explicit handoff.
+- [ ] 7.2 Preview a bounded context map by query or diff. Benchmark existing packers and symbol rankings. Test secrets, links, generated files, binary content, schema samples and logs.
+- [ ] 7.3 Transfer an editable task brief between two accounts or providers with consent. Verify cancellation sends nothing and the original tab survives.
+
+### Phase 8 / Orchestration and approvals
+
+- [ ] 8.1 Add optional queues, dependencies, budgets and notifications. Validate stale approvals and disconnects with simulated migrations and shell changes.
+- [ ] 8.2 Integrate hunk staging, diff inspection and PR review or checkout around existing worktrees. Require explicit action for writes.
+- [ ] 8.3 Evaluate deterministic parsers, AST transformations, formatters and conversions with golden fixtures. Track CPU, RAM, GPU, token and cost data with source labels.
+- [ ] Measure phases 7 and 8 before 9.
+
+### Phases 9 and 10 / Production and stable release
+
+- [ ] 9.1 Audit IPC, recovery, credentials, migrations and Windows and Linux behavior. Compare optimized Textual and targeted Rust alternatives on matching workloads.
+- [ ] 10.1 Test install, upgrade, rollback and uninstall with an unfamiliar user. Stabilize the protocol, SDK and configuration.
+- [ ] Measure phases 9 and 10 before 11.
+
+### Phases 11 and 12 / Opt-in integrations
+
+- [ ] 11.1 Test container logs, service lifecycle, disk inspection, cleanup previews and temporary tunnels. Verify cancellation and explicit external exposure.
+- [ ] 11.2 Add API requests, streaming filters, schema checks and optional offline search, log analysis and shell suggestions. Benchmark against literal search and deterministic tools.
+- [ ] 12.1 Test SSH reconnect, remote persistence and separate local and remote workspace identity under link loss.
+- [ ] 12.2 Publish optional extension contracts for domain-specific APIs, hardware, dotfiles, secret managers, command examples and media controls. Validate permission boundaries, removal and offline startup.
+- [ ] Measure phases 11 and 12 before expanding scope.
+
 ## Optional Agent Studio control
 
 - [x] Watch studio workers and append pause, resume, stop and redirect orders with F9 (ADR 0008)

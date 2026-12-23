@@ -1,5 +1,7 @@
 # Unreleased
 
+- Extend the master plan and roadmap with research and reuse decisions for search, handoff, approvals and optional tools. Preserve the original session graph and stable release gates.
+
 - Verified the documented Scoop URL on a fresh runner separately from the staged upgrade test.
 
 - Retry Windows verification folder cleanup after short file locks. The hosted Alpha 3 to Alpha 4 Scoop upgrade passed.
