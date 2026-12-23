@@ -20,6 +20,25 @@ def cleanup_extraction(cleanup):
             sleep(0.05)
 
 
+def check_shell(run, exe, host):
+    failure = None
+    try:
+        if run(exe, "status", host) != b"running":
+            raise RuntimeError("Portable host did not report running")
+        run(exe, "resize", host, "25", "80")
+        run(exe, "read", host)
+    except Exception as error:
+        failure = error
+        raise
+    finally:
+        try:
+            run(exe, "stop", host)
+        except Exception as stop_error:
+            if failure is None:
+                raise
+            failure.add_note(f"Shutdown also failed: {stop_error}")
+
+
 if __name__ == "__main__":
     extraction = TemporaryDirectory(prefix="CDESK test ")
     try:
@@ -43,12 +62,7 @@ if __name__ == "__main__":
         print(run("cdesk-ui.exe", "--smoke-test"))
         exe = "cdeskd.exe"
         host = str(int(run(exe, "start", env["COMSPEC"], "/d", "/q")))
-        try:
-            assert run(exe, "status", host)==b"running"
-            run(exe, "resize", host, "25", "80")
-            run(exe, "read", host)
-        finally:
-            run(exe, "stop", host)
+        check_shell(run, exe, host)
         print("Portable shell, reconnect and shutdown passed")
     finally:
         cleanup_extraction(extraction.cleanup)

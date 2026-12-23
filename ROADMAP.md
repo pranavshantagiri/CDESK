@@ -12,6 +12,7 @@
 - [x] Add black neon Tokyo and compact palette marks. The large scenery was retired in the compact Home review.
 - [x] Document Scoop, portable and uv installs. Generate a checksum-pinned manifest for stable updates.
 - [x] Publish [Early Alpha 3](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.3) and refresh its Scoop manifest.
+- [x] Separate pre-send failures from missing replies and preserve earlier test errors.
 - [ ] Resolve intermittent local portable shutdown failures ([#10](https://github.com/pranavshantagiri/CDESK/issues/10)).
 - [x] Validate the physical Scoop install path and preference retention.
 - [x] Publish Early Alpha 4 after verifying the corrected junction path in the clean portable Windows job.

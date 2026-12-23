@@ -1,5 +1,7 @@
 # Unreleased
 
+- Show pending terminal shutdown, distinguish transport failures and retain the first failing verification operation.
+
 - Extend the master plan and roadmap with research and reuse decisions for search, handoff, approvals and optional tools. Preserve the original session graph and stable release gates.
 
 - Verified the documented Scoop URL on a fresh runner separately from the staged upgrade test.

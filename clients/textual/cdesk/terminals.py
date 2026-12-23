@@ -15,7 +15,7 @@ from .sessions import Profile, Session
 def daemon(exe: Path, *args):
     return subprocess.run(
         [exe, *args], capture_output=True, stdin=subprocess.DEVNULL,
-        encoding="utf-8", errors="replace", timeout=5, check=True,
+        encoding="utf-8", errors="replace", timeout=15 if args[:1] == ("stop",) else 5, check=True,
     ).stdout
 
 
@@ -61,6 +61,7 @@ class StopHost(ModalScreen):
         if self.stopping:
             return
         self.stopping = True
+        self.query_one(Static).update(f"Stopping terminal #{self.host}...")
         try:
             await asyncio.to_thread(daemon, self.exe, "stop", self.host)
         except (OSError, subprocess.SubprocessError):

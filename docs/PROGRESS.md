@@ -4,7 +4,7 @@
 
 ## 2026-12-23 · Current position
 
-[Early Alpha 4](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.4) includes [embedded agent selection](MODELS.md), [provider setup](MODELS.md#add-a-provider), compact project navigation with optional motion, a black neon Tokyo theme, four accent palettes and [Windows installation options](../README.md#install-on-windows-x64). Native Claude onboarding and reconnect passed locally. The [hosted upgrade](https://github.com/pranavshantagiri/CDESK/actions/runs/51261824987) from Alpha 3 to Alpha 4 passed, including the selected skin and shell lifecycle. Local portable shutdown remains intermittent. Authenticated handoff and live gateway validation remain open.
+[Early Alpha 4](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.4) includes [embedded agent selection](MODELS.md), [provider setup](MODELS.md#add-a-provider), compact project navigation with optional motion, a black neon Tokyo theme, four accent palettes and [Windows installation options](../README.md#install-on-windows-x64). Native Claude onboarding and reconnect passed locally. The [hosted upgrade](https://github.com/pranavshantagiri/CDESK/actions/runs/51261824987) from Alpha 3 to Alpha 4 passed, including the selected skin and shell lifecycle. The branch distinguishes connection, write and reply failures. Local portable shutdown remains intermittent. Authenticated handoff and live gateway validation remain open.
 
 [Priority 0](../ROADMAP.md) remains active. The [expanded master plan](PROJECT_SPEC.md) keeps the session graph gate and requires per-feature research and probes.
 
@@ -64,6 +64,10 @@ Added an independent Windows job for the exact manifest URL in the README. The e
 ## 2026-12-23 / Research before implementation
 
 Integrated the developer workflow proposals into the existing master plan. [Tool inventory](TOOL_RESEARCH.md) includes a local ripgrep probe. [Agent architecture research](AGENT_RESEARCH.md) compares context packing, handoff, approvals, deterministic utilities and local AI. The new research loop applies to each feature. These plans do not ship new integrations or advance the phase count.
+
+## 2026-12-23 / Shutdown diagnostics
+
+Branch only. [Decision](adr/0020-shutdown.md). Preserve earlier verification failures if stop fails too. Show stop progress and give this operation a longer bounded timeout. 21 client tests and 11 daemon tests passed. Six debug shell cycles and one optimized cycle completed status, resize, read and stop. A request to nonexistent PID 0 reported a connection failure before sending. No reproduction of the intermittent missing-host failure in these runs. Keep #10 open.
 
 ## 2026-12-23 / Published URL and latest gateway regression
 

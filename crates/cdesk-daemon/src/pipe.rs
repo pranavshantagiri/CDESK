@@ -142,7 +142,7 @@ pub fn connect(id: u32) -> Result<File> {
                         && pid == id,
                     "wrong pipe server"
                 );
-                verify_host(pid)?;
+                verify_host(pid).map_err(|error| error.context("terminal image check failed"))?;
                 return Ok(file);
             }
             Err(e)

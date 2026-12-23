@@ -45,6 +45,27 @@ class DistributionTests(TestCase):
                                               + data["version"] + "/"))
         self.assertRegex(arch["hash"], "^[a-f0-9]{64}$")
 
+    def test_stop_cannot_mask_resize_error_or_succeed_silently(self):
+        from unittest.mock import Mock
+        from scripts.verify_portable import check_shell
+        run = Mock(side_effect=[b"running", OSError("resize"), OSError("missing")])
+        with self.assertRaisesRegex(OSError, "resize") as caught:
+            check_shell(run, "exe", "1")
+        self.assertIn("missing", caught.exception.__notes__[0])
+        self.assertEqual(run.call_count, 3)
+        run = Mock(side_effect=[b"running", b"", b"", OSError("missing")])
+        with self.assertRaisesRegex(OSError, "missing"):
+            check_shell(run, "exe", "1")
+        self.assertEqual(run.call_count, 4)
+
+    def test_stop_allowance_is_specific_to_stop(self):
+        from cdesk.terminals import daemon
+        with patch("cdesk.terminals.subprocess.run") as run:
+            daemon("exe", "stop", "5")
+            self.assertEqual(run.call_args.kwargs["timeout"], 15)
+            daemon("exe", "list")
+            self.assertEqual(run.call_args.kwargs["timeout"], 5)
+
     def test_short_executable_lock_after_shutdown(self):
         from scripts.verify_portable import cleanup_extraction
         from unittest.mock import Mock

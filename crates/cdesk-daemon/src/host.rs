@@ -18,9 +18,10 @@ const HELP: &str = "cdeskd start PROGRAM [ARGS...]\ncdeskd list [--details]\ncde
 
 fn exchange(id: u32, frame: &[u8]) -> Result<Vec<u8>> {
     ensure!(frame.len() <= VERSION.len() + 4096, "request too large");
-    let pipe = pipe::connect(id)?;
-    pipe::send(&pipe, frame)?;
-    let reply = pipe::receive(&pipe, 96 * 1024)?;
+    let pipe = pipe::connect(id).context("terminal connection failed before sending request")?;
+    pipe::send(&pipe, frame).context("terminal request write failed")?;
+    let reply =
+        pipe::receive(&pipe, 96 * 1024).context("terminal reply missing after request write")?;
     ensure!(matches!(reply.first(), Some(0 | 1)), "invalid reply");
     Ok(reply)
 }
@@ -252,6 +253,12 @@ pub fn run() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn absent_host_fails_before_sending_stop() {
+        let error = request(0, b"stop").unwrap_err();
+        assert!(error.to_string().contains("before sending"));
+    }
 
     #[test]
     fn oversized_frames_fail_before_connecting() {
