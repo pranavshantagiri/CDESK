@@ -73,6 +73,7 @@ See the [dated progress log](docs/PROGRESS.md) for milestone results, release hi
   - [x] Optional Skins page with keyboard preview and local preferences
 - [ ] 1.4 Resume a selected session in its original workspace
   - [x] Verify arguments and working directory with a Windows batch fixture
+  - [x] Keep the picker open when a selected folder is missing. Recheck before launching.
   - [ ] Confirm a live Claude Code handoff
 
 ## 0.2.0 / Persistent runtime (reconnect gate passed on Windows)

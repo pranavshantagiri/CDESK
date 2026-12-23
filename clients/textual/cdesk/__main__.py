@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 from rich.text import Text
 from textual.widgets import Button, Input, OptionList
-from .sessions import accounts, active_profile, recent, launch, shared_histories
+from .sessions import require_workspace, accounts, active_profile, recent, launch, shared_histories
 from textual.screen import ModalScreen
 from textual.containers import Horizontal, Vertical
 from .motion import FRAMES, Matches, Welcome, particles, reveal
@@ -347,6 +347,9 @@ class Picker(ColorApp):
         self.advance_sky()
 
     def advance_sky(self):
+        if not self.screen_stack or not self.screen_stack[0].query(Input):
+            self.sky_timer.pause()
+            return
         home = self.screen_stack[0]
         visible = self.screen is home and self.app_focus
         active = (visible and self.motion and self.animation_level == "full"
@@ -488,7 +491,7 @@ class Picker(ColorApp):
 
             def select(session):
                 if session and self.profile == profile:
-                    self.exit(session)
+                    self.select_session(session)
 
             self.push_screen(Messages(profile.home, self.query_one(Input).value), select)
 
@@ -697,10 +700,19 @@ class Picker(ColorApp):
             return
         self.filter_rows()
         if self.rows:
-            self.exit(self.rows[0])
+            self.select_session(self.rows[0])
 
     def on_option_list_option_selected(self, event):
-        self.exit(self.rows[event.option_index])
+        self.select_session(self.rows[event.option_index])
+
+    def select_session(self, session):
+        try:
+            require_workspace(session)
+        except OSError:
+            self.query_one("#scope", Static).update(
+                f"Workspace unavailable. Choose another chat or restore {session.cwd}")
+            return
+        self.exit(session)
 
 
 def main():

@@ -9,7 +9,7 @@ from cdesk.sessions import Session
 class PickerTest(IsolatedAsyncioTestCase):
     async def test_idle_refresh_pauses_while_browsing_or_filtering(self):
         first = Session("1", Path("alpha"), "one")
-        new = Session("2", Path("beta"), "two")
+        new = Session("2", Path.cwd(), "beta two")
         with patch("cdesk.__main__.recent", side_effect=[[first], [new, first]]) as scan:
             app = Picker()
             async with app.run_test() as pilot:
@@ -33,12 +33,28 @@ class PickerTest(IsolatedAsyncioTestCase):
                 await pilot.press("escape")
 
     async def test_search(self):
-        items = [Session("1", Path("alpha"), "one"), Session("2", Path("beta"), "[two]")]
+        items = [Session("1", Path("alpha"), "one"), Session("2", Path.cwd(), "beta [two]")]
         with patch("cdesk.__main__.recent", return_value=items):
             app = Picker()
             async with app.run_test() as pilot:
                 await pilot.press("b", "e", "enter")
             self.assertEqual(app.return_value, items[1])
+
+    async def test_missing_workspace_keeps_picker_open(self):
+        from tempfile import TemporaryDirectory
+        from textual.widgets import Input
+
+        with TemporaryDirectory() as tmp:
+            missing = Session("1", Path(tmp) / "removed", "match one")
+            valid = Session("2", Path(tmp), "match two")
+            with patch("cdesk.__main__.recent", return_value=[missing, valid]):
+                app = Picker()
+                async with app.run_test() as pilot:
+                    await pilot.press("m", "enter")
+                    self.assertIn("Workspace unavailable", str(app.query_one("#scope").content))
+                    self.assertEqual(app.query_one(Input).value, "m")
+                    await pilot.press("down", "down", "enter")
+                self.assertEqual(app.return_value, valid)
 
     async def test_empty(self):
         with patch("cdesk.__main__.recent", return_value=[]):

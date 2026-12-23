@@ -6,7 +6,7 @@
 
 [Early Alpha 4](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.4) includes [embedded agent selection](MODELS.md), [provider setup](MODELS.md#add-a-provider), compact project navigation with optional motion, a black neon Tokyo theme, four accent palettes and [Windows installation options](../README.md#install-on-windows-x64). Native Claude onboarding and reconnect passed locally. The [hosted upgrade](https://github.com/pranavshantagiri/CDESK/actions/runs/51261824987) from Alpha 3 to Alpha 4 passed, including the selected skin and shell lifecycle. The branch distinguishes connection, write and reply failures. Local portable shutdown remains intermittent. Authenticated handoff and live gateway validation remain open.
 
-The branch adds [quiet Home scenes](adr/0023-motion.md) and menu fades. Phase 1 profile switching, resume and project MCP discovery are the active [Priority 0](../ROADMAP.md) work. The [expanded master plan](PROJECT_SPEC.md) keeps the session graph gate and requires per-feature research and probes.
+The branch preserves the picker when a workspace is unavailable and adds [quiet Home scenes](adr/0023-motion.md) and menu fades. Phase 1 profile switching, resume and project MCP discovery are the active [Priority 0](../ROADMAP.md) work. The [expanded master plan](PROJECT_SPEC.md) keeps the session graph gate and requires per-feature research and probes.
 
 The published Windows ZIP includes optional GitHub cloning, Ctrl+T Flight Recorder, Ctrl+O Git worktrees, F12 status controls and the optimization passes below. Scoop points to the checksum-pinned preview. Direct URL installation and update lookup passed on a second clean runner. The first stable upgrade remains open.
 
@@ -18,6 +18,12 @@ The published Windows ZIP includes optional GitHub cloning, Ctrl+T Flight Record
 | Phase 4 · Git isolation | Three simultaneous shell workers in separate worktrees | Repeat with live provider agents |
 | Phase 5 / Flight Recorder | Foreground recording, review and export | [Live agent hook validation](https://github.com/pranavshantagiri/CDESK/issues/13) |
 | Optimization | Checkpoints 1 and 2 measured | Repeat after phases 5 and 6, before phase 7 |
+
+## 2026-12-23 / Resume without losing the search
+
+[Phase 1 decision](adr/0024-resume.md). The Windows Home → F3 → Claude A/B/A check saw 50 shared records on each pass. All 44 existing directories per pass matched the planned resume paths and IDs. The shell profile stayed unchanged. Six unavailable directories prompted the new guard for list, input and F6 selections. The [regression](../clients/textual/tests/test_picker.py) selects a working chat after a failed selection. Native status reported one signed-in profile and one signed-out profile. [Two live accounts](https://github.com/pranavshantagiri/CDESK/issues/1) and [authenticated resume](https://github.com/pranavshantagiri/CDESK/issues/2) remain open. No trust or authentication changes.
+
+The first source suite caught a timer firing as Home unmounted. Guarded teardown and reran the failing skin test plus missing-directory recovery. All 146 source tests passed on the final run. The [daily workflow](../scripts/check_daily.py) passed with synthetic identities and the release daemon. Refreshed the local uv developer install and verified cdesk --version outside the checkout. The package still reports 0.3.0a4. No GitHub release.
 
 ## 2026-12-23 / Selectable Home scenes and Phase 2 recheck
 

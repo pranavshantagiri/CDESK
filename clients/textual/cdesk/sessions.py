@@ -171,6 +171,11 @@ def recent(root, cache=None):
     return results
 
 
+def require_workspace(session):
+    if not session.cwd.is_dir():
+        raise FileNotFoundError(f"Workspace unavailable: {session.cwd}")
+
+
 def launch_command(profile, session=None):
     options = {}
     if profile.explicit:
@@ -188,8 +193,7 @@ def launch_command(profile, session=None):
         raise FileNotFoundError("Claude Code was not found on PATH.")
     command = [executable]
     if session:
-        if not session.cwd.is_dir():
-            raise FileNotFoundError(f"Workspace unavailable: {session.cwd}")
+        require_workspace(session)
         command.extend(["--resume", str(UUID(session.id))])
         options["cwd"] = session.cwd
     return command, options

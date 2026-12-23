@@ -1,5 +1,7 @@
 # Unreleased
 
+- Keep the current search available when a resume folder is gone. Stop pending Home frames during teardown.
+
 - Add quiet snowfall, fireflies, sparks and rain in Home whitespace. F2 A chooses a scene. F2 M also controls menu fades and the mark.
 
 - Search project MCP server declarations in F4 for Claude, Codex and OpenCode without starting a server.
