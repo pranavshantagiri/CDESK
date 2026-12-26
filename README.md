@@ -1,78 +1,54 @@
 # CDESK
 
-**A Windows terminal workspace for Claude Code, Codex, OpenCode and Ollama.**
+Run Claude Code, Codex, OpenCode and local Ollama models in one Windows terminal, and keep them running after you close it.
 
-Keep a coding agent running while you open a shell, review a diff or start a second agent. Split two tabs to compare their work. Detach when you leave and reconnect to the running process later.
+![CDESK Home in the Neon Tokyo skin, with recent projects](docs/tokyo.svg)
 
-[Download Early Alpha 4](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.4)  /  [Development branch](https://github.com/pranavshantagiri/CDESK/tree/codex/early-alpha)  /  [User guide](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/docs/GUIDE.md)  /  [Progress](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/docs/PROGRESS.md)
+Start an agent, split the screen, start another one next to it. Detach, go do something else, and come back to the same running process.
 
-![CDESK Home in Neon Tokyo with project actions and a recent project list](docs/tokyo.svg)
+**Early Alpha 4.** It works, but it's a preview. Some local tests of the portable version [lose their host on shutdown](https://github.com/pranavshantagiri/CDESK/issues/7).
 
-*Early Alpha 4 with sample projects. The small Home mark lights up once. Turn motion off with **F2**, **M**, **Enter**.*
+## Install
 
-## Where to start
-
-| If you want to | Choose |
-| --- | --- |
-| Try the workstation without developer tools | **Early Alpha 4** for Windows x64. Press **F8**, then **F2** for a shell or **F3** for Claude. |
-| Open a project and start an agent | Use **Alt+1** for a folder, **Alt+2** for recent projects or **Alt+3** for GitHub. Then press **Alt+M**. |
-| Try CDESK without an AI account | Start with a shell. For local chat, install Ollama and use **F1**, then **F5** to scan installed models. |
-
-The Windows download includes the new interface. The default branch keeps the [earlier source setup](docs/MAIN.md).
-
-**Upgrading from Early Alpha 3?** Close CDESK and update to Early Alpha 4 for the Scoop shell startup fix.
-
-## Install on Windows x64
-
-**With Scoop**, run the following in PowerShell to install the published preview and open the current folder.
+With [Scoop](https://scoop.sh), in PowerShell:
 
 ```powershell
 scoop install https://raw.githubusercontent.com/pranavshantagiri/CDESK/codex/early-alpha/cdesk.json
 cdesk
 ```
 
-Close CDESK and run `scoop update cdesk` when a newer version is in the [manifest](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/cdesk.json). The first stable upgrade is [awaiting verification](https://github.com/pranavshantagiri/CDESK/milestone/1).
+Or [download the ZIP](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.4), extract all of it and open `cdesk-ui/cdesk-ui.exe`. There's a `SHA256SUMS.txt` beside it if you want to check the file.
 
-**Without a package manager**, download the [Windows ZIP and SHA256SUMS.txt](https://github.com/pranavshantagiri/CDESK/releases/tag/v0.3.0-alpha.4). Compare the ZIP's SHA-256 with the checksum file. Extract the entire archive and open `cdesk-ui/cdesk-ui.exe`. The portable ZIP leaves your PATH alone.
+You don't need an account for CDESK itself. The agents use the logins you already have, and Ollama needs none.
 
-For Scoop installs, open a fresh terminal in any folder and type `cdesk`. Run `cdesk --version` to check the build. Early Alpha 4 reports `0.3.0a4`. [Build from source](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/docs/GUIDE.md#development-install-with-uv) to follow the development branch.
+## Two agents side by side
 
-**Preview limits.** The hosted Windows checks passed. Some local portable tests reported a missing host on shutdown. See [Windows validation](https://github.com/pranavshantagiri/CDESK/issues/10) and [gateway test status](https://github.com/pranavshantagiri/CDESK/issues/7).
+1. **Alt+1** opens a folder, **Alt+2** a recent project, **Alt+3** a GitHub repo.
+2. **Alt+M** picks an agent and a model. Press it again for a second one.
+3. **F6** splits the screen and **F7** moves between the two.
+4. **F9** detaches and leaves everything running. To really end one, press **Ctrl+Delete**, then **Y**.
 
-## Run two agents side by side
+If both will edit files, give each its own [Git worktree](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/docs/GUIDE.md#parallel-work-in-git), or they'll overwrite each other.
 
-Choose **Open folder**, **Recent projects** or **GitHub repo**. GitHub cloning is optional and uses the installed GitHub CLI.
+![Choosing a Claude model from the menu at the bottom](docs/agent-menu.svg)
 
-1. Press **Alt+M** or click **Agent** at the bottom. Choose a Claude profile, then a model. The client opens inside CDESK.
-2. Press **Alt+M** again. Choose another profile or client. The first tab stays running.
-3. Press **F6** to split the tabs and **F7** to move focus. Use separate [Git worktrees](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/docs/GUIDE.md#parallel-work-in-git) if both agents will edit files.
-4. Press **F9** inside the workstation to detach. To end a process, press **Ctrl+Delete** and confirm with **Y**.
+## Other keys
 
-![The bottom model menu showing Claude model choices](docs/agent-menu.svg)
-
-Each Claude profile needs its own sign-in. CDESK selects the configuration folder for each child process. Codex and OpenCode manage their own accounts. A new tab starts a separate session. To change models in the same conversation, use the [client's model command](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/docs/MODELS.md#open-a-client-inside-cdesk) at an empty prompt.
-
-## Add a provider
-
-Press **Alt+P** on Home or in a terminal. Press **F5** to browse models reported by OpenCode, choose **FreeLLMAPI** or **Neon AI Gateway**, or press **A** for another OpenAI-compatible service. [Set up a provider](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/docs/MODELS.md#add-a-provider) with a model ID and an environment variable name. Keep actual keys out of the form.
-
-![Provider picker with built-in setup options](docs/providers.svg)
-
-## Find your way around
-
-These shortcuts are available in Early Alpha 4.
-
-| From Home | Action |
+| Key | Does |
 | --- | --- |
-| **F1** | Launch a client or scan local models with F5 |
-| **F2** | Preview skins with the arrows. C enables color when the terminal requests monochrome. |
-| **F3** | Browse accounts and conversation sources |
-| **F7** / **F8** | Reconnect to a host or enter the tabbed workstation |
-| **Alt+H** | Hide or show the project bar or workstation tabs |
-| **Alt+I** | Toggle project details on Home at 80 columns or more |
-| **Ctrl+P** | Find a command by name |
-| **Ctrl+T** | Record a foreground run and inspect its [timeline](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/docs/FLIGHT_RECORDER.md) |
+| **F1** | Start a client. **F5** there looks for Ollama models |
+| **F2** | Change the skin. There's a [forest](docs/forest.svg) one too |
+| **F7** / **F8** | On Home: reconnect to something running, or open the tabs |
+| **Alt+P** | Add another provider, by model ID and the *name* of an environment variable. Never paste the key itself |
+| **Ctrl+P** | Find any command |
+| **Ctrl+T** | Record a run and look back through it |
 
-**Local by default.** CDESK requires no account of its own. Clients run with your permissions and may send project data to their providers or incur charges. Review the [model and privacy guide](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/docs/MODELS.md) before opening sensitive work. Agent CLIs, subscriptions and model weights are separate.
+## Before you use it on something private
 
-[Forest preview](docs/forest.svg)  /  [Build and test](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/docs/GUIDE.md#developer-setup)  /  [Performance reports](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/docs/PERFORMANCE.md)  /  [Roadmap](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/ROADMAP.md)  /  [Report a bug](https://github.com/pranavshantagiri/CDESK/issues/new)
+Agents run with your permissions and may send your code to their own company, or cost money. CDESK can't limit that. The [model and privacy guide](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/docs/MODELS.md) has the details.
+
+## Code
+
+New work is on the [`codex/early-alpha`](https://github.com/pranavshantagiri/CDESK/tree/codex/early-alpha) branch. This one keeps the [earlier version](docs/MAIN.md).
+
+[Guide](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/docs/GUIDE.md) · [progress](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/docs/PROGRESS.md) · [roadmap](https://github.com/pranavshantagiri/CDESK/blob/codex/early-alpha/ROADMAP.md) · [report a bug](https://github.com/pranavshantagiri/CDESK/issues/new)
